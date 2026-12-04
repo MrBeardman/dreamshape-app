@@ -1,12 +1,13 @@
-import { useState, useMemo, type CSSProperties } from 'react'
+import { useState, useMemo, useEffect, type CSSProperties } from 'react'
 import type { WorkoutTemplate, WorkoutLog, UserProfile, RunLog, Habit, HabitCompletion, HabitCompletionStatus } from '../types'
 import { getHabitsDueOn, getHabitStatus, getHabitStreak, todayISO } from '../lib/habits'
 import { getHabitXpHistory, previewHabitXp, type HabitXpPreview } from '../lib/xp'
 import LogRunModal from './LogRunModal'
 import TemplatePreviewSheet from './TemplatePreviewSheet'
 import Button from './ui/Button'
-import { AnimatePresence } from 'motion/react'
-import { ChevronRight, Check, X } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { ease } from '../lib/motion'
+import { ChevronRight } from 'lucide-react'
 import { typicalDurationMinutes } from '../lib/exerciseStats'
 import { chosenName } from '../lib/profile'
 
@@ -59,6 +60,8 @@ function daysAgo(ms: number): number {
   return Math.round((start.getTime() - then.getTime()) / 86400000)
 }
 
+let homeEntered = false
+
 export default function DashboardView({
   templates,
   workoutLogs,
@@ -75,6 +78,9 @@ export default function DashboardView({
   onCycleHabitStatus,
   onManageHabits,
 }: DashboardViewProps) {
+  // M13: one orchestrated entrance on the first Home of the session, never on returning to the tab
+  const [enter] = useState(!homeEntered)
+  useEffect(() => { homeEntered = true }, [])
   const [showLogRun, setShowLogRun] = useState(false)
   const [preview, setPreview] = useState<WorkoutTemplate | null>(null)
 
@@ -173,7 +179,7 @@ export default function DashboardView({
   )
 
   return (
-    <div className="dashboard-view">
+    <div className={`dashboard-view${enter ? ' home--enter' : ''}`}>
       <header className="dashboard-header home-stagger" style={{ '--i': 0 } as CSSProperties}>
         <p className="dashboard-date">{todayLabel}</p>
         {firstName && <h1 className="dashboard-greeting">{greeting}, {firstName}</h1>}
@@ -346,12 +352,13 @@ function HabitRow({
   onToggle: () => void
 }) {
   const [popXp, setPopXp] = useState<number | null>(null)
+  const reduce = useReducedMotion()
   const next = status === 'pending' ? 'done' : status === 'done' ? 'missed' : 'not marked'
 
   const handleClick = () => {
     if (status === 'pending') {
       setPopXp(Math.round(preview.xp))
-      window.setTimeout(() => setPopXp(null), 700)
+      window.setTimeout(() => setPopXp(null), 650)
     }
     onToggle()
   }
@@ -359,14 +366,43 @@ function HabitRow({
   return (
     <li className={`today-habit today-habit--${status}`}>
       <button className="today-habit-hit" onClick={handleClick} aria-label={`${habit.name}: mark as ${next}`}>
-        <span className={`habit-check habit-check--${status}`} aria-hidden>
-          {status === 'done' && <Check strokeWidth={3} />}
-          {status === 'failed' && <X strokeWidth={3} />}
-        </span>
+        <motion.span
+          className={`habit-check habit-check--${status}`}
+          aria-hidden
+        >
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            {/* Tick and cross draw in (M4); transitions, not keyframes, so rapid taps retarget */}
+            <motion.path
+              d="M3.5 8.5l3 3 6-7"
+              initial={false}
+              animate={{ pathLength: status === 'done' ? 1 : 0, opacity: status === 'done' ? 1 : 0 }}
+              transition={{ duration: 0.2, ease: ease.out }}
+            />
+            <motion.path
+              d="M4.5 4.5l7 7M11.5 4.5l-7 7"
+              initial={false}
+              animate={{ pathLength: status === 'failed' ? 1 : 0, opacity: status === 'failed' ? 1 : 0 }}
+              transition={{ duration: 0.2, ease: ease.out }}
+            />
+          </svg>
+        </motion.span>
         <span className="today-habit-name">{habit.name}</span>
         {habit.timeOfDay && <span className="today-habit-time">{formatTimeOfDay(habit.timeOfDay)}</span>}
       </button>
-      {popXp !== null && <span className="habit-xp-pop" aria-hidden>+{popXp} XP</span>}
+      <AnimatePresence>
+        {popXp !== null && (
+          <motion.span
+            key="xp"
+            className="today-xp-pop"
+            aria-hidden
+            initial={{ opacity: 1, y: 0 }}
+            animate={{ opacity: 0, y: reduce ? 0 : -14 }}
+            transition={{ duration: 0.6, ease: ease.out }}
+          >
+            +{popXp} XP
+          </motion.span>
+        )}
+      </AnimatePresence>
     </li>
   )
 }

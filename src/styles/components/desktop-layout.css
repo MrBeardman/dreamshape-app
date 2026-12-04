@@ -17,6 +17,7 @@
   width: 100%;
   min-height: 100dvh;
   background: var(--bg-0);
+  position: relative;
 }
 
 /* Desktop Layout Container */
@@ -256,7 +257,7 @@
   .profile-col { display: flex; flex-direction: column; }
   .profile-view .chart-cards-row { flex-direction: column; }
   .profile-view .achievements-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .history-tabs { max-width: 360px; }
+  .history-seg { max-width: 360px; }
 
   .history-layout {
     display: grid;

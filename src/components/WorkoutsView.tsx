@@ -4,6 +4,7 @@ import WeightTrackerSheet from './WeightTrackerSheet'
 import RunsView from './RunsView'
 import WorkoutCalendarView from './WorkoutCalendarView'
 import Button from './ui/Button'
+import Segmented from './ui/Segmented'
 import { ChevronRight } from 'lucide-react'
 import ConfirmDialog from './ConfirmDialog'
 import { useConfirm } from '../hooks/useConfirm'
@@ -70,21 +71,17 @@ export default function WorkoutsView({
         <h2 className="view-title">History</h2>
       </div>
 
-      {/* Sub-tab switcher */}
-      <div className="history-tabs">
-        <button
-          className={`history-tab ${tab === 'workouts' ? 'active' : ''}`}
-          onClick={() => setTab('workouts')}
-        >
-          Workouts
-        </button>
-        <button
-          className={`history-tab ${tab === 'runs' ? 'active' : ''}`}
-          onClick={() => setTab('runs')}
-        >
-          Runs {runLogs.length > 0 && <span className="history-tab-count">{runLogs.length}</span>}
-        </button>
-      </div>
+      <Segmented
+        id="history-tabs"
+        className="history-seg seg--block"
+        ariaLabel="History"
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: 'workouts', label: 'Workouts' },
+          { value: 'runs', label: <>Runs {runLogs.length > 0 && <span className="history-tab-count">{runLogs.length}</span>}</> },
+        ]}
+      />
 
       {tab === 'runs' ? (
         <RunsView runLogs={runLogs} onDeleteRun={onDeleteRun} />

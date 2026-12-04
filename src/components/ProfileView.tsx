@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from 'react'
 import Button from './ui/Button'
+import Segmented from './ui/Segmented'
 import { ChevronRight, X, Check, Minus } from 'lucide-react'
 import { BarChart, Bar, Cell, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
 import Medallion from './ui/Medallion'
@@ -656,13 +657,14 @@ export default function ProfileView({
                   {habitStreak > 0 && <span className="habit-cal-streak"> {habitStreak}-day streak</span>}
                 </p>
               </div>
-              <div className="chart-period-toggle">
-                {(['year', 'month', 'week'] as const).map(p => (
-                  <button key={p} className={`period-btn${calPeriod === p ? ' active' : ''}`} onClick={() => { setCalPeriod(p); setSelectedDate(null) }}>
-                    {p === 'year' ? '12 weeks' : p.charAt(0).toUpperCase() + p.slice(1)}
-                  </button>
-                ))}
-              </div>
+              <Segmented
+                id="habit-period"
+                size="sm"
+                ariaLabel="Habit range"
+                value={calPeriod}
+                onChange={p => { setCalPeriod(p); setSelectedDate(null) }}
+                options={[{ value: 'year', label: '12 weeks' }, { value: 'month', label: 'Month' }, { value: 'week', label: 'Week' }]}
+              />
             </div>
 
             {calPeriod === 'year' && (
@@ -793,13 +795,14 @@ export default function ProfileView({
                   {chartPeriod === 'year' && 'Tonnes lifted per month, last 12 months'}
                 </p>
               </div>
-              <div className="chart-period-toggle">
-                {(['week', 'month', 'year'] as const).map(p => (
-                  <button key={p} className={`period-btn${chartPeriod === p ? ' active' : ''}`} onClick={() => setChartPeriod(p)}>
-                    {p.charAt(0).toUpperCase() + p.slice(1)}
-                  </button>
-                ))}
-              </div>
+              <Segmented
+                id="volume-period"
+                size="sm"
+                ariaLabel="Volume range"
+                value={chartPeriod}
+                onChange={setChartPeriod}
+                options={[{ value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'year', label: 'Year' }]}
+              />
             </div>
             <ResponsiveContainer width="100%" height={180}>
               <BarChart data={volumeData} margin={{ top: 4, left: 0, right: 4, bottom: 0 }}>

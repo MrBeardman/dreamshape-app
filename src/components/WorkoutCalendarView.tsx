@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { AnimatePresence, motion, type PanInfo } from 'motion/react'
+import { ease, spring } from '../lib/motion'
 import Button from './ui/Button'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import type { WorkoutLog } from '../types'
@@ -15,6 +17,8 @@ type Cell = { date: string; dayNum: number; workout: WorkoutLog | null; isToday:
 export default function WorkoutCalendarView({ workoutLogs, onOpenWorkout, onDeleteWorkout }: WorkoutCalendarViewProps) {
   const [monthOffset, setMonthOffset] = useState(0)
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
+  // Direction of the last month change, so the grid slides the way you went (M9)
+  const [dir, setDir] = useState(0)
 
   const monthAnchor = useMemo(() => {
     const d = new Date()
@@ -73,6 +77,8 @@ export default function WorkoutCalendarView({ workoutLogs, onOpenWorkout, onDele
   }, [monthCalendarData, workoutLogs, monthAnchor])
 
   const changeMonth = (delta: number) => {
+    if (delta > 0 && monthOffset >= 0) return
+    setDir(delta)
     setMonthOffset(prev => prev + delta)
     setSelectedDate(null)
   }
@@ -92,7 +98,29 @@ export default function WorkoutCalendarView({ workoutLogs, onOpenWorkout, onDele
       <div className="month-cal-header">
         {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(d => <span key={d}>{d}</span>)}
       </div>
-      <div className="month-cal-grid">
+      <AnimatePresence mode="popLayout" initial={false} custom={dir}>
+      <motion.div
+        key={monthOffset}
+        className="month-cal-grid"
+        custom={dir}
+        variants={{
+          enter: (d: number) => ({ opacity: 0, x: d * 16 }),
+          center: { opacity: 1, x: 0 },
+          exit: (d: number) => ({ opacity: 0, x: d * -16 }),
+        }}
+        initial="enter"
+        animate="center"
+        exit="exit"
+        transition={{ duration: 0.2, ease: ease.out }}
+        drag="x"
+        dragConstraints={{ left: 0, right: 0 }}
+        dragElastic={0.12}
+        dragSnapToOrigin
+        onDragEnd={(_, info: PanInfo) => {
+          if (info.offset.x < -60 || info.velocity.x < -400) changeMonth(1)
+          else if (info.offset.x > 60 || info.velocity.x > 400) changeMonth(-1)
+        }}
+      >
         {monthCalendarData.map((cell, i) =>
           cell ? (
             <div
@@ -106,7 +134,8 @@ export default function WorkoutCalendarView({ workoutLogs, onOpenWorkout, onDele
             <div key={`pad-${i}`} className="month-cal-cell empty" />
           )
         )}
-      </div>
+      </motion.div>
+      </AnimatePresence>
 
       {emptyMonth && (
         <p className="calendar-empty-month">
@@ -122,12 +151,21 @@ export default function WorkoutCalendarView({ workoutLogs, onOpenWorkout, onDele
         </p>
       )}
 
+      <AnimatePresence initial={false}>
       {selectedWorkout && (() => {
         const w = selectedWorkout
         const vol = w.exercises.reduce((sum, ex) => sum + ex.sets.reduce((s, set) => s + set.weight * set.reps, 0), 0)
         const dur = Math.floor(w.duration / 60)
         return (
-          <div className="calendar-day-detail">
+          <motion.div
+            key={selectedDate}
+            className="calendar-day-detail"
+            layout
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6, transition: { duration: 0.12 } }}
+            transition={spring.ui}
+          >
             <div className="day-detail-header">
               <span className="day-detail-date">
                 {new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
@@ -158,9 +196,10 @@ export default function WorkoutCalendarView({ workoutLogs, onOpenWorkout, onDele
                 )}
               </div>
             )}
-          </div>
+          </motion.div>
         )
       })()}
+      </AnimatePresence>
     </div>
   )
 }

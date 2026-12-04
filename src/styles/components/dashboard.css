@@ -120,12 +120,6 @@
   background: var(--bg-1);
   border-radius: var(--radius-lg);
   border: 1px solid var(--line);
-  animation: fadeSlideIn 0.15s ease;
-}
-
-@keyframes fadeSlideIn {
-  from { opacity: 0; transform: translateY(-6px); }
-  to   { opacity: 1; transform: translateY(0); }
 }
 
 .day-detail-header {
@@ -373,7 +367,32 @@
 .habit-check--failed { background: var(--bg-3); border-color: transparent; color: var(--text-2); }
 .today-habit-hit:active .habit-check { transform: scale(0.92); }
 
-.today-habit .habit-xp-pop { left: 11px; top: 4px; color: var(--gold); }
+.today-habit { position: relative; }
+.today-xp-pop {
+  position: absolute;
+  left: 4px;
+  top: 2px;
+  font-size: var(--text-caption);
+  font-weight: var(--font-semibold);
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.habit-check svg path { stroke: currentColor; }
+.habit-check--done { color: var(--gold-ink); }
+
+/* M13: first Home of the session. Panel rises 8px, rows follow 40ms apart. */
+@keyframes homeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+.home--enter .home-stagger {
+  animation: homeIn 220ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .home--enter .home-stagger { animation: none; }
+}
 
 .today-empty {
   display: block;

@@ -171,3 +171,6 @@
   line-height: 1.05;
 }
 .weight-tracker-card-empty { font-size: var(--text-body); color: var(--text-2); }
+
+.history-seg { margin-bottom: var(--space-5, 20px); }
+.history-seg .history-tab-count { background: var(--bg-2); }

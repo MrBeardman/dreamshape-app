@@ -1,5 +1,6 @@
 import { AnimatePresence } from 'motion/react'
 import Sheet from './components/ui/Sheet'
+import PageView from './components/ui/PageView'
 import { useState, useEffect } from 'react'
 import { getSessionUser, signOut, forgetUser } from './lib/auth'
 import { onUnauthorized } from './lib/api'
@@ -758,8 +759,9 @@ function App() {
             <div className="desktop-content">
               {user && <SyncIndicator isSyncing={isSyncing} lastSyncTime={lastSyncTime} />}
 
+              <AnimatePresence mode="popLayout" initial={false}>
               {activeWorkout && !showResumePrompt && !workoutMinimized ? (
-                <>
+                <PageView key="workout" kind="fade">
                   <WorkoutView
                     activeWorkout={activeWorkout}
                     elapsedTime={elapsedTime}
@@ -814,17 +816,21 @@ function App() {
                     )
                   })()}
                   </AnimatePresence>
-                </>
+                </PageView>
               ) : selectedWorkout ? (
+                <PageView key="detail" kind="push">
                 <WorkoutDetailView
                   workout={selectedWorkout}
                   onBack={() => setSelectedWorkout(null)}
                   onDelete={deleteWorkout}
                   onUpdateDuration={updateWorkoutDuration}
                 />
+                </PageView>
               ) : !isCreating && !isManagingHabits ? (
-                <>
+                <PageView key="tabs" kind="fade">
+                  <AnimatePresence mode="popLayout" initial={false}>
                   {currentView === 'dashboard' && (
+                    <PageView key="dashboard" kind="tab">
                     <DashboardView
                       templates={templates}
                       workoutLogs={workoutLogs}
@@ -841,9 +847,11 @@ function App() {
                       onCycleHabitStatus={(habitId) => cycleHabitStatus(habitId)}
                       onManageHabits={() => setIsManagingHabits(true)}
                     />
+                    </PageView>
                   )}
 
                   {currentView === 'exercises' && (
+                    <PageView key="exercises" kind="tab">
                     <ExercisesView
                       exerciseDatabase={exerciseDatabase}
                       workoutLogs={workoutLogs}
@@ -851,9 +859,11 @@ function App() {
                       onDeleteFromDatabase={deleteExerciseFromDatabase}
                       onOpenExercise={setExerciseHistoryTarget}
                     />
+                    </PageView>
                   )}
 
                   {currentView === 'history' && (
+                    <PageView key="history" kind="tab">
                     <WorkoutsView
                       workoutLogs={workoutLogs}
                       weightEntries={weightEntries}
@@ -865,9 +875,11 @@ function App() {
                       onDeleteWeightEntry={deleteWeightEntry}
                       onDeleteRun={deleteRunLog}
                     />
+                    </PageView>
                   )}
 
                   {currentView === 'start' && (
+                    <PageView key="start" kind="tab">
                     <TemplatesView
                       templates={templates}
                       workoutLogs={workoutLogs}
@@ -876,9 +888,11 @@ function App() {
                       onDeleteTemplate={deleteTemplate}
                       onStartWorkout={startWorkout}
                     />
+                    </PageView>
                   )}
 
                   {currentView === 'profile' && (
+                    <PageView key="profile" kind="tab">
                     <ProfileView
                       userProfile={userProfile}
                       workoutLogs={workoutLogs}
@@ -892,11 +906,14 @@ function App() {
                       onUpdateProfile={handleUpdateProfile}
                       onSignOut={handleSignOut}
                     />
+                    </PageView>
                   )}
 
+                  </AnimatePresence>
                   <BottomNav currentView={currentView} onNavigate={setCurrentView} />
-                </>
+                </PageView>
               ) : isCreating ? (
+                <PageView key="create" kind="push">
                 <CreateTemplateView
                   exerciseDatabase={exerciseDatabase}
                   templateToEdit={selectedTemplate}
@@ -904,7 +921,9 @@ function App() {
                   onCancel={() => { setIsCreating(false); setSelectedTemplate(null) }}
                   onAddToDatabase={addExerciseToDatabase}
                 />
+                </PageView>
               ) : (
+                <PageView key="habits" kind="push">
                 <HabitManagementView
                   habits={habits}
                   habitCompletions={habitCompletions}
@@ -914,7 +933,9 @@ function App() {
                   onReorderHabits={reorderHabitsHandler}
                   onBack={() => setIsManagingHabits(false)}
                 />
+                </PageView>
               )}
+              </AnimatePresence>
             </div>
           </div>
         </>

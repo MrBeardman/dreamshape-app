@@ -268,7 +268,6 @@ body {
   }
 /* Entrances that travel become plain fades */
 .workout-minimized-bar,
-.calendar-day-detail,
 .habit-xp-pop,
 .pr-flash {
     animation-name: overlayFadeIn !important;
