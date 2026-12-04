@@ -135,7 +135,7 @@ export default function AuthView({ onAuthSuccess }: AuthViewProps) {
 
           {mode === 'signup' && (
             <div className="form-group">
-              <label htmlFor="signupCode">Signup Code 🔑</label>
+              <label htmlFor="signupCode">Signup code</label>
               <input
                 id="signupCode"
                 type="text"
@@ -151,13 +151,13 @@ export default function AuthView({ onAuthSuccess }: AuthViewProps) {
 
           {error && (
             <div className="auth-error">
-              ⚠️ {error}
+              {error}
             </div>
           )}
 
           {message && (
             <div className="auth-message">
-              ✅ {message}
+              {message}
             </div>
           )}
 

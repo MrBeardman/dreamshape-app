@@ -5,7 +5,10 @@ export interface Achievement {
   id: string
   name: string
   description: string
-  icon: string
+  /** Engraved on the disc instead of an emoji: a short numeral or monogram. */
+  mark: string
+  /** Medal metal once unlocked; harder milestones get the richer metal. */
+  medal: 'bronze' | 'silver' | 'gold'
   achieved: boolean
 }
 
@@ -29,42 +32,48 @@ export function getAchievements(
       id: 'first-week',
       name: 'First Week',
       description: 'Keep a habit going for 7 days straight',
-      icon: '🔥',
+      mark: '7',
+      medal: 'bronze',
       achieved: bestStreakOverall >= 7,
     },
     {
       id: 'iron-will',
       name: 'Iron Will',
       description: 'Keep a habit going for 30 days straight',
-      icon: '🗿',
+      mark: '30',
+      medal: 'silver',
       achieved: bestStreakOverall >= 30,
     },
     {
       id: 'centurion',
       name: 'Centurion',
       description: 'Keep a habit going for 100 days straight',
-      icon: '💯',
+      mark: '100',
+      medal: 'gold',
       achieved: bestStreakOverall >= 100,
     },
     {
       id: 'triple-threat',
       name: 'Triple Threat',
       description: 'Have 3 habits on a live streak at the same time',
-      icon: '🌐',
+      mark: '3×',
+      medal: 'silver',
       achieved: habitXp.maxLiveCount >= 3,
     },
     {
       id: 'new-pr',
       name: 'New PR',
       description: 'Beat a lifetime-best lift in a workout',
-      icon: '🏋️',
+      mark: 'PR',
+      medal: 'gold',
       achieved: workoutXp.prCount >= 1,
     },
     {
       id: 'speed-demon',
       name: 'Speed Demon',
       description: 'Beat your best pace on a run',
-      icon: '🏃',
+      mark: 'PB',
+      medal: 'gold',
       achieved: runXp.prCount >= 1,
     },
   ]

@@ -1,0 +1,88 @@
+/* ==========================================
+   MEDALLION: struck-metal disc with an engraved mark (ranks, achievements)
+   ========================================== */
+
+.medallion {
+  --size: 40px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--size);
+  height: var(--size);
+  border-radius: var(--radius-full);
+  background: var(--medal, var(--rank-gold));
+  /* Lit rim on top, shaded rim below: reads as metal, not a flat dot */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.28),
+    0 1px 2px rgba(0, 0, 0, 0.4);
+  isolation: isolate;
+}
+
+/* Engraved inner ring */
+.medallion::before {
+  content: '';
+  position: absolute;
+  inset: 12%;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 rgba(0, 0, 0, 0.22),
+    0 1px 0 rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
+
+.medallion-mark {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: var(--font-semibold);
+  font-size: calc(var(--size) * 0.4);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  /* Engraved: dark ink pressed into the metal with a light lower lip */
+  color: rgba(27, 20, 6, 0.78);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.medallion--long .medallion-mark { font-size: calc(var(--size) * 0.31); }
+
+.medallion--locked {
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.medallion--locked::before {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.medallion--locked .medallion-mark {
+  color: var(--text-3);
+  opacity: 0.55;
+  text-shadow: none;
+}
+
+/* ===== WORDMARK (sidebar, login, loading) ===== */
+.wordmark {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: var(--font-semibold);
+  letter-spacing: -0.01em;
+  color: var(--text-1);
+  line-height: 1;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4em;
+}
+
+/* The mark: a small gold-leaf bar, the one bit of gold in the brand */
+.wordmark-mark {
+  display: inline-block;
+  width: 0.32em;
+  height: 0.82em;
+  border-radius: 2px;
+  background: var(--grad-gold);
+  box-shadow: var(--gold-edge);
+  transform: skewX(-12deg);
+  align-self: center;
+}

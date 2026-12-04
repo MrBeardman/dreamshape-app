@@ -1,4 +1,7 @@
 import type { UserProfile } from '../types'
+import Wordmark from './ui/Wordmark'
+import Medallion from './ui/Medallion'
+import { getRankForXp } from '../lib/xp'
 
 type View = 'dashboard' | 'exercises' | 'start' | 'history' | 'profile'
 
@@ -10,12 +13,13 @@ interface SidebarNavProps {
 }
 
 export default function SidebarNav({ currentView, onNavigate, userName, userProfile }: SidebarNavProps) {
+  // Rank is a ratchet stored on the profile (peakXp); good enough for the footer.
+  const { rank } = getRankForXp(userProfile?.peakXp ?? 0)
   return (
     <nav className="sidebar-nav">
       <div className="sidebar-header">
         <div className="sidebar-logo">
-          <div className="sidebar-logo-icon">DS</div>
-          <span>DreamShape</span>
+          <Wordmark />
         </div>
       </div>
 
@@ -68,17 +72,13 @@ export default function SidebarNav({ currentView, onNavigate, userName, userProf
       </div>
 
       <div className="sidebar-footer">
-        <div className="sidebar-user">
-          <div className="sidebar-user-avatar">{userName.charAt(0).toUpperCase()}</div>
+        <button className="sidebar-user" onClick={() => onNavigate('profile')}>
+          <Medallion mark={rank.mark} medal={rank.medal} size={32} title={`${rank.name} rank`} />
           <div className="sidebar-user-info">
             <div className="sidebar-user-name">{userName}</div>
-            <div className="sidebar-user-role">
-              {userProfile?.role === 'creator' && 'Creator'}
-              {userProfile?.role === 'tester' && 'Beta Tester'}
-              {(!userProfile?.role || userProfile.role === 'member') && 'Member'}
-            </div>
+            <div className="sidebar-user-role">{rank.name} rank</div>
           </div>
-        </div>
+        </button>
       </div>
     </nav>
   )

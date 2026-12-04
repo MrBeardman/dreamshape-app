@@ -56,12 +56,14 @@
                radial-gradient(90% 70% at 100% 100%, rgba(143, 163, 196, 0.10) 0%, rgba(143, 163, 196, 0) 60%),
                linear-gradient(180deg, #17191E 0%, #101114 100%);
 
-  /* Rank medallions */
+  /* Rank medallions (ui/Medallion.tsx) */
+  --rank-wooden:   linear-gradient(135deg, #CDB08E 0%, #7A5A3C 100%);
   --rank-bronze:   linear-gradient(135deg, #E3A77A 0%, #9A5B34 100%);
   --rank-silver:   linear-gradient(135deg, #F1F3F5 0%, #8E979F 100%);
   --rank-gold:     linear-gradient(135deg, #F7D774 0%, #B8860B 100%);
   --rank-platinum: linear-gradient(135deg, #EEF4F6 0%, #8FB8C9 55%, #5F8798 100%);
   --rank-diamond:  linear-gradient(135deg, #DDF3FF 0%, #7FB8E6 50%, #6F7FE0 100%);
+  --rank-mithril:  linear-gradient(135deg, #ECE8FB 0%, #A99BE0 50%, #6E62B8 100%);
   --rank-legend:   conic-gradient(from 210deg, #F7D774, #F08A4B, #C86DD7, #7FB8E6, #F7D774);
   /* Flat rank tints for badges and bars (mid-tones of the medallions) */
   --rank-wood:            #A88A6A;

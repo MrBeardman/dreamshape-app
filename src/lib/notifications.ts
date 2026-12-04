@@ -22,7 +22,7 @@ export async function scheduleRestNotification(delay: number, exerciseName: stri
   sw.active.postMessage({
     type: 'SCHEDULE_NOTIFICATION',
     delay,
-    title: 'Rest complete! 💪',
+    title: 'Rest complete',
     body: exerciseName ? `Time for your next set of ${exerciseName}` : 'Time for your next set',
   })
 }

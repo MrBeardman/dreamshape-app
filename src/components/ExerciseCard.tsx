@@ -530,7 +530,7 @@ export default function ExerciseCard({
             </div>
 
             {prFlashSetId === set.id && (
-              <div className="pr-flash">🏆 New PR!</div>
+              <div className="pr-flash">New PR</div>
             )}
 
             {/* Inline Rest Timer */}

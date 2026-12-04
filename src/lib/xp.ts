@@ -33,19 +33,22 @@ export interface RankDef {
   id: RankId
   name: string
   threshold: number
-  icon: string
-  color: string // CSS colour (a token reference); '' for legendary — rendered with a gradient instead, see .profile-rank-badge--legendary
+  /** Engraved on the medallion: the tier as a roman numeral (no emoji). */
+  mark: string
+  /** Medallion fill, a gradient token (see variables.css "Rank medallions"). */
+  medal: string
+  color: string // flat tint for bars and small text
 }
 
 export const RANKS: RankDef[] = [
-  { id: 'wooden',    name: 'Wooden',    threshold: 0,       icon: '🪵', color: 'var(--rank-wood)' },
-  { id: 'bronze',    name: 'Bronze',    threshold: 150,     icon: '🥉', color: 'var(--rank-bronze-solid)' },
-  { id: 'silver',    name: 'Silver',    threshold: 750,     icon: '🥈', color: 'var(--rank-silver-solid)' },
-  { id: 'gold',      name: 'Gold',      threshold: 3000,    icon: '🥇', color: 'var(--gold)' },
-  { id: 'platinum',  name: 'Platinum',  threshold: 10000,   icon: '💠', color: 'var(--rank-platinum-solid)' },
-  { id: 'diamond',   name: 'Diamond',   threshold: 30000,   icon: '💎', color: 'var(--rank-diamond-solid)' },
-  { id: 'mithril',   name: 'Mithril',   threshold: 100000,  icon: '⚔️', color: 'var(--rank-mithril-solid)' },
-  { id: 'legendary', name: 'Legendary', threshold: 300000,  icon: '🏆', color: '' },
+  { id: 'wooden',    name: 'Wooden',    threshold: 0,       mark: 'I',    medal: 'var(--rank-wooden)',   color: 'var(--rank-wood)' },
+  { id: 'bronze',    name: 'Bronze',    threshold: 150,     mark: 'II',   medal: 'var(--rank-bronze)',   color: 'var(--rank-bronze-solid)' },
+  { id: 'silver',    name: 'Silver',    threshold: 750,     mark: 'III',  medal: 'var(--rank-silver)',   color: 'var(--rank-silver-solid)' },
+  { id: 'gold',      name: 'Gold',      threshold: 3000,    mark: 'IV',   medal: 'var(--rank-gold)',     color: 'var(--gold)' },
+  { id: 'platinum',  name: 'Platinum',  threshold: 10000,   mark: 'V',    medal: 'var(--rank-platinum)', color: 'var(--rank-platinum-solid)' },
+  { id: 'diamond',   name: 'Diamond',   threshold: 30000,   mark: 'VI',   medal: 'var(--rank-diamond)',  color: 'var(--rank-diamond-solid)' },
+  { id: 'mithril',   name: 'Mithril',   threshold: 100000,  mark: 'VII',  medal: 'var(--rank-mithril)',  color: 'var(--rank-mithril-solid)' },
+  { id: 'legendary', name: 'Legendary', threshold: 300000,  mark: 'VIII', medal: 'var(--rank-legend)',   color: 'var(--gold)' },
 ]
 
 // ============================================

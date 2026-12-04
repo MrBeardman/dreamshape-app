@@ -23,100 +23,7 @@
   color: var(--text-1);
 }
 
-/* ===== USER CARD ===== */
-/* Profile's one hero surface */
-.profile-user-card {
-  background: var(--grad-hero);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-lg);
-  padding: 2rem 1.5rem;
-  text-align: center;
-  margin-bottom: 1.5rem;
-}
 
-.profile-avatar-large {
-  width: 80px;
-  height: 80px;
-  border-radius: var(--radius-full);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 20%, transparent) 0%, color-mix(in srgb, var(--gold) 20%, transparent) 100%);
-  border: 2px solid var(--gold);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2rem;
-  font-weight: var(--font-semibold);
-  color: var(--text-1);
-  margin: 0 auto 1rem;
-}
-
-.profile-user-info {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.profile-name-container {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.profile-name {
-  font-size: var(--text-title);
-  font-weight: var(--font-semibold);
-  color: var(--text-1);
-  margin: 0;
-}
-
-.creator-badge {
-  font-size: 1.5rem;
-}
-
-.tester-badge {
-  font-size: 1.5rem;
-}
-
-/* ===== RANK / XP (RPG progression) ===== */
-.profile-rank-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.25rem 0.75rem;
-  border-radius: var(--radius-full);
-  color: var(--rank-color);
-  background: color-mix(in srgb, var(--rank-color) 16%, transparent);
-  border: 1px solid color-mix(in srgb, var(--rank-color) 40%, transparent);
-  font-size: var(--text-caption);
-  font-weight: var(--font-semibold);
-  margin-top: 0.375rem;
-  width: fit-content;
-}
-
-.profile-rank-badge--legendary {
-  background: var(--grad-gold);
-  color: var(--gold-ink);
-  border-color: transparent;
-}
-
-.profile-rank-badge--rankup {
-  animation: rankUpGlow 1.6s var(--ease-out);
-}
-
-@keyframes rankUpGlow {
-  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--rank-color) 70%, transparent); transform: scale(1); }
-  25%  { box-shadow: 0 0 0 8px color-mix(in srgb, var(--rank-color) 35%, transparent); transform: scale(1.08); }
-  60%  { box-shadow: 0 0 0 3px color-mix(in srgb, var(--rank-color) 15%, transparent); transform: scale(1.02); }
-  100% { box-shadow: 0 0 0 0 transparent; transform: scale(1); }
-}
-
-.profile-rank-icon { font-size: 1rem; }
-
-.profile-xp-bar-wrap {
-  width: 100%;
-  max-width: 260px;
-  margin-top: 0.5rem;
-}
 
 .profile-xp-bar-track {
   height: 6px;
@@ -132,29 +39,6 @@
   transition: width var(--duration-base) var(--ease-out);
 }
 
-.profile-xp-bar-label {
-  font-size: var(--text-caption);
-  color: var(--text-3);
-  margin-top: 0.25rem;
-}
-
-.profile-xp-multiplier {
-  font-size: var(--text-caption);
-  color: var(--text-2);
-  margin-top: 0.25rem;
-}
-
-.profile-xp-multiplier-value {
-  color: var(--text-1);
-  font-weight: var(--font-semibold);
-}
-
-.profile-xp-week-recap {
-  font-size: var(--text-caption);
-  color: var(--text-2);
-  margin-top: 0.25rem;
-}
-
 /* ===== ACHIEVEMENTS ===== */
 .achievements-grid {
   display: grid;
@@ -162,50 +46,9 @@
   gap: 8px;
 }
 
-.achievement-tile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  padding: 12px 8px 10px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--line-strong);
-  background: var(--grad-card);
-  text-align: center;
-  transition: border-color var(--duration-fast) var(--ease-out);
-}
-
-.achievement-tile-icon {
-  font-size: 1.4rem;
-  line-height: 1;
-}
-
-.achievement-tile-name {
-  font-size: var(--text-caption);
-  font-weight: var(--font-semibold);
-  color: var(--text-1);
-  line-height: 1.2;
-}
-
-.achievement-tile--unlocked {
-  border-color: color-mix(in srgb, var(--gold) 30%, transparent);
-  background: color-mix(in srgb, var(--gold) 5%, transparent);
-}
-
-.achievement-tile--locked {
-  opacity: 0.4;
-}
-.achievement-tile--locked .achievement-tile-icon { filter: grayscale(1); }
-
 .day-detail-xp {
   color: var(--text-3);
   font-weight: var(--font-medium);
-}
-
-.profile-member-since {
-  font-size: var(--text-caption);
-  color: var(--text-3);
-  margin: 0 0 1rem;
 }
 
 .profile-edit-form {
@@ -234,30 +77,6 @@
   color: var(--text-1);
   margin-bottom: 1rem;
   width: 100%;
-}
-
-/* ===== PROGRESS WIDGETS (Goals) ===== */
-.progress-widgets {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.5rem;
-  width: -webkit-fill-available;
-}
-
-.widget-card {
-  background: var(--grad-card);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-lg);
-  padding: 0.875rem 0.5rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  transition: transform var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
-}
-
-.widget-card:active {
-  transform: scale(0.98);
 }
 
 .circle-progress {
@@ -490,15 +309,8 @@
     padding: 2rem 3rem 2rem;
   }
 
-  .profile-user-card {
-    max-width: -webkit-fill-available;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  .progress-widgets,
   .stats-list,
-  .action-list {
+.action-list {
     max-width: 100%; /* Full width */
   }
 }
@@ -828,26 +640,6 @@
   flex: 1;
 }
 
-.goals-volume-mini {
-  font-size: var(--text-caption);
-  color: var(--text-3);
-  text-align: center;
-  padding: 4px 0 2px;
-  margin-bottom: 1.25rem;
-}
-
-.goals-volume-mini strong {
-  color: var(--text-1);
-  font-weight: var(--font-semibold);
-}
-
-.goals-volume-mini-delta {
-  font-weight: var(--font-medium);
-}
-
-.goals-volume-mini-delta.positive { color: var(--positive); }
-.goals-volume-mini-delta.negative { color: var(--negative); }
-
 /* ===== NUTRITION TODAY CARD ===== */
 .nutrition-today-card {
   background: var(--grad-card);
@@ -1042,4 +834,231 @@
   height: 40px;
   display: block;
   overflow: visible;
+}
+
+/* ==========================================
+   PASS 2: progression (rank card, achievements, training)
+   ========================================== */
+
+.profile-view .num {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: var(--font-semibold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.profile-view .section-head .section-title { margin-bottom: 0; width: auto; }
+.section-caption { font-size: var(--text-caption); color: var(--text-3); }
+
+/* Rank card: Profile's one hero surface */
+.rank-card {
+  background: var(--grad-hero);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  margin-bottom: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.rank-card-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.rank-card-id { flex: 1; min-width: 0; }
+
+.rank-card-rank {
+  font-size: var(--text-heading);
+  font-weight: var(--font-semibold);
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  color: var(--text-1);
+}
+
+.rank-card-xp {
+  font-size: var(--text-caption);
+  color: var(--text-2);
+  margin-top: 2px;
+}
+.rank-card-xp .num {
+  font-size: var(--text-title);
+  line-height: 1.05;
+  color: var(--text-1);
+  margin-right: 2px;
+}
+
+.rank-card-edit { align-self: flex-start; }
+
+.rank-card-who {
+  font-size: var(--text-caption);
+  color: var(--text-2);
+}
+
+.rank-card-progress { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.profile-xp-bar-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bg-3);
+  overflow: hidden;
+}
+
+.profile-xp-bar-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 3px;
+  background: var(--grad-gold);
+  transform-origin: left center;
+  transition: transform 800ms var(--ease-out);
+}
+
+.rank-card-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-caption);
+  color: var(--text-3);
+}
+.rank-card-next { color: var(--text-2); text-align: right; }
+
+.rank-card-multiplier { font-size: var(--text-caption); color: var(--text-3); }
+.rank-card-multiplier .num { color: var(--gold); font-size: var(--text-body); }
+
+.profile-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 360px;
+}
+.field-label { font-size: var(--text-caption); color: var(--text-2); }
+.profile-edit-actions { display: flex; gap: var(--space-3); margin-top: var(--space-2); }
+
+/* Achievements: engraved discs */
+.achievements-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-3);
+}
+
+.achievement {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+
+.achievement .medallion { margin-bottom: 4px; }
+
+.achievement-name {
+  font-size: var(--text-caption);
+  font-weight: var(--font-medium);
+  color: var(--text-1);
+  line-height: 1.25;
+}
+
+.achievement-desc {
+  font-size: var(--text-micro);
+  letter-spacing: 0.01em;
+  color: var(--text-3);
+  line-height: 1.35;
+  max-width: 16ch;
+}
+
+.achievement--locked .achievement-name { color: var(--text-3); }
+
+/* Training: one target ring and four numerals */
+.training-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  background: var(--grad-card);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-8);
+}
+
+.target-ring {
+  position: relative;
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+}
+.target-ring svg { position: absolute; inset: 0; }
+.target-ring-fill { transition: stroke-dashoffset 800ms var(--ease-out); }
+.target-ring-value .num { font-size: 1.5rem; color: var(--text-1); }
+.target-ring-goal { font-size: var(--text-caption); color: var(--text-3); }
+
+.training-stats {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-4);
+}
+.training-stats dt { font-size: var(--text-caption); color: var(--text-3); }
+.training-stats dd { font-size: var(--text-caption); color: var(--text-2); }
+.training-stats dd .num { font-size: 1.375rem; line-height: 1.1; color: var(--text-1); margin-right: 2px; }
+.training-stats .delta { margin-left: 6px; color: var(--text-2); }
+
+@media (min-width: 900px) {
+  .achievements-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+@media (min-width: 640px) {
+  .training-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Habit heatmap: weeks as columns, Monday on top */
+.habit-heatmap { max-width: 440px; }
+.habit-heatmap-grid { display: flex; flex-direction: column; gap: 3px; }
+.habit-heatmap-row {
+  display: grid;
+  grid-template-columns: 28px repeat(12, minmax(0, 1fr));
+  gap: 3px;
+  align-items: center;
+}
+.habit-heatmap-ylabel, .habit-heatmap-xlabel {
+  font-size: var(--text-micro);
+  letter-spacing: 0.01em;
+  color: var(--text-3);
+  line-height: 1;
+  white-space: nowrap;
+}
+.habit-heatmap-months { margin-top: 4px; }
+.profile-view .heatmap-day {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  border: none;
+  padding: 0;
+}
+.profile-view .heatmap-day:disabled { cursor: default; }
+.profile-view .heatmap-day.habit-cal-day--none { background: var(--bg-2); }
+.profile-view .heatmap-day.future { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.profile-view .heatmap-day.today { box-shadow: 0 0 0 1.5px var(--text-2); }
+.profile-view .heatmap-legend { margin-top: var(--space-3); gap: 3px; font-size: var(--text-micro); }
+.profile-view .heatmap-legend .heatmap-day { width: 10px; height: 10px; }
+.profile-view .heatmap-legend span:first-child { margin-right: 4px; }
+.profile-view .heatmap-legend span:last-child { margin-left: 4px; }
+
+.habit-cal-streak { color: var(--ember); }
+
+.habit-day-detail-glyph svg { width: 14px; height: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-xp-bar-fill, .target-ring-fill { transition: none; }
 }

@@ -26,6 +26,7 @@ import HabitManagementView from './components/HabitManagementView'
 import { useConfirm } from './hooks/useConfirm'
 import { useWorkoutTimer } from './hooks/useWorkoutTimer'
 import Button from './components/ui/Button'
+import Wordmark from './components/ui/Wordmark'
 import { requestNotificationPermission, scheduleRestNotification, cancelRestNotification } from './lib/notifications'
 
 const STORAGE_KEY = 'dreamshape_templates'
@@ -740,7 +741,7 @@ function App() {
     <div className={`app${workoutMinimized && activeWorkout ? ' has-minimized-bar' : ''}`}>
       {authLoading ? (
         <div className="loading-screen">
-          <h1 className="loading-logo">💪 DreamShape</h1>
+          <h1 className="loading-logo"><Wordmark /></h1>
           <p className="loading-text">Loading...</p>
         </div>
       ) : !user ? (

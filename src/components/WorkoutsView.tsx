@@ -125,7 +125,6 @@ export default function WorkoutsView({
 
           {workoutLogs.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-icon">📊</div>
               <h3 className="empty-title">No workouts yet</h3>
               <p className="empty-text">Start your first workout to begin tracking your progress</p>
               <Button variant="primary" onClick={onStartWorkout}>Start first workout</Button>

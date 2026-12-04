@@ -1,8 +1,8 @@
-import { useState, useMemo, useEffect, type CSSProperties } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import Button from './ui/Button'
-import { ChevronRight, X } from 'lucide-react'
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
-import CircularProgress from './CircularProgress'
+import { ChevronRight, X, Check, Minus } from 'lucide-react'
+import { BarChart, Bar, Cell, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
+import Medallion from './ui/Medallion'
 import ConfirmDialog from './ConfirmDialog'
 import { useConfirm } from '../hooks/useConfirm'
 import type { UserProfile, WorkoutLog, WeightEntry, RunLog, Habit, HabitCompletion, HabitCompletionStatus } from '../types'
@@ -195,7 +195,7 @@ export default function ProfileView({
   // ─── Chart state ──────────────────────────────────────────────────────────────
 
   const [chartPeriod, setChartPeriod] = useState<'week' | 'month' | 'year'>('month')
-  const [calPeriod, setCalPeriod] = useState<'week' | 'month' | 'year'>('month')
+  const [calPeriod, setCalPeriod] = useState<'week' | 'month' | 'year'>('year')
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
 
   const volumeData = useMemo(() => {
@@ -210,7 +210,7 @@ export default function ProfileView({
         const nextDay = new Date(day)
         nextDay.setDate(day.getDate() + 1)
         const dayWorkouts = workoutLogs.filter(w => { const d = new Date(w.date); return d >= day && d < nextDay })
-        return { week: day.toLocaleDateString('en-US', { weekday: 'short' }), volume: Math.round(calcVolume(dayWorkouts) / 1000) }
+        return { week: day.toLocaleDateString('en-US', { weekday: 'short' }), volume: Math.round(calcVolume(dayWorkouts) / 100) / 10 }
       })
     }
 
@@ -226,7 +226,7 @@ export default function ProfileView({
         const isJan = monthStart.getMonth() === 0
         const yr = monthStart.getFullYear().toString().slice(2)
         const label = isJan ? `Jan '${yr}` : monthStart.toLocaleDateString('en-US', { month: 'short' })
-        return { week: label, volume: Math.round(calcVolume(monthWorkouts) / 1000) }
+        return { week: label, volume: Math.round(calcVolume(monthWorkouts) / 100) / 10 }
       })
     }
 
@@ -239,21 +239,27 @@ export default function ProfileView({
       weekEnd.setDate(weekStart.getDate() + 7)
       const weekWorkouts = workoutLogs.filter(w => { const d = new Date(w.date); return d >= weekStart && d < weekEnd })
       const monthName = weekStart.toLocaleDateString('en-US', { month: 'short' })
-      const weekNum = Math.ceil(weekStart.getDate() / 7)
-      return { week: `${monthName} W${weekNum}`, volume: Math.round(calcVolume(weekWorkouts) / 1000) }
+      return { week: `${weekStart.getDate()} ${monthName}`, volume: Math.round(calcVolume(weekWorkouts) / 100) / 10 }
     })
   }, [workoutLogs, chartPeriod])
 
+  // 12 full weeks, Monday to Sunday, ending with the current week. Days that
+  // haven't happened yet are neutral, not failures.
   const calendarData = useMemo(() => {
     const today = new Date()
     today.setHours(0, 0, 0, 0)
     const todayTime = today.getTime()
+    const mondayOffset = (today.getDay() + 6) % 7
+    const start = new Date(today)
+    start.setDate(today.getDate() - mondayOffset - 11 * 7)
     return Array.from({ length: 84 }, (_, i) => {
-      const date = new Date(today)
-      date.setDate(today.getDate() - (83 - i))
+      const date = new Date(start)
+      date.setDate(start.getDate() + i)
       date.setHours(0, 0, 0, 0)
       const dateStr = localDateKey(date)
-      return { date: dateStr, ...getDayCompletionRatio(habits, habitCompletions, dateStr), isToday: date.getTime() === todayTime }
+      const isFuture = date.getTime() > todayTime
+      const day = isFuture ? { due: 0, done: 0, ratio: null } : getDayCompletionRatio(habits, habitCompletions, dateStr)
+      return { date: dateStr, ...day, isToday: date.getTime() === todayTime, isFuture, month: date.getMonth(), monthLabel: date.toLocaleDateString('en-US', { month: 'short' }) }
     })
   }, [habits, habitCompletions])
 
@@ -372,17 +378,31 @@ export default function ProfileView({
         <h2 className="view-title">Profile</h2>
       </div>
 
-      {/* User Info Card */}
-      <div
-        className="profile-user-card"
-        onClick={() => !isEditing && setIsEditing(true)}
-        style={{ cursor: isEditing ? 'default' : 'pointer' }}
-      >
-        <div className="profile-avatar-large">{shownName.charAt(0).toUpperCase()}</div>
+      {/* Rank card: the one hero surface on Profile */}
+      <section className="rank-card" aria-label="Rank">
+        <div className="rank-card-top">
+          <Medallion
+            key={displayedRank.rank.id}
+            mark={displayedRank.rank.mark}
+            medal={displayedRank.rank.medal}
+            size={64}
+            flip={justRankedUp}
+            title={`${displayedRank.rank.name} rank`}
+          />
+          <div className="rank-card-id">
+            <h3 className="rank-card-rank">{displayedRank.rank.name}</h3>
+            <p className="rank-card-xp"><span className="num">{Math.round(displayedRank.totalXp).toLocaleString('en-US')}</span> XP</p>
+          </div>
+          {!isEditing && (
+            <Button variant="ghost" size="sm" className="rank-card-edit" onClick={() => setIsEditing(true)}>Edit name</Button>
+          )}
+        </div>
 
         {isEditing ? (
-          <div className="profile-edit-form" onClick={(e) => e.stopPropagation()}>
+          <form className="profile-edit-form" onSubmit={(e) => { e.preventDefault(); handleSave() }}>
+            <label className="field-label" htmlFor="profile-name">Name</label>
             <input
+              id="profile-name"
               type="text"
               className="input"
               value={name}
@@ -392,135 +412,100 @@ export default function ProfileView({
             />
             <div className="profile-edit-actions">
               <Button variant="secondary" onClick={() => { setName(chosenName(userProfile)); setIsEditing(false) }}>Cancel</Button>
-              <Button variant="primary" onClick={handleSave}>Save</Button>
+              <Button variant="primary" type="submit">Save</Button>
             </div>
-          </div>
+          </form>
         ) : (
-          <div className="profile-user-info">
-            <div className="profile-name-container">
-              <h1 className="profile-name">{shownName}</h1>
-            </div>
+          <p className="rank-card-who">
+            {shownName}, {userProfile.role === 'creator' ? 'creator' : userProfile.role === 'tester' ? 'beta tester' : 'member'} since {new Date(userProfile.memberSince).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+          </p>
+        )}
 
-            <div
-              className={`profile-rank-badge${displayedRank.rank.id === 'legendary' ? ' profile-rank-badge--legendary' : ''}${justRankedUp ? ' profile-rank-badge--rankup' : ''}`}
-              style={{ '--rank-color': displayedRank.rank.color } as CSSProperties}
-            >
-              <span className="profile-rank-icon">{displayedRank.rank.icon}</span>
-              <span className="profile-rank-name">{displayedRank.rank.name}</span>
-            </div>
-
-            <div className="profile-xp-bar-wrap">
-              <div
-                className="profile-xp-bar-track"
-                style={{ '--rank-color': displayedRank.rank.color } as CSSProperties}
-              >
-                <div className="profile-xp-bar-fill" style={{ width: `${displayedRank.progressRatio * 100}%` }} />
-              </div>
-              <div className="profile-xp-bar-label">
-                {displayedRank.nextRank
-                  ? `${Math.round(displayedRank.xpIntoRank).toLocaleString()} / ${displayedRank.xpForNextRank!.toLocaleString()} XP to ${displayedRank.nextRank.name}`
-                  : `${Math.round(displayedRank.totalXp).toLocaleString()} XP · Max Rank`}
-              </div>
-            </div>
-
-            {topMultiplierHabit && (
-              <div className="profile-xp-multiplier">
-                <span className="profile-xp-multiplier-value">{topMultiplierHabit.state.totalMultiplier.toFixed(2)}x</span>
-                {' '}current multiplier · {topMultiplierHabit.habitName} ({topMultiplierHabit.state.streak}d streak)
-              </div>
-            )}
-
-            {xpWeekDelta.thisWeek > 0 && (
-              <div className="profile-xp-week-recap">
-                +{Math.round(xpWeekDelta.thisWeek).toLocaleString()} XP this week
-                {xpWeekDelta.lastWeek > 0 && (
-                  <span className={`goals-volume-mini-delta ${xpWeekDelta.thisWeek >= xpWeekDelta.lastWeek ? 'positive' : 'negative'}`}>
-                    {' '}{xpWeekDelta.thisWeek >= xpWeekDelta.lastWeek ? '↑' : '↓'}
-                    {Math.abs(Math.round(((xpWeekDelta.thisWeek - xpWeekDelta.lastWeek) / xpWeekDelta.lastWeek) * 100))}% vs last wk
-                  </span>
-                )}
-              </div>
-            )}
-
-            <p className="profile-member-since">
-              {userProfile.role === 'creator' && 'Creator'}
-              {userProfile.role === 'tester' && 'Beta Tester'}
-              {(!userProfile.role || userProfile.role === 'member') && 'Member'}
-              {' '}since {new Date(userProfile.memberSince).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
-            </p>
+        <div className="rank-card-progress">
+          <div
+            className="profile-xp-bar-track"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(displayedRank.progressRatio * 100)}
+            aria-label={displayedRank.nextRank ? `Progress to ${displayedRank.nextRank.name}` : 'Top rank reached'}
+          >
+            <div className="profile-xp-bar-fill" style={{ transform: `scaleX(${displayedRank.nextRank ? displayedRank.progressRatio : 1})` }} />
           </div>
-        )}
-      </div>
+          <div className="rank-card-meta">
+            <span>
+              {xpWeekDelta.thisWeek > 0
+                ? <>+{Math.round(xpWeekDelta.thisWeek).toLocaleString('en-US')} XP this week</>
+                : 'No XP yet this week'}
+            </span>
+            <span className="rank-card-next">
+              {displayedRank.nextRank
+                ? <>{Math.max(0, Math.round(displayedRank.xpForNextRank! - displayedRank.xpIntoRank)).toLocaleString('en-US')} XP to {displayedRank.nextRank.name}</>
+                : 'Top rank'}
+            </span>
+          </div>
+          {topMultiplierHabit && (
+            <p className="rank-card-multiplier">
+              <span className="num">{topMultiplierHabit.state.totalMultiplier.toFixed(2)}×</span> XP on {topMultiplierHabit.habitName}, {topMultiplierHabit.state.streak}-day streak
+            </p>
+          )}
+        </div>
+      </section>
 
-      {/* Achievements */}
-      <div className="profile-section">
-        <h3 className="section-title">Achievements</h3>
-        <div className="achievements-grid">
+      {/* Achievements: engraved discs */}
+      <section className="profile-section" aria-labelledby="achievements-title">
+        <div className="section-head">
+          <h3 className="section-title" id="achievements-title">Achievements</h3>
+          <span className="section-caption">{achievements.filter(a => a.achieved).length} of {achievements.length}</span>
+        </div>
+        <ul className="achievements-grid">
           {achievements.map((a: Achievement) => (
-            <div key={a.id} className={`achievement-tile${a.achieved ? ' achievement-tile--unlocked' : ' achievement-tile--locked'}`} title={a.description}>
-              <span className="achievement-tile-icon">{a.icon}</span>
-              <span className="achievement-tile-name">{a.name}</span>
-            </div>
+            <li key={a.id} className={`achievement${a.achieved ? '' : ' achievement--locked'}`}>
+              <Medallion mark={a.mark} medal={`var(--rank-${a.medal})`} size={52} locked={!a.achieved} />
+              <span className="achievement-name">{a.name}</span>
+              <span className="achievement-desc">{a.description}</span>
+            </li>
           ))}
-        </div>
-      </div>
+        </ul>
+      </section>
 
-      {/* Overview stat rings */}
-      <div className="stats-grid">
-        <div className="widget-card">
-          <CircularProgress
-            value={workoutLogs.length}
-            max={313}
-            size={80}
-            strokeWidth={6}
-            color={chart.axis}
-            label="Workouts"
-            subtitle="Total"
-            displayMode="value"
-          />
-        </div>
-        <div className="widget-card">
-          <CircularProgress
-            value={weeklyGoal.pct}
-            max={100}
-            size={80}
-            strokeWidth={6}
-            color={chart.accent}
-            label="This week"
-            subtitle={`${weeklyGoal.count} / 4`}
-            displayMode="percentage"
-          />
-        </div>
-        <div className="widget-card">
-          <CircularProgress
-            value={Number(avgPerWeek)}
-            max={5}
-            size={80}
-            strokeWidth={6}
-            color={chart.axis}
-            label="Per week"
-            subtitle="Average"
-            displayMode="value"
-          />
-        </div>
-      </div>
-
-      <div className="goals-volume-mini">
-        Volume this week: <strong>{(volumeDelta.thisWeek / 1000).toFixed(1)}t</strong>
-        {volumeDelta.lastWeek > 0 && (
-          <span className={`goals-volume-mini-delta ${volumeDelta.thisWeek >= volumeDelta.lastWeek ? 'positive' : 'negative'}`}>
-            {' '}{volumeDelta.thisWeek >= volumeDelta.lastWeek ? '↑' : '↓'}
-            {Math.abs(Math.round(((volumeDelta.thisWeek - volumeDelta.lastWeek) / volumeDelta.lastWeek) * 100))}% vs last wk
-          </span>
-        )}
-      </div>
+      {/* Training: one target ring, the rest as numerals */}
+      <section className="training-card" aria-label="Training">
+        <TargetRing value={weeklyGoal.count} goal={weeklyGoal.goal} />
+        <dl className="training-stats">
+          <div>
+            <dt>This week</dt>
+            <dd><span className="num">{weeklyGoal.count}</span> of {weeklyGoal.goal}</dd>
+          </div>
+          <div>
+            <dt>Workouts</dt>
+            <dd><span className="num">{workoutLogs.length}</span></dd>
+          </div>
+          <div>
+            <dt>Per week</dt>
+            <dd><span className="num">{avgPerWeek}</span></dd>
+          </div>
+          <div>
+            <dt>Volume, 7 days</dt>
+            <dd>
+              <span className="num">{(volumeDelta.thisWeek / 1000).toFixed(1)}</span> t
+              {volumeDelta.lastWeek > 0 && (
+                <span className="delta">
+                  {volumeDelta.thisWeek >= volumeDelta.lastWeek ? '▲' : '▼'}
+                  {Math.abs(Math.round(((volumeDelta.thisWeek - volumeDelta.lastWeek) / volumeDelta.lastWeek) * 100))}%
+                </span>
+              )}
+            </dd>
+          </div>
+        </dl>
+      </section>
 
       {/* Gym Progress — dense grid */}
       <div className="profile-section">
         <div className="profile-cards-grid">
           {recentPRs.length > 0 && (
             <div className="goals-card">
-              <div className="goals-card-title">Recent PRs <span className="goals-card-subtitle">last 30 days</span></div>
+              <div className="goals-card-title">Recent PRs <span className="goals-card-subtitle">Last 30 days</span></div>
               {recentPRs.map(pr => (
                 <div key={pr.name} className="goals-pr-row">
                   <span className="goals-pr-name">{pr.name}</span>
@@ -535,7 +520,7 @@ export default function ProfileView({
 
           {strengthTrend.length > 0 && (
             <div className="goals-card">
-              <div className="goals-card-title">Strength Trend <span className="goals-card-subtitle">this vs last month</span></div>
+              <div className="goals-card-title">Strength trend <span className="goals-card-subtitle">Best set, this month against last</span></div>
               {strengthTrend.map(t => {
                 const delta = t.thisMonth - t.lastMonth
                 const pct = t.lastMonth > 0 ? Math.round((delta / t.lastMonth) * 100) : null
@@ -543,7 +528,7 @@ export default function ProfileView({
                   <div key={t.name} className="goals-trend-row">
                     <span className="goals-trend-name">{t.name}</span>
                     <div className="goals-trend-right">
-                      {t.lastMonth > 0 && <span className="goals-trend-prev">{t.lastMonth} kg →</span>}
+                      {t.lastMonth > 0 && <span className="goals-trend-prev">from {t.lastMonth} kg</span>}
                       <span className="goals-trend-curr">{t.thisMonth > 0 ? `${t.thisMonth} kg` : '—'}</span>
                       {pct !== null && delta !== 0 && (
                         <span className={`goals-trend-pct ${delta > 0 ? 'positive' : 'negative'}`}>
@@ -575,50 +560,58 @@ export default function ProfileView({
         <div className="chart-card">
           <div className="chart-header-row">
             <div>
-              <h4 className="chart-title">
-                Habit Calendar
-                {habitStreak > 0 && <span className="habit-cal-streak-badge">🔥 {habitStreak}</span>}
-              </h4>
+              <h4 className="chart-title">Habits</h4>
               <p className="chart-subtitle">
                 {calPeriod === 'week' && 'This week'}
                 {calPeriod === 'month' && `${new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`}
-                {calPeriod === 'year' && 'Last 12 weeks'}
+                {calPeriod === 'year' && 'Share done per day'}
+                {habitStreak > 0 && <span className="habit-cal-streak"> {habitStreak}-day streak</span>}
               </p>
             </div>
             <div className="chart-period-toggle">
-              {(['week', 'month', 'year'] as const).map(p => (
+              {(['year', 'month', 'week'] as const).map(p => (
                 <button key={p} className={`period-btn${calPeriod === p ? ' active' : ''}`} onClick={() => { setCalPeriod(p); setSelectedDate(null) }}>
-                  {p.charAt(0).toUpperCase() + p.slice(1)}
+                  {p === 'year' ? '12 weeks' : p.charAt(0).toUpperCase() + p.slice(1)}
                 </button>
               ))}
             </div>
           </div>
 
           {calPeriod === 'year' && (
-            <div className="calendar-wrapper">
-              <div className="calendar-y-axis">
-                {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => (
-                  <div key={d} className="calendar-y-label">{d}</div>
+            <div className="habit-heatmap">
+              <div className="habit-heatmap-grid">
+                {['Mon', '', 'Wed', '', 'Fri', '', 'Sun'].map((label, row) => (
+                  <div key={`row-${row}`} className="habit-heatmap-row">
+                    <span className="habit-heatmap-ylabel">{label}</span>
+                    {Array.from({ length: 12 }, (_, col) => {
+                      const day = calendarData[col * 7 + row]
+                      return (
+                        <button
+                          key={day.date}
+                          type="button"
+                          className={['heatmap-day', `habit-cal-day--${ratioClass(day.ratio)}`, day.isFuture ? 'future' : '', day.isToday ? 'today' : '', selectedDate === day.date ? 'selected' : ''].filter(Boolean).join(' ')}
+                          title={day.isFuture ? undefined : day.due > 0 ? `${day.done} of ${day.due} habits done` : 'No habits scheduled'}
+                          aria-label={new Date(day.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + (day.due > 0 ? `, ${day.done} of ${day.due} habits done` : '')}
+                          disabled={day.due === 0}
+                          onClick={() => setSelectedDate(selectedDate === day.date ? null : day.date)}
+                        />
+                      )
+                    })}
+                  </div>
                 ))}
-              </div>
-              <div className="calendar-main">
-                <div className="heatmap-grid">
-                  {calendarData.map((day) => (
-                    <div
-                      key={day.date}
-                      className={['heatmap-day', `habit-cal-day--${ratioClass(day.ratio)}`, day.isToday ? 'today' : '', selectedDate === day.date ? 'selected' : ''].filter(Boolean).join(' ')}
-                      title={day.due > 0 ? `${day.done}/${day.due} habits done` : 'No habits scheduled'}
-                      onClick={() => { if (day.due > 0) setSelectedDate(selectedDate === day.date ? null : day.date) }}
-                    />
-                  ))}
-                </div>
-                <div className="calendar-x-axis">
-                  {Array.from({ length: 12 }, (_, i) => {
-                    const date = new Date()
-                    date.setDate(date.getDate() - (11 - i) * 7)
-                    return <div key={i} className="calendar-x-label">{date.toLocaleDateString('en-US', { month: 'short' }).substring(0, 3)}</div>
+                <div className="habit-heatmap-row habit-heatmap-months" aria-hidden>
+                  <span className="habit-heatmap-ylabel" />
+                  {Array.from({ length: 12 }, (_, col) => {
+                    const first = calendarData[col * 7]
+                    const prev = col > 0 ? calendarData[(col - 1) * 7] : null
+                    return <span key={col} className="habit-heatmap-xlabel">{!prev || prev.month !== first.month ? first.monthLabel : ''}</span>
                   })}
                 </div>
+              </div>
+              <div className="heatmap-legend" aria-hidden>
+                <span>None</span>
+                {['0', '1', '2', '3', '4'].map(r => <span key={r} className={`heatmap-day habit-cal-day--${r}`} />)}
+                <span>All done</span>
               </div>
             </div>
           )}
@@ -689,7 +682,9 @@ export default function ProfileView({
                         className={`habit-day-detail-row habit-day-detail-row--${status}`}
                         onClick={() => onSetHabitStatus(habit.id, selectedDate, nextHabitStatus(status))}
                       >
-                        <span className="habit-day-detail-glyph">{status === 'done' ? '✓' : status === 'failed' ? '✗' : '—'}</span>
+                        <span className="habit-day-detail-glyph" aria-label={status === 'done' ? 'Done' : status === 'failed' ? 'Missed' : 'Not marked'}>
+                          {status === 'done' ? <Check aria-hidden /> : status === 'failed' ? <X aria-hidden /> : <Minus aria-hidden />}
+                        </span>
                         <span className="habit-day-detail-name">{habit.name}</span>
                       </button>
                     )
@@ -705,9 +700,9 @@ export default function ProfileView({
             <div>
               <h4 className="chart-title">Volume trend</h4>
               <p className="chart-subtitle">
-                {chartPeriod === 'week' && 'Daily volume — this week (tons)'}
-                {chartPeriod === 'month' && 'Weekly totals — last 8 weeks (tons)'}
-                {chartPeriod === 'year' && 'Monthly totals — last 12 months (tons)'}
+                {chartPeriod === 'week' && 'Tonnes lifted per day, last 7 days'}
+                {chartPeriod === 'month' && 'Tonnes lifted per week, last 8 weeks'}
+                {chartPeriod === 'year' && 'Tonnes lifted per month, last 12 months'}
               </p>
             </div>
             <div className="chart-period-toggle">
@@ -719,14 +714,20 @@ export default function ProfileView({
             </div>
           </div>
           <ResponsiveContainer width="100%" height={180}>
-            <AreaChart data={volumeData} margin={{ bottom: chartPeriod === 'month' ? 24 : 0, left: 0, right: 4 }}>
-              <XAxis dataKey="week" stroke={chart.axis} fontSize={11} tickLine={false} axisLine={false} interval={0}
-                angle={chartPeriod === 'month' ? -40 : 0} textAnchor={chartPeriod === 'month' ? 'end' : 'middle'}
-                height={chartPeriod === 'month' ? 48 : 20} />
+            <BarChart data={volumeData} margin={{ top: 4, left: 0, right: 4, bottom: 0 }}>
+              <XAxis dataKey="week" stroke={chart.axis} fontSize={11} tickLine={false} axisLine={false} interval={chartPeriod === 'week' ? 0 : 'preserveStartEnd'} minTickGap={8} height={20} />
               <YAxis stroke={chart.axis} fontSize={11} tickLine={false} axisLine={false} width={28} />
-              <Tooltip contentStyle={tooltipStyle(chart)} cursor={{ stroke: chart.cursor }} />
-              <Area type="linear" dataKey="volume" stroke={chart.accent} fill={chart.accentFill} fillOpacity={1} strokeWidth={2} />
-            </AreaChart>
+              <Tooltip
+                contentStyle={tooltipStyle(chart)}
+                cursor={{ fill: chart.grid }}
+                formatter={(v) => [`${v} t`, 'Volume']}
+              />
+              <Bar dataKey="volume" radius={[3, 3, 0, 0]} maxBarSize={28} isAnimationActive={false}>
+                {volumeData.map((_, i) => (
+                  <Cell key={i} fill={i === volumeData.length - 1 ? chart.accent : chart.track} />
+                ))}
+              </Bar>
+            </BarChart>
           </ResponsiveContainer>
         </div>
         </div>
@@ -833,5 +834,30 @@ export default function ProfileView({
     </div>
     {confirmDialogProps && <ConfirmDialog {...confirmDialogProps} />}
     </>
+  )
+}
+
+/** The one ring on Profile: this week's workouts against the weekly target. */
+function TargetRing({ value, goal }: { value: number; goal: number }) {
+  const size = 72
+  const stroke = 6
+  const r = (size - stroke) / 2
+  const c = 2 * Math.PI * r
+  const ratio = Math.min(value / goal, 1)
+  return (
+    <div className="target-ring" role="img" aria-label={`${value} of ${goal} workouts this week`}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--bg-3)" strokeWidth={stroke} />
+        <circle
+          className="target-ring-fill"
+          cx={size / 2} cy={size / 2} r={r} fill="none"
+          stroke="var(--gold)" strokeWidth={stroke} strokeLinecap="round"
+          strokeDasharray={c} strokeDashoffset={c * (1 - ratio)}
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+          opacity={ratio === 0 ? 0 : 1}
+        />
+      </svg>
+      <span className="target-ring-value"><span className="num">{value}</span><span className="target-ring-goal">/{goal}</span></span>
+    </div>
   )
 }
