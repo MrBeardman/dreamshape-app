@@ -1,13 +1,12 @@
 import { useState, useMemo } from 'react'
-import Button from './ui/Button'
 import { List, ListRow } from './ui/List'
-import { X } from 'lucide-react'
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
 } from 'recharts'
 import { getExerciseHistory, estimateOneRepMax } from '../lib/exerciseStats'
 import type { WorkoutLog } from '../types'
 import { useChartTheme, tooltipStyle } from '../lib/chartTheme'
+import Sheet from './ui/Sheet'
 
 interface ExerciseProgressSheetProps {
   exerciseName: string
@@ -43,17 +42,8 @@ export default function ExerciseProgressSheet({ exerciseName, workoutLogs, onClo
   const recentSessions = [...sessions].reverse().slice(0, 8)
 
   return (
-    <div className="progress-sheet-overlay" onClick={onClose}>
-      <div className="progress-sheet" onClick={e => e.stopPropagation()}>
-        {/* Handle bar */}
-        <div className="progress-sheet-handle" />
-
-        {/* Header */}
+    <Sheet onClose={onClose} title={exerciseName} tall className="progress-sheet-panel">
         <div className="progress-sheet-header">
-          <div className="progress-sheet-title-row">
-            <h3 className="progress-sheet-title">{exerciseName}</h3>
-            <Button variant="icon" onClick={onClose} aria-label="Close"><X aria-hidden /></Button>
-          </div>
           <div className="progress-sheet-stats-row">
             {bestPR > 0 && (
               <div className="progress-sheet-stat">
@@ -157,7 +147,6 @@ export default function ExerciseProgressSheet({ exerciseName, workoutLogs, onClo
             </List>
           </>
         )}
-      </div>
-    </div>
+    </Sheet>
   )
 }

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, useDragControls, useReducedMotion, type PanInfo } from 'motion/react'
+import { X } from 'lucide-react'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { ease, spring } from '../../lib/motion'
 
@@ -131,6 +132,11 @@ export default function Sheet({
         >
           {!desktop && <span className="ds-sheet-grabber" aria-hidden />}
           {title && <h2 className="ds-sheet-title" id={titleId}>{title}</h2>}
+          {desktop && dismissible && role === 'dialog' && (
+            <button type="button" className="ds-sheet-close" onClick={onClose} aria-label="Close">
+              <X aria-hidden />
+            </button>
+          )}
         </div>
         <div className="ds-sheet-body">{children}</div>
         {footer && <div className="ds-sheet-footer">{footer}</div>}

@@ -7,6 +7,7 @@ import Button from './ui/Button'
 import { ChevronRight } from 'lucide-react'
 import ConfirmDialog from './ConfirmDialog'
 import { useConfirm } from '../hooks/useConfirm'
+import { AnimatePresence } from 'motion/react'
 
 interface WorkoutsViewProps {
   workoutLogs: WorkoutLog[]
@@ -53,14 +54,17 @@ export default function WorkoutsView({
 
   return (
     <div className="workouts-view">
+      <AnimatePresence>
       {showWeightTracker && (
         <WeightTrackerSheet
+          key="weight"
           weightEntries={weightEntries}
           onAdd={onAddWeightEntry}
           onDelete={onDeleteWeightEntry}
           onClose={() => setShowWeightTracker(false)}
         />
       )}
+      </AnimatePresence>
 
       <div className="workouts-header">
         <h2 className="view-title">History</h2>
@@ -173,7 +177,7 @@ export default function WorkoutsView({
         </div>
       )}
 
-      {confirmDialogProps && <ConfirmDialog {...confirmDialogProps} />}
+      <AnimatePresence>{confirmDialogProps && <ConfirmDialog key="confirm" {...confirmDialogProps} />}</AnimatePresence>
     </div>
   )
 }

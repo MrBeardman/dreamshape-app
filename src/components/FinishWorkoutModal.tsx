@@ -1,8 +1,8 @@
 import { useState, useMemo } from 'react'
 import Button from './ui/Button'
-import { X } from 'lucide-react'
 import type { Exercise, ExerciseLog, WorkoutLog, Habit, HabitCompletion } from '../types'
 import { getHabitStatus, isHabitDueOnDate, todayISO } from '../lib/habits'
+import Sheet from './ui/Sheet'
 
 interface FinishWorkoutModalProps {
   originalTemplateName: string | null
@@ -194,12 +194,20 @@ export default function FinishWorkoutModal({
   }
 
   return (
-    <div className="modal-overlay">
-      <div className="modal-content">
-        <div className="modal-header">
-          <h2 className="modal-title">Workout complete</h2>
-          <Button variant="icon" onClick={onCancel} disabled={isSaving} aria-label="Close"><X aria-hidden /></Button>
-        </div>
+    <Sheet
+      onClose={() => { if (!isSaving) onCancel() }}
+      title="Workout complete"
+      dismissible={false}
+      tall
+      wide
+      className="finish-sheet"
+      footer={
+        <>
+          <Button variant="secondary" onClick={onCancel} disabled={isSaving}>Cancel</Button>
+          <Button variant="primary" onClick={handleFinish} disabled={isSaving}>{isSaving ? 'Saving…' : 'Save workout'}</Button>
+        </>
+      }
+    >
 
         {/* Workout Summary */}
         <div className="workout-summary-stats">
@@ -324,15 +332,6 @@ export default function FinishWorkoutModal({
 
         {error && <p className="modal-error">{error}</p>}
 
-        <div className="modal-actions">
-          <Button variant="secondary" onClick={onCancel} disabled={isSaving}>
-            Cancel
-          </Button>
-          <Button variant="primary" onClick={handleFinish} disabled={isSaving}>
-            {isSaving ? 'Saving…' : 'Save workout'}
-          </Button>
-        </div>
-      </div>
-    </div>
+    </Sheet>
   )
 }

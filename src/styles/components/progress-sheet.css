@@ -1,69 +1,11 @@
-/* ===== EXERCISE PROGRESS SHEET ===== */
-.progress-sheet-overlay {
-  position: fixed;
-  inset: 0;
-  background: var(--scrim);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  z-index: 200;
-  display: flex;
-  align-items: flex-end;
-  animation: overlayFadeIn 0.2s ease;
-}
+
 
 @keyframes overlayFadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
-.progress-sheet {
-  width: 100%;
-  max-height: 85vh;
-  background: var(--bg-1);
-  border: 1px solid var(--line);
-  border-bottom: none;
-  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
-  padding: 12px 20px 40px;
-  overflow-y: auto;
-  animation: sheetSlideUp 0.25s cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-/* Desktop: a centred dialog, not a full-width drawer */
-@media (min-width: 768px) {
-  .progress-sheet-overlay { align-items: center; justify-content: center; padding: 24px; }
-  .progress-sheet {
-    max-width: 640px;
-    border-bottom: 1px solid var(--line);
-    border-radius: var(--radius-sheet);
-    padding-bottom: 24px;
-    animation: dialogIn 0.22s var(--ease-out);
-  }
-  .progress-sheet-handle { display: none; }
-}
-
-.progress-sheet-handle {
-  width: 36px;
-  height: 4px;
-  background: var(--line-hover);
-  border-radius: 2px;
-  margin: 0 auto 16px;
-}
-
 .progress-sheet-header { margin-bottom: 16px; }
-
-.progress-sheet-title-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 4px;
-}
-
-.progress-sheet-title {
-  font-size: var(--text-heading);
-  font-weight: var(--font-semibold);
-  color: var(--text-1);
-  margin: 0;
-}
 
 .progress-sheet-pr {
   font-size: var(--text-caption);

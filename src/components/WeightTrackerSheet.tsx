@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import Button from './ui/Button'
 import { List, ListRow } from './ui/List'
-import { Trash2, X } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
 } from 'recharts'
 import type { WeightEntry } from '../types'
 import { useChartTheme, tooltipStyle } from '../lib/chartTheme'
+import Sheet from './ui/Sheet'
 
 interface WeightTrackerSheetProps {
   weightEntries: WeightEntry[]
@@ -49,16 +50,8 @@ export default function WeightTrackerSheet({ weightEntries, onAdd, onDelete, onC
   }
 
   return (
-    <div className="progress-sheet-overlay" onClick={onClose}>
-      <div className="progress-sheet" onClick={e => e.stopPropagation()}>
-        <div className="progress-sheet-handle" />
-
-        {/* Header */}
+    <Sheet onClose={onClose} title="Body weight" tall className="progress-sheet-panel">
         <div className="progress-sheet-header">
-          <div className="progress-sheet-title-row">
-            <h3 className="progress-sheet-title">Body weight</h3>
-            <Button variant="icon" onClick={onClose} aria-label="Close"><X aria-hidden /></Button>
-          </div>
           {latest && (
             <div className="progress-sheet-pr">{latest.weight} kg</div>
           )}
@@ -173,7 +166,6 @@ export default function WeightTrackerSheet({ weightEntries, onAdd, onDelete, onC
             </List>
           </>
         )}
-      </div>
-    </div>
+    </Sheet>
   )
 }

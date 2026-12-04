@@ -12,6 +12,7 @@ import { getAchievements, type Achievement } from '../lib/achievements'
 import { localDateKey } from '../lib/date'
 import { chosenName, displayName } from '../lib/profile'
 import { useChartTheme, tooltipStyle } from '../lib/chartTheme'
+import { AnimatePresence } from 'motion/react'
 
 interface ProfileViewProps {
   userProfile: UserProfile
@@ -854,7 +855,7 @@ export default function ProfileView({
       </div>
       </div>
     </div>
-    {confirmDialogProps && <ConfirmDialog {...confirmDialogProps} />}
+    <AnimatePresence>{confirmDialogProps && <ConfirmDialog key="confirm" {...confirmDialogProps} />}</AnimatePresence>
     </>
   )
 }

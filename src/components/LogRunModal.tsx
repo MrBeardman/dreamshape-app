@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react'
 import Button from './ui/Button'
 import type { RunLog } from '../types'
 import { localDateKey } from '../lib/date'
+import Sheet from './ui/Sheet'
 
 interface LogRunModalProps {
   onAdd: (run: RunLog) => void
@@ -68,9 +69,17 @@ export default function LogRunModal({ onAdd, onClose }: LogRunModalProps) {
   }
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-sheet modal-sheet-tall" onClick={e => e.stopPropagation()}>
-        <h3 className="modal-sheet-title">Log a run</h3>
+    <Sheet
+      onClose={onClose}
+      title="Log a run"
+      tall
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button variant="primary" onClick={handleSubmit} disabled={!formDistance || durationSec === 0}>Save run</Button>
+        </>
+      }
+    >
 
         <div className="form-group">
           <label className="form-label">Date</label>
@@ -185,17 +194,6 @@ export default function LogRunModal({ onAdd, onClose }: LogRunModalProps) {
           />
         </div>
 
-        <div className="modal-sheet-actions">
-          <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button
-            variant="primary"
-            onClick={handleSubmit}
-            disabled={!formDistance || durationSec === 0}
-          >
-            Save run
-          </Button>
-        </div>
-      </div>
-    </div>
+    </Sheet>
   )
 }

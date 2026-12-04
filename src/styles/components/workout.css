@@ -725,46 +725,6 @@
   -webkit-backdrop-filter: blur(20px);
 }
 
-/* ===== FINISH WORKOUT MODAL =====
-   Centered dialog variant; bottom sheets use the shared .modal-overlay in base.css. */
-.modal-overlay:has(> .modal-content) {
-  position: fixed;
-  inset: 0;
-  background: var(--scrim);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  z-index: 200;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-}
-
-.modal-content {
-  background: var(--grad-card);
-  border: 1px solid var(--line-hover);
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  max-width: 480px;
-  width: 100%;
-  max-height: 82vh;
-  overflow-y: auto;
-}
-
-.modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.modal-title {
-  font-size: var(--text-heading);
-  font-weight: var(--font-semibold);
-  color: var(--text-1);
-  margin: 0;
-}
-
 .workout-summary-stats {
   display: flex;
   gap: 8px;
@@ -886,11 +846,6 @@
   color: var(--negative);
   font-size: var(--text-caption);
   margin-bottom: 14px;
-}
-
-.modal-actions {
-  display: flex;
-  gap: 8px;
 }
 
 /* ===== RESPONSIVE ===== */

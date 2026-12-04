@@ -1,11 +1,13 @@
 import type { ConfirmOptions } from '../hooks/useConfirm'
 import Button from './ui/Button'
+import Sheet from './ui/Sheet'
 
 interface ConfirmDialogProps extends ConfirmOptions {
   onConfirm: () => void
   onCancel: () => void
 }
 
+/** Render inside <AnimatePresence> so it leaves the way it came. */
 export default function ConfirmDialog({
   title,
   message,
@@ -16,19 +18,20 @@ export default function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   return (
-    <div className="modal-overlay" onClick={onCancel}>
-      <div className="confirm-dialog" onClick={e => e.stopPropagation()}>
-        <h3 className="confirm-title">{title}</h3>
-        {message && <p className="confirm-message">{message}</p>}
-        <div className="confirm-actions">
-          <Button variant="secondary" onClick={onCancel}>
-            {cancelLabel}
-          </Button>
-          <Button variant={danger ? 'danger' : 'primary'} solid={danger} onClick={onConfirm}>
-            {confirmLabel}
-          </Button>
-        </div>
-      </div>
-    </div>
+    <Sheet
+      onClose={onCancel}
+      title={title}
+      role="alertdialog"
+      zIndex={320}
+      className="confirm-sheet"
+      footer={
+        <>
+          <Button variant="secondary" onClick={onCancel}>{cancelLabel}</Button>
+          <Button variant={danger ? 'danger' : 'primary'} solid={danger} onClick={onConfirm}>{confirmLabel}</Button>
+        </>
+      }
+    >
+      {message && <p className="confirm-message">{message}</p>}
+    </Sheet>
   )
 }

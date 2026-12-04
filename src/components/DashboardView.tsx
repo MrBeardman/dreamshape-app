@@ -284,12 +284,15 @@ export default function DashboardView({
         </div>
       </div>
 
-      {showLogRun && (
-        <LogRunModal
-          onAdd={onAddRun}
-          onClose={() => setShowLogRun(false)}
-        />
-      )}
+      <AnimatePresence>
+        {showLogRun && (
+          <LogRunModal
+            key="log-run"
+            onAdd={onAddRun}
+            onClose={() => setShowLogRun(false)}
+          />
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {preview && (

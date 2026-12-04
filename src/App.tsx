@@ -1,3 +1,5 @@
+import { AnimatePresence } from 'motion/react'
+import Sheet from './components/ui/Sheet'
 import { useState, useEffect } from 'react'
 import { getSessionUser, signOut, forgetUser } from './lib/auth'
 import { onUnauthorized } from './lib/api'
@@ -786,10 +788,12 @@ function App() {
                     onViewExerciseHistory={setExerciseHistoryTarget}
                     onMinimize={() => setWorkoutMinimized(true)}
                   />
+                  <AnimatePresence>
                   {showFinishModal && (() => {
                     const workoutChanges = getWorkoutChanges()
                     return (
                       <FinishWorkoutModal
+                        key="finish"
                         originalTemplateName={activeWorkout.originalTemplateId ? templates.find(t => t.id === activeWorkout.originalTemplateId)?.name || null : null}
                         originalTemplateId={activeWorkout.originalTemplateId}
                         hasChanges={workoutChanges.hasChanges}
@@ -809,6 +813,7 @@ function App() {
                       />
                     )
                   })()}
+                  </AnimatePresence>
                 </>
               ) : selectedWorkout ? (
                 <WorkoutDetailView
@@ -922,42 +927,54 @@ function App() {
           <span className="minimized-bar-dot" />
           <div className="minimized-bar-info">
             <span className="minimized-bar-name">{activeWorkout.templateName}</span>
-            <span className="minimized-bar-time">{Math.floor(elapsedTime / 60)}:{String(elapsedTime % 60).padStart(2, '0')} · In progress</span>
+            <span className="minimized-bar-time">{Math.floor(elapsedTime / 60)}:{String(elapsedTime % 60).padStart(2, '0')} , in progress</span>
           </div>
         </div>
         <Button variant="primary" size="sm" onClick={(e) => { e.stopPropagation(); setWorkoutMinimized(false) }}>Resume</Button>
       </div>
     )}
 
+    <AnimatePresence>
     {showResumePrompt && activeWorkout && (
-      <div className="confirm-dialog-overlay" style={{ zIndex: 400 }}>
-        <div className="confirm-dialog">
-          <h3 className="confirm-title">Resume workout?</h3>
-          <p className="confirm-message">
-            <strong>{activeWorkout.templateName}</strong> was started{' '}
-            {Math.round((Date.now() - activeWorkout.startTime) / 60000)} min ago.
-          </p>
-          <div className="confirm-actions">
+      <Sheet
+        key="resume"
+        onClose={() => setShowResumePrompt(false)}
+        title="Resume workout?"
+        role="alertdialog"
+        zIndex={400}
+        dismissible={false}
+        className="confirm-sheet"
+        footer={
+          <>
             <Button variant="secondary" onClick={() => { setActiveWorkout(null); setOriginalTemplateExercises([]); setShowResumePrompt(false) }}>
               Discard
             </Button>
             <Button variant="primary" onClick={() => setShowResumePrompt(false)}>
               Resume
             </Button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      >
+        <p className="confirm-message">
+          <strong>{activeWorkout.templateName}</strong> was started{' '}
+          {Math.round((Date.now() - activeWorkout.startTime) / 60000)} min ago.
+        </p>
+      </Sheet>
     )}
+    </AnimatePresence>
 
-    {confirmDialogProps && <ConfirmDialog {...confirmDialogProps} />}
+    <AnimatePresence>{confirmDialogProps && <ConfirmDialog key="confirm" {...confirmDialogProps} />}</AnimatePresence>
+    <AnimatePresence>
     {exerciseHistoryTarget && (
       <ExerciseProgressSheet
+        key={exerciseHistoryTarget}
         exerciseName={exerciseHistoryTarget}
         trackingMode={exerciseDatabase.find(e => e.name === exerciseHistoryTarget)?.trackingMode}
         workoutLogs={workoutLogs}
         onClose={() => setExerciseHistoryTarget(null)}
       />
     )}
+    </AnimatePresence>
     </>
   )
 }

@@ -158,11 +158,6 @@
 }
 .ds-btn-row--fill > .ds-btn { flex: 1; }
 
-/* Sheet and dialog footers: the one place buttons share the full width */
-.modal-sheet-actions > .ds-btn,
-.modal-actions > .ds-btn,
-.confirm-actions > .ds-btn { flex: 1; }
-
 .workout-footer > .ds-btn { width: 100%; }
 @media (min-width: 768px) {
   .workout-footer { display: flex; justify-content: center; }

@@ -4,6 +4,8 @@ import { estimateOneRepMax, getBestHoldTime } from '../lib/exerciseStats'
 import type { WorkoutLog } from '../types'
 import Button from './ui/Button'
 import { Plus, Trash2 } from 'lucide-react'
+import Sheet from './ui/Sheet'
+import { AnimatePresence } from 'motion/react'
 
 interface ExerciseEntry {
   name: string
@@ -166,10 +168,19 @@ export default function ExercisesView({ exerciseDatabase, workoutLogs, onAddToDa
         {filtered.length} of {exerciseDatabase.length} exercises
       </div>
 
+      <AnimatePresence>
       {showAdd && (
-        <div className="modal-overlay" onClick={() => setShowAdd(false)}>
-          <div className="modal-sheet" onClick={e => e.stopPropagation()}>
-            <h3 className="modal-sheet-title">New exercise</h3>
+        <Sheet
+          key="add-exercise"
+          onClose={() => setShowAdd(false)}
+          title="New exercise"
+          footer={
+            <>
+              <Button variant="secondary" onClick={() => setShowAdd(false)}>Cancel</Button>
+              <Button variant="primary" onClick={handleAdd} disabled={!newName.trim()}>Add exercise</Button>
+            </>
+          }
+        >
 
             <div className="form-group">
               <label className="form-label">Name</label>
@@ -209,7 +220,7 @@ export default function ExercisesView({ exerciseDatabase, workoutLogs, onAddToDa
                   className={`tracking-mode-btn ${newTrackingMode === 'weight-reps' ? 'active' : ''}`}
                   onClick={() => setNewTrackingMode('weight-reps')}
                 >
-                  Weight &amp; Reps
+                  Weight and reps
                 </button>
                 <button
                   type="button"
@@ -221,15 +232,9 @@ export default function ExercisesView({ exerciseDatabase, workoutLogs, onAddToDa
               </div>
             </div>
 
-            <div className="modal-sheet-actions">
-              <Button variant="secondary" onClick={() => setShowAdd(false)}>Cancel</Button>
-              <Button variant="primary" onClick={handleAdd} disabled={!newName.trim()}>
-                Add exercise
-              </Button>
-            </div>
-          </div>
-        </div>
+        </Sheet>
       )}
+      </AnimatePresence>
     </div>
   )
 }
