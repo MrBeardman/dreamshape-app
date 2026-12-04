@@ -1,4 +1,5 @@
 import type { WorkoutTemplate, WorkoutLog } from '../types'
+import { typicalDurationMinutes } from '../lib/exerciseStats'
 
 interface TemplatesViewProps {
   templates: WorkoutTemplate[]
@@ -17,11 +18,7 @@ export default function TemplatesView({
   onDeleteTemplate,
   onStartWorkout,
 }: TemplatesViewProps) {
-  const getAvgDuration = (templateName: string): number | null => {
-    const logs = workoutLogs.filter(w => w.templateName === templateName && w.duration > 60)
-    if (logs.length === 0) return null
-    return Math.round(logs.reduce((sum, w) => sum + w.duration, 0) / logs.length / 60)
-  }
+  const getAvgDuration = (templateName: string) => typicalDurationMinutes(workoutLogs, templateName)
 
   return (
     <div className="main-view">

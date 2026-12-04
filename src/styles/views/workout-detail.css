@@ -183,7 +183,7 @@
 }
 
 .set-number.warmup-badge {
-  color: #5b9af8;
+  color: var(--steel);
 }
 
 .set-value {

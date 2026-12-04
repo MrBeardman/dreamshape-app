@@ -6,10 +6,13 @@
 .create-view {
   padding: 0 16px;
   padding-top: var(--view-padding-top);
-  padding-bottom: 80px;
+  padding-bottom: 32px;
   background: var(--bg-primary);
   min-height: 100dvh;
 }
+
+/* Views that end in a sticky action footer don't need bottom padding */
+.create-view:has(> .create-actions) { padding-bottom: 0; }
 
 /* ===== HEADER ===== */
 .edit-template-header,
@@ -251,23 +254,26 @@
   border-color: var(--error);
 }
 
-/* ===== BOTTOM ACTIONS ===== */
+/* ===== BOTTOM ACTIONS =====
+   Sticky footer inside the view column (not fixed to the viewport, so it never
+   slides under the desktop sidebar). */
 .create-actions {
-  position: fixed;
+  position: sticky;
   bottom: 0;
-  left: 0;
-  right: 0;
+  margin: 24px -16px 0;
   padding: 12px 16px;
   padding-bottom: calc(12px + env(safe-area-inset-bottom));
   background: var(--bg-secondary);
   border-top: 1px solid var(--border);
   display: flex;
+  justify-content: flex-end;
   gap: 8px;
 }
 
 .btn-save-template {
-  flex: 2;
+  flex: 1;
   height: 46px;
+  padding: 0 16px;
   background: var(--primary);
   border: none;
   border-radius: var(--radius-md);
@@ -278,23 +284,9 @@
   transition: background var(--transition-base);
 }
 
+@media (min-width: 769px) {
+  .btn-save-template { flex: 0 0 auto; }
+}
+
 .btn-save-template:hover { background: var(--primary-hover); }
 .btn-save-template:disabled { opacity: 0.5; cursor: not-allowed; }
-
-.btn-cancel-template {
-  flex: 1;
-  height: 46px;
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  color: var(--text-secondary);
-  font-size: var(--text-base);
-  font-weight: var(--font-semibold);
-  cursor: pointer;
-  transition: all var(--transition-base);
-}
-
-.btn-cancel-template:hover {
-  background: var(--bg-hover);
-  color: var(--text-primary);
-}

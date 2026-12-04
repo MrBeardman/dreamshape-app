@@ -34,8 +34,6 @@ body {
 .app {
   min-height: 100dvh;
   background-color: var(--bg-primary);
-  background-image: var(--ambient-glow);
-  background-repeat: no-repeat;
   overflow-x: hidden;
   position: relative;
 }
@@ -46,18 +44,6 @@ body {
    render directly underneath it and become unclickable. */
 .app.has-minimized-bar {
   --view-padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 80px + 16px);
-}
-
-/* Grain sits above the ambient glow, below content — atmosphere, not decoration */
-.app::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image: var(--grain);
-  opacity: 0.035;
-  mix-blend-mode: overlay;
-  pointer-events: none;
-  z-index: 0;
 }
 
 /* ===== BUTTONS ===== */
@@ -90,12 +76,10 @@ body {
 .btn-primary {
   background: var(--primary-gradient);
   color: #1a1400;
-  box-shadow: var(--shadow-glow);
 }
 
 .btn-primary:hover:not(:disabled) {
   filter: brightness(1.06);
-  box-shadow: 0 6px 24px var(--primary-glow);
 }
 
 .btn-secondary {
@@ -143,7 +127,6 @@ body {
 .input:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-glow);
 }
 
 .input:disabled {
@@ -265,6 +248,72 @@ body {
   font-size: var(--text-base);
   color: var(--text-secondary);
   margin-bottom: var(--spacing-lg);
+}
+
+/* ===== MODAL SHEET (shared) =====
+   Attached to the bottom edge on phones (top corners rounded only), a centered
+   dialog from 768px up. Light scrim with a small blur, so the page behind stays
+   legible instead of smearing. */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 6, 8, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: overlayFadeIn var(--duration-fast) var(--ease-out);
+}
+
+.modal-sheet {
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-hover);
+  border-radius: 24px 24px 0 0;
+  padding: 20px 20px calc(env(safe-area-inset-bottom, 0px) + 20px);
+  width: 100%;
+  max-height: 80dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: sheetSlideUp var(--duration-modal) var(--ease-drawer);
+}
+
+.modal-sheet-tall {
+  max-height: 92dvh;
+}
+
+.modal-sheet-title {
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
+  color: var(--text-primary);
+  margin: 0 0 20px;
+}
+
+.modal-sheet-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.modal-sheet-actions .btn {
+  flex: 1;
+}
+
+@media (min-width: 768px) {
+  .modal-overlay { align-items: center; padding: 24px; }
+  .modal-sheet {
+    max-width: 480px;
+    border: 1px solid var(--border-hover);
+    border-radius: 24px;
+    padding-bottom: 20px;
+    animation: dialogIn var(--duration-base) var(--ease-out);
+  }
+}
+
+@keyframes dialogIn {
+  from { opacity: 0; transform: scale(0.97); }
+  to   { opacity: 1; transform: scale(1); }
 }
 
 /* ===== CONFIRM DIALOG ===== */
@@ -422,5 +471,36 @@ body {
 @media (max-width: 767px) {
   input, select, textarea {
     font-size: max(16px, 1em);
+  }
+}
+
+/* ===== REDUCED MOTION =====
+   Not "no motion": opacity and colour still change over 150ms, but nothing
+   slides, scales or bounces, and nothing loops. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-property: color, background-color, border-color, opacity, fill, stroke, outline-color !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Entrances that travel become plain fades */
+  .modal-sheet,
+  .confirm-dialog,
+  .progress-sheet,
+  .workout-minimized-bar,
+  .calendar-day-detail,
+  .habit-xp-pop,
+  .pr-flash,
+  .library-content {
+    animation-name: overlayFadeIn !important;
+    animation-duration: 150ms !important;
+    animation-timing-function: linear !important;
+  }
+
+  /* Decorative loops stop; the loading spinner keeps turning */
+  .minimized-bar-dot,
+  .sync-indicator.offline .sync-dot,
+  .profile-rank-badge--rankup {
+    animation: none !important;
   }
 }

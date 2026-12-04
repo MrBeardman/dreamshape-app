@@ -55,9 +55,6 @@ export default function WorkoutsView({
 
       <div className="workouts-header">
         <h2 className="view-title">History</h2>
-        {tab === 'workouts' && (
-          <button className="btn-header" onClick={onStartWorkout}>New</button>
-        )}
       </div>
 
       {/* Sub-tab switcher */}

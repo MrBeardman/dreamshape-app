@@ -69,3 +69,16 @@ export function getExerciseHistory(workoutLogs: WorkoutLog[], exerciseName: stri
 
   return sessions
 }
+
+// Typical length of a template's workouts, in minutes. Uses the median and drops
+// sessions over 3 h, so one workout left running overnight can't skew it.
+export function typicalDurationMinutes(workoutLogs: WorkoutLog[], templateName: string): number | null {
+  const durations = workoutLogs
+    .filter(w => w.templateName === templateName && w.duration > 60 && w.duration <= 3 * 3600)
+    .map(w => w.duration)
+    .sort((a, b) => a - b)
+  if (durations.length === 0) return null
+  const mid = Math.floor(durations.length / 2)
+  const median = durations.length % 2 ? durations[mid] : (durations[mid - 1] + durations[mid]) / 2
+  return Math.round(median / 60)
+}

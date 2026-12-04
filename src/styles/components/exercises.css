@@ -342,50 +342,6 @@
 }
 
 /* ==========================================
-   MODAL SHEET (shared)
-   ========================================== */
-
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-  z-index: 200;
-  display: flex;
-  align-items: flex-end;
-}
-
-.modal-sheet {
-  background: var(--bg-raised);
-  border-top: 1px solid var(--border);
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-  padding: 20px 20px calc(env(safe-area-inset-bottom, 0px) + 20px);
-  width: 100%;
-  max-height: 80dvh;
-  overflow-y: auto;
-}
-
-.modal-sheet-tall {
-  max-height: 92dvh;
-}
-
-.modal-sheet-title {
-  font-size: var(--text-xl);
-  font-weight: var(--font-bold);
-  color: var(--text-primary);
-  margin: 0 0 20px;
-}
-
-.modal-sheet-actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 20px;
-}
-
-.modal-sheet-actions .btn {
-  flex: 1;
-}
-
-/* ==========================================
    FORM HELPERS (shared)
    ========================================== */
 
@@ -459,11 +415,58 @@
   font-weight: var(--font-medium);
 }
 
-.difficulty-slider {
+/* Effort slider. The global `appearance: none` on inputs strips the native
+   track, so draw it: 4px track, gold fill up to the thumb (--p is set inline
+   from the value), 20px light thumb. */
+.difficulty-slider,
+.form-group input.difficulty-slider {
+  --p: 50%;
   width: 100%;
-  accent-color: var(--primary);
+  height: 20px;
   margin-top: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
 }
+.difficulty-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--primary) var(--p), var(--bg-hover) var(--p));
+}
+.difficulty-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bg-hover);
+}
+.difficulty-slider::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--primary);
+}
+.difficulty-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  transition: transform var(--duration-press) var(--ease-out);
+}
+.difficulty-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 50%;
+  background: var(--text-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+.difficulty-slider:active::-webkit-slider-thumb { transform: scale(1.1); }
+.difficulty-slider:focus-visible { outline: none; }
+.difficulty-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--bg-secondary), 0 0 0 5px var(--primary); }
 
 .difficulty-labels {
   display: flex;
@@ -519,12 +522,16 @@
   .exercises-view {
     padding: 2rem 2rem 6rem;
   }
-  .modal-overlay {
-    align-items: center;
-  }
-  .modal-sheet {
-    border-radius: var(--radius-xl);
-    max-width: 480px;
-    margin: auto;
-  }
+}
+
+.effort-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.effort-value {
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
 }

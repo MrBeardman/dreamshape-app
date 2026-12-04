@@ -81,7 +81,6 @@ src/
         ├── desktop-layout.css
         ├── habits.css            — HabitsView + home habits widget
         ├── library.css
-        ├── nutrition.css         — NutritionView, FoodSearchSheet, BarcodeScanner, dashboard widget
         ├── profile.css
         ├── progress-sheet.css    — ExerciseProgressSheet
         ├── sync-indicator.css
@@ -338,8 +337,6 @@ Key patterns:
 
 ## Known Dead Code
 
-- `App-new.css` — unused alternate CSS file
-- `App.css` — legacy styles, superseded by `App-redesign.css`
 - `LibraryView.tsx` — component exists, not routed (exercise list view removed from nav)
 - Global rest timer overlay — `restTimer` state referenced in some places but nothing sets it (inline timer replaced it)
 

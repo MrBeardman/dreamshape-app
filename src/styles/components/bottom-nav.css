@@ -1,6 +1,7 @@
 /* ==========================================
-   BOTTOM NAVIGATION - iOS Dark Style
-   Minimal navigation with yellow accent
+   BOTTOM NAVIGATION
+   A translucent material bar: content scrolls underneath and shows through
+   the blur. Start is an ordinary tab whose icon sits in a small gold disc.
    ========================================== */
 
 .bottom-nav {
@@ -11,91 +12,71 @@
   display: flex;
   justify-content: space-around;
   align-items: center;
-  background-color: var(--bg-primary);
-  border-top: 1px solid var(--border);
-  padding: 0;
+  height: var(--nav-h);
+  padding: 0 4px;
   z-index: 100;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  height: 64px;
-  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.3);
+  background: rgba(10, 10, 9, 0.72);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.08);
 }
 
-/* Desktop: Center nav with max width */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .bottom-nav {
+    padding-bottom: env(safe-area-inset-bottom);
+    height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .bottom-nav {
+    background: var(--bg-secondary);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* Wider screens without the sidebar: keep the bar a centred dock */
 @media (min-width: 768px) {
   .bottom-nav {
     left: 50%;
     transform: translateX(-50%);
-    max-width: 600px;
-    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-    border-left: 1px solid var(--border);
-    border-right: 1px solid var(--border);
+    max-width: 560px;
+    border-radius: 16px 16px 0 0;
   }
 }
 
-/* Nav Items */
+/* Nav items */
 .nav-item {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 4px;
   flex: 1;
   height: 100%;
   background: none;
   border: none;
   cursor: pointer;
-  transition: color var(--duration-fast) var(--ease-out);
   color: var(--text-tertiary);
   position: relative;
+  transition: color var(--duration-fast) var(--ease-out);
 }
 
-.nav-item:hover {
-  color: var(--text-secondary);
+@media (hover: hover) and (pointer: fine) {
+  .nav-item:hover { color: var(--text-secondary); }
 }
 
-.nav-item.active {
-  color: var(--text-primary);
-}
+.nav-item.active { color: var(--text-primary); }
+.nav-item.active .nav-icon { color: var(--primary); }
 
-.nav-item.active .nav-icon {
-  color: var(--primary);
-}
-
-/* Shared-layout pill (Motion layoutId) — slides between tabs instead of
-   cross-fading, so the indicator always looks like it's moving, not resetting. */
+/* Shared-layout pill (Motion layoutId) slides between tabs */
 .nav-pill {
   position: absolute;
-  inset: 8px 6px;
+  inset: 8px 4px;
   background: var(--bg-hover);
-  border-radius: var(--radius-md);
+  border-radius: 10px;
   z-index: 0;
-}
-
-/* Primary center button (Start) */
-.nav-item-primary {
-  background: var(--primary-gradient);
-  color: #1a1400;
-  margin: -12px 8px 0;
-  border-radius: var(--radius-lg);
-  height: 48px;
-  flex: 0 0 80px;
-  box-shadow: var(--shadow-glow);
-  transition: transform var(--duration-press) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out), filter var(--duration-fast) var(--ease-out);
-}
-
-.nav-item-primary:hover {
-  filter: brightness(1.06);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px var(--primary-glow);
-}
-
-.nav-item-primary:active {
-  transform: scale(0.96);
-}
-
-.nav-item-primary.active {
-  filter: brightness(0.92);
 }
 
 /* Icons */
@@ -107,29 +88,34 @@
   transition: color var(--duration-fast) var(--ease-out), transform var(--duration-press) var(--ease-out);
 }
 
-.nav-item:active .nav-icon {
-  transform: scale(0.9);
+.nav-item:active .nav-icon { transform: scale(0.9); }
+
+/* Start: same tab anatomy, icon inside a gold disc. No glow, no overlap. */
+.nav-start-disc {
+  position: relative;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  margin-top: -2px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--primary-gradient);
+  color: #1a1400;
+  transition: transform var(--duration-press) var(--ease-out);
 }
+
+.nav-start-disc .nav-icon { width: 14px; height: 14px; margin-left: 2px; }
+.nav-item-start .nav-icon,
+.nav-item-start.active .nav-icon { color: #1a1400; }
+.nav-item-start:active .nav-start-disc { transform: scale(0.94); }
+.nav-item-start { gap: 2px; }
 
 /* Labels */
 .nav-label {
   position: relative;
   z-index: 1;
   font-size: 0.75rem;
-  font-weight: var(--font-semibold);
+  font-weight: var(--font-medium);
   line-height: 1;
-}
-
-.nav-label-primary {
-  font-size: var(--text-sm);
-  font-weight: var(--font-bold);
-  line-height: 1;
-}
-
-/* iOS safe area support */
-@supports (padding-bottom: env(safe-area-inset-bottom)) {
-  .bottom-nav {
-    padding-bottom: env(safe-area-inset-bottom);
-    height: calc(64px + env(safe-area-inset-bottom));
-  }
 }

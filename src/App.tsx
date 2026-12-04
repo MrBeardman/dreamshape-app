@@ -18,6 +18,7 @@ import ConfirmDialog from './components/ConfirmDialog'
 import DashboardView from './components/DashboardView'
 import BottomNav from './components/BottomNav'
 import SidebarNav from './components/SidebarNav'
+import { displayName } from './lib/profile'
 import ProfileView from './components/ProfileView'
 import ExercisesView from './components/ExercisesView'
 import ExerciseProgressSheet from './components/ExerciseProgressSheet'
@@ -75,8 +76,8 @@ function App() {
   const [lastSyncTime, setLastSyncTime] = useState<Date | null>(null)
 
   const [userProfile, setUserProfile] = useState<UserProfile>(() => {
-    try { return JSON.parse(localStorage.getItem('dreamshape_profile') || 'null') || { name: 'User', memberSince: new Date().toISOString() } }
-    catch { return { name: 'User', memberSince: new Date().toISOString() } }
+    try { return JSON.parse(localStorage.getItem('dreamshape_profile') || 'null') || { name: '', memberSince: new Date().toISOString() } }
+    catch { return { name: '', memberSince: new Date().toISOString() } }
   })
 
   const [isCreating, setIsCreating] = useState(false)
@@ -140,7 +141,7 @@ function App() {
         localStorage.setItem('dreamshape_profile', JSON.stringify(profileWithRole))
       } else if (authUser) {
         const newProfile: UserProfile = {
-          name: authUser.email?.split('@')[0] || 'User',
+          name: authUser.email?.split('@')[0] || '',
           memberSince: authUser.createdAt || new Date().toISOString(),
           role: authUser.role || undefined,
         }
@@ -746,7 +747,7 @@ function App() {
       ) : (
         <>
           {!activeWorkout && !selectedWorkout && !isCreating && !isManagingHabits && (
-            <SidebarNav currentView={currentView} onNavigate={setCurrentView} userName={userProfile.name} userProfile={userProfile} />
+            <SidebarNav currentView={currentView} onNavigate={setCurrentView} userName={displayName(userProfile, user?.email)} userProfile={userProfile} />
           )}
 
           <div className="desktop-main">
@@ -879,6 +880,7 @@ function App() {
                       habitCompletions={habitCompletions}
                       onSetHabitStatus={setHabitStatus}
                       onManageHabits={() => setIsManagingHabits(true)}
+                      userEmail={user?.email}
                       onUpdateProfile={handleUpdateProfile}
                       onSignOut={handleSignOut}
                     />

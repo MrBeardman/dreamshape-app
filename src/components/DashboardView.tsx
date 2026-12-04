@@ -3,6 +3,8 @@ import type { WorkoutTemplate, WorkoutLog, UserProfile, RunLog, Habit, HabitComp
 import { getHabitsDueOn, getHabitStatus, getHabitStreak, todayISO } from '../lib/habits'
 import { getHabitXpHistory, previewHabitXp, type HabitXpPreview } from '../lib/xp'
 import LogRunModal from './LogRunModal'
+import { typicalDurationMinutes } from '../lib/exerciseStats'
+import { chosenName } from '../lib/profile'
 
 interface ExerciseDbEntry {
   name: string
@@ -55,6 +57,12 @@ export default function DashboardView({
   const [showLogRun, setShowLogRun] = useState(false)
 
   const todayStr = todayISO()
+  const now = new Date()
+  const todayLabel = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+  const hour = now.getHours()
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
+  // Only greet by a name the user chose; with no name the header is just the date.
+  const firstName = chosenName(userProfile).split(/\s+/)[0]
 
   const dueToday = useMemo(() => getHabitsDueOn(habits, todayStr), [habits, todayStr])
   const timedHabits = useMemo(
@@ -123,22 +131,18 @@ export default function DashboardView({
   return (
     <div className="dashboard-view">
       {/* Profile Header */}
-      <div className="dashboard-header">
-        <div className="profile-section">
-          <div className="profile-avatar">{userProfile.name.charAt(0).toUpperCase()}</div>
-          <div className="profile-info">
-            <h2 className="profile-name">{userProfile.name}</h2>
-          </div>
-        </div>
-      </div>
+      <header className="dashboard-header">
+        <p className="dashboard-date">{todayLabel}</p>
+        {firstName && <h1 className="dashboard-greeting">{greeting}, {firstName}</h1>}
+      </header>
 
       {/* Today's habits */}
       <div className="habits-today-card">
         <div className="habits-today-header">
           <span className="habits-today-title">Today's Habits</span>
           <div className="habits-today-header-actions">
-            {habitStreak > 0 && <span className="habits-today-streak">🔥 {habitStreak}</span>}
-            <button className="habits-manage-link" onClick={onManageHabits} aria-label="Manage habits">⚙️</button>
+            {habitStreak > 0 && <span className="habits-today-streak">{habitStreak}-day streak</span>}
+            <button className="habits-manage-link" onClick={onManageHabits}>Manage</button>
           </div>
         </div>
 
@@ -190,12 +194,10 @@ export default function DashboardView({
       {/* Start actions */}
       <div className="start-action-row">
         <button className="start-action-btn start-action-workout" onClick={onStartEmptyWorkout}>
-          <span className="start-action-icon">🏋️</span>
-          <span>Start Workout</span>
+          Start workout
         </button>
         <button className="start-action-btn start-action-run" onClick={() => setShowLogRun(true)}>
-          <span className="start-action-icon">🏃</span>
-          <span>Log Run</span>
+          Log run
         </button>
       </div>
 
@@ -255,10 +257,7 @@ export default function DashboardView({
           </div>
           <div className="templates-scroll">
             {templates.map(template => {
-              const logs = workoutLogs.filter(w => w.templateName === template.name && w.duration > 60)
-              const avgMin = logs.length > 0
-                ? Math.round(logs.reduce((s, w) => s + w.duration, 0) / logs.length / 60)
-                : null
+              const avgMin = typicalDurationMinutes(workoutLogs, template.name)
               return (
                 <div key={template.id} className="template-card-mini" onClick={() => onStartWorkout(template)}>
                   <div className="template-card-name">{template.name}</div>
@@ -336,11 +335,10 @@ function HabitRow({
         </button>
         {popXp !== null && <span className="habit-xp-pop">+{popXp}</span>}
       </div>
-      <span className="habit-row-icon">{habit.icon || '•'}</span>
       <div className="habit-row-main">
         <span className="habit-row-name">{habit.name}</span>
         <span className="habit-row-meta">
-          {preview.streak > 0 && <span className="habit-row-streak">🔥{preview.streak}</span>}
+          {preview.streak > 0 && <span className="habit-row-streak">{preview.streak}-day streak</span>}
           {status !== 'failed' && (
             <span className="habit-row-xp">
               +{Math.round(preview.xp)} XP{preview.multiplier > 1 ? ` · ${preview.multiplier.toFixed(2)}x` : ''}

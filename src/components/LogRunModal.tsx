@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import type { RunLog } from '../types'
+import { localDateKey } from '../lib/date'
 
 interface LogRunModalProps {
   onAdd: (run: RunLog) => void
@@ -22,7 +23,7 @@ function calcPace(distanceKm: number, durationSec: number): number {
 }
 
 export default function LogRunModal({ onAdd, onClose }: LogRunModalProps) {
-  const [formDate, setFormDate] = useState(new Date().toISOString().split('T')[0])
+  const [formDate, setFormDate] = useState(localDateKey(new Date()))
   const [formDistance, setFormDistance] = useState('')
   const [formDurH, setFormDurH] = useState('')
   const [formDurM, setFormDurM] = useState('')
@@ -156,10 +157,11 @@ export default function LogRunModal({ onAdd, onClose }: LogRunModalProps) {
         </div>
 
         <div className="form-group">
-          <label className="form-label">Effort / Difficulty: <strong>{formDifficulty}/10</strong></label>
+          <label className="form-label effort-label">Effort <span className="effort-value">{formDifficulty}</span></label>
           <input
             type="range"
             className="difficulty-slider"
+            style={{ '--p': `${((formDifficulty - 1) / 9) * 100}%` } as CSSProperties}
             min="1"
             max="10"
             value={formDifficulty}

@@ -101,11 +101,27 @@
     color: var(--text-primary);
   }
 
+  .sidebar-nav-item { position: relative; }
+
+  /* Active: a quiet fill plus a 2px gold bar on the leading edge */
   .sidebar-nav-item.active {
-    background: var(--primary);
-    color: #000;
-    font-weight: var(--font-semibold);
+    background: var(--bg-hover);
+    color: var(--text-primary);
+    font-weight: var(--font-medium);
   }
+
+  .sidebar-nav-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--primary);
+  }
+
+  .sidebar-nav-item.active .sidebar-nav-icon { color: var(--primary); }
 
   .sidebar-nav-icon {
     width: 20px;

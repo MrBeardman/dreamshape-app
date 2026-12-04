@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { WorkoutLog } from '../types'
+import { localDateKey } from '../lib/date'
 
 interface WorkoutCalendarViewProps {
   workoutLogs: WorkoutLog[]
@@ -36,7 +37,7 @@ export default function WorkoutCalendarView({ workoutLogs, onOpenWorkout, onDele
     for (let d = 1; d <= daysInMonth; d++) {
       const date = new Date(year, month, d)
       date.setHours(0, 0, 0, 0)
-      const dateStr = date.toISOString().split('T')[0]
+      const dateStr = localDateKey(date)
       const workout = workoutLogs.find(log => {
         const logDate = new Date(log.date)
         logDate.setHours(0, 0, 0, 0)
@@ -50,9 +51,7 @@ export default function WorkoutCalendarView({ workoutLogs, onOpenWorkout, onDele
   const selectedWorkout = useMemo(() => {
     if (!selectedDate) return null
     return workoutLogs.find(log => {
-      const logDate = new Date(log.date)
-      logDate.setHours(0, 0, 0, 0)
-      return logDate.toISOString().split('T')[0] === selectedDate
+      return localDateKey(new Date(log.date)) === selectedDate
     }) ?? null
   }, [selectedDate, workoutLogs])
 

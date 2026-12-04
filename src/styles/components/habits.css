@@ -41,12 +41,14 @@
 .habits-manage-link {
   background: none;
   border: none;
-  font-size: 1rem;
+  padding: 4px 0;
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--text-secondary);
   cursor: pointer;
-  opacity: 0.7;
-  transition: opacity var(--transition-fast);
+  transition: color var(--transition-fast);
 }
-.habits-manage-link:hover { opacity: 1; }
+.habits-manage-link:hover { color: var(--text-primary); }
 
 .habits-empty-card {
   display: flex;
@@ -484,32 +486,15 @@
   color: var(--primary);
 }
 
-/* Discrete red→green ramp derived from the app's semantic tokens (never
-   stock traffic-light colors, matching the rest of the design system).
-   The flat var(--warning) line before each color-mix is a fallback for
-   browsers without color-mix support — an unparseable value is ignored,
-   so unsupported browsers keep a flat accent-colored cell. */
-.habit-cal-day--none { background: var(--bg-hover); }
-.habit-cal-day--0 {
-  background: var(--warning);
-  background: var(--error);
-}
-.habit-cal-day--1 {
-  background: var(--warning);
-  background: color-mix(in srgb, var(--error) 75%, var(--success) 25%);
-}
-.habit-cal-day--2 {
-  background: var(--warning);
-  background: color-mix(in srgb, var(--error) 50%, var(--success) 50%);
-}
-.habit-cal-day--3 {
-  background: var(--warning);
-  background: color-mix(in srgb, var(--error) 25%, var(--success) 75%);
-}
-.habit-cal-day--4 {
-  background: var(--warning);
-  background: var(--success);
-}
+/* Completion as gold intensity, GitHub-style: 0% is an empty cell, 100% is
+   solid gold. A missed day is just empty, never painted as a red failure. */
+.habit-cal-day--none { background: var(--bg-secondary); }
+.habit-cal-day--0 { background: var(--bg-hover); }
+.habit-cal-day--1 { background: color-mix(in srgb, var(--primary) 22%, var(--bg-hover)); }
+.habit-cal-day--2 { background: color-mix(in srgb, var(--primary) 45%, var(--bg-hover)); }
+.habit-cal-day--3 { background: color-mix(in srgb, var(--primary) 70%, var(--bg-hover)); }
+.habit-cal-day--4 { background: var(--primary); color: #1a1400; }
+.month-cal-cell.future { color: var(--text-tertiary); }
 
 .heatmap-day.habit-cal-day--0,
 .heatmap-day.habit-cal-day--1,
@@ -542,6 +527,9 @@
   font-weight: var(--font-bold);
   cursor: pointer;
 }
+
+.month-cal-cell.habit-cal-day--4,
+.week-cal-cell.habit-cal-day--4 .week-cal-num { color: #1a1400; }
 
 .month-cal-cell-ratio {
   font-size: 0.75rem;

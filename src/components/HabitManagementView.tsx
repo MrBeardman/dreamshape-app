@@ -266,7 +266,6 @@ export default function HabitManagementView({ habits, habitCompletions, template
         {habits.map((habit, idx) => (
           <div key={habit.id} className={`plan-day-row${!habit.isActive ? ' habit-row-archived' : ''}`}>
             <div className="plan-day-row-left">
-              <span className="plan-day-icon">{habit.icon || '•'}</span>
               <div>
                 <div className="habit-manage-name">
                   {habit.name}
@@ -275,7 +274,7 @@ export default function HabitManagementView({ habits, habitCompletions, template
                 <div className="habit-manage-sub">
                   {recurrenceSummary(habit.recurrence)}
                   {habit.timeOfDay && ` · ${formatTime(habit.timeOfDay)}`}
-                  {(habitXp.perHabit[habit.id]?.streak ?? 0) > 0 && ` · 🔥${habitXp.perHabit[habit.id].streak}`}
+                  {(habitXp.perHabit[habit.id]?.streak ?? 0) > 0 && ` · ${habitXp.perHabit[habit.id].streak}-day streak`}
                 </div>
               </div>
             </div>

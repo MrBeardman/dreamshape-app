@@ -4,6 +4,7 @@ import {
 } from 'recharts'
 import { getExerciseHistory, estimateOneRepMax } from '../lib/exerciseStats'
 import type { WorkoutLog } from '../types'
+import { useChartTheme, tooltipStyle } from '../lib/chartTheme'
 
 interface ExerciseProgressSheetProps {
   exerciseName: string
@@ -15,6 +16,7 @@ interface ExerciseProgressSheetProps {
 export default function ExerciseProgressSheet({ exerciseName, workoutLogs, onClose, trackingMode }: ExerciseProgressSheetProps) {
   const isTimeMode = trackingMode === 'time'
   const [metric, setMetric] = useState<'weight' | 'volume'>('weight')
+  const chart = useChartTheme()
 
   const sessions = useMemo(
     () => getExerciseHistory(workoutLogs, exerciseName),
@@ -95,31 +97,26 @@ export default function ExerciseProgressSheet({ exerciseName, workoutLogs, onClo
             <div className="progress-chart-wrapper">
               <ResponsiveContainer width="100%" height={200}>
                 <LineChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                  <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
+                  <CartesianGrid stroke={chart.grid} vertical={false} />
                   <XAxis
                     dataKey="date"
-                    stroke="#555"
-                    fontSize={10}
+                    stroke={chart.axis}
+                    fontSize={11}
                     tickLine={false}
                     axisLine={false}
                     interval="preserveStartEnd"
                   />
                   <YAxis
-                    stroke="#555"
-                    fontSize={10}
+                    stroke={chart.axis}
+                    fontSize={11}
                     tickLine={false}
                     axisLine={false}
                     width={32}
                     tickFormatter={v => `${v}`}
                   />
                   <Tooltip
-                    contentStyle={{
-                      background: '#1a1a1a',
-                      border: '1px solid rgba(255,255,255,0.12)',
-                      borderRadius: '8px',
-                      color: '#fff',
-                      fontSize: '12px',
-                    }}
+                    contentStyle={tooltipStyle(chart)}
+                    cursor={{ stroke: chart.cursor }}
                     formatter={(value: number | undefined) => [
                       value !== undefined ? (isTimeMode ? `${value}s` : `${value} kg`) : '',
                       isTimeMode ? 'Duration' : metric === 'weight' ? 'Max weight' : 'Volume',
@@ -128,10 +125,10 @@ export default function ExerciseProgressSheet({ exerciseName, workoutLogs, onClo
                   <Line
                     type="monotone"
                     dataKey={isTimeMode || metric === 'weight' ? 'weight' : 'volume'}
-                    stroke="#f5c518"
+                    stroke={chart.accent}
                     strokeWidth={2}
-                    dot={{ fill: '#f5c518', r: 4, strokeWidth: 0 }}
-                    activeDot={{ r: 6, fill: '#ffffff' }}
+                    dot={{ fill: chart.accent, r: 3, strokeWidth: 0 }}
+                    activeDot={{ r: 5, fill: chart.dotActive }}
                   />
                 </LineChart>
               </ResponsiveContainer>

@@ -9,7 +9,6 @@
   align-items: center;
   justify-content: center;
   background: var(--bg-primary);
-  background-image: radial-gradient(ellipse 90% 50% at 50% 0%, rgba(245, 197, 24, 0.14), transparent 65%);
   padding: 2rem 1rem;
 }
 
@@ -79,7 +78,6 @@
 .auth-tab.active {
   background: var(--primary);
   color: #000;
-  box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3);
 }
 
 /* Form */
@@ -119,7 +117,6 @@
 .form-group input:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.1);
 }
 
 .form-group input:disabled {
@@ -169,14 +166,11 @@
   font-size: var(--text-base);
   font-weight: var(--font-bold);
   cursor: pointer;
-  transition: transform var(--duration-press) var(--ease-out), filter var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
-  box-shadow: var(--shadow-glow);
+  transition: transform var(--duration-press) var(--ease-out), filter var(--duration-fast) var(--ease-out);
 }
 
 .btn-auth-submit:hover:not(:disabled) {
   filter: brightness(1.06);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px var(--primary-glow);
 }
 
 .btn-auth-submit:active:not(:disabled) {

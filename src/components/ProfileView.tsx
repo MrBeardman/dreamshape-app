@@ -7,6 +7,9 @@ import type { UserProfile, WorkoutLog, WeightEntry, RunLog, Habit, HabitCompleti
 import { getDayCompletionRatio, getHabitsDueOn, getHabitStatus, getHabitStreak, nextHabitStatus, todayISO } from '../lib/habits'
 import { getTotalXp, getTopMultiplierHabit, getRankForXp, getXpInRange, RANKS } from '../lib/xp'
 import { getAchievements, type Achievement } from '../lib/achievements'
+import { localDateKey } from '../lib/date'
+import { chosenName, displayName } from '../lib/profile'
+import { useChartTheme, tooltipStyle } from '../lib/chartTheme'
 
 interface ProfileViewProps {
   userProfile: UserProfile
@@ -17,6 +20,7 @@ interface ProfileViewProps {
   habitCompletions: HabitCompletion[]
   onSetHabitStatus: (habitId: string, date: string, status: HabitCompletionStatus | 'pending') => void
   onManageHabits: () => void
+  userEmail?: string | null
   onUpdateProfile: (profile: UserProfile) => void
   onSignOut: () => void
 }
@@ -30,11 +34,14 @@ export default function ProfileView({
   habitCompletions,
   onSetHabitStatus,
   onManageHabits,
+  userEmail,
   onUpdateProfile,
   onSignOut,
 }: ProfileViewProps) {
   const [isEditing, setIsEditing] = useState(false)
-  const [name, setName] = useState(userProfile.name)
+  const [name, setName] = useState(chosenName(userProfile))
+  const shownName = displayName(userProfile, userEmail)
+  const chart = useChartTheme()
   const { confirm: showConfirm, confirmDialogProps } = useConfirm()
 
   const handleSave = () => {
@@ -243,7 +250,7 @@ export default function ProfileView({
       const date = new Date(today)
       date.setDate(today.getDate() - (83 - i))
       date.setHours(0, 0, 0, 0)
-      const dateStr = date.toISOString().split('T')[0]
+      const dateStr = localDateKey(date)
       return { date: dateStr, ...getDayCompletionRatio(habits, habitCompletions, dateStr), isToday: date.getTime() === todayTime }
     })
   }, [habits, habitCompletions])
@@ -258,14 +265,17 @@ export default function ProfileView({
     let startDow = firstDay.getDay() - 1
     if (startDow < 0) startDow = 6
     const daysInMonth = new Date(year, month + 1, 0).getDate()
-    type Cell = { date: string; dayNum: number; due: number; done: number; ratio: number | null; isToday: boolean } | null
+    type Cell = { date: string; dayNum: number; due: number; done: number; ratio: number | null; isToday: boolean; isFuture: boolean } | null
     const cells: Cell[] = []
     for (let i = 0; i < startDow; i++) cells.push(null)
     for (let d = 1; d <= daysInMonth; d++) {
       const date = new Date(year, month, d)
       date.setHours(0, 0, 0, 0)
-      const dateStr = date.toISOString().split('T')[0]
-      cells.push({ date: dateStr, dayNum: d, ...getDayCompletionRatio(habits, habitCompletions, dateStr), isToday: date.getTime() === todayTime })
+      const dateStr = localDateKey(date)
+      const isFuture = date.getTime() > todayTime
+      // Days that haven't happened yet are neutral, not failures.
+      const day = isFuture ? { due: 0, done: 0, ratio: null } : getDayCompletionRatio(habits, habitCompletions, dateStr)
+      cells.push({ date: dateStr, dayNum: d, ...day, isToday: date.getTime() === todayTime, isFuture })
     }
     return cells
   }, [habits, habitCompletions])
@@ -366,7 +376,7 @@ export default function ProfileView({
         onClick={() => !isEditing && setIsEditing(true)}
         style={{ cursor: isEditing ? 'default' : 'pointer' }}
       >
-        <div className="profile-avatar-large">{userProfile.name.charAt(0).toUpperCase()}</div>
+        <div className="profile-avatar-large">{shownName.charAt(0).toUpperCase()}</div>
 
         {isEditing ? (
           <div className="profile-edit-form" onClick={(e) => e.stopPropagation()}>
@@ -379,14 +389,14 @@ export default function ProfileView({
               autoFocus
             />
             <div className="profile-edit-actions">
-              <button className="btn btn-secondary" onClick={() => { setName(userProfile.name); setIsEditing(false) }}>Cancel</button>
+              <button className="btn btn-secondary" onClick={() => { setName(chosenName(userProfile)); setIsEditing(false) }}>Cancel</button>
               <button className="btn btn-primary" onClick={handleSave}>Save</button>
             </div>
           </div>
         ) : (
           <div className="profile-user-info">
             <div className="profile-name-container">
-              <h1 className="profile-name">{userProfile.name}</h1>
+              <h1 className="profile-name">{shownName}</h1>
               {userProfile.role === 'creator' && <span className="creator-badge" title="App Creator">👑</span>}
               {userProfile.role === 'tester' && <span className="tester-badge" title="Beta Tester">🧪</span>}
             </div>
@@ -463,7 +473,7 @@ export default function ProfileView({
             max={313}
             size={80}
             strokeWidth={6}
-            color="#3b82f6"
+            color={chart.axis}
             label="Workouts"
             subtitle="Total"
             displayMode="value"
@@ -475,7 +485,7 @@ export default function ProfileView({
             max={100}
             size={80}
             strokeWidth={6}
-            color="#fbbf24"
+            color={chart.accent}
             label="This Week"
             subtitle={`${weeklyGoal.count} / 4`}
             displayMode="percentage"
@@ -487,7 +497,7 @@ export default function ProfileView({
             max={5}
             size={80}
             strokeWidth={6}
-            color="#10b981"
+            color={chart.axis}
             label="Per Week"
             subtitle="Average"
             displayMode="value"
@@ -548,7 +558,11 @@ export default function ProfileView({
           )}
 
           {recentPRs.length === 0 && strengthTrend.length === 0 && (
-            <p className="goals-empty">Complete more workouts to see your progress here.</p>
+            <p className="goals-empty">
+              {workoutLogs.length === 0
+                ? 'Personal records appear here once you log the same exercise twice.'
+                : 'No new personal records in the last 30 days.'}
+            </p>
           )}
         </div>
       </div>
@@ -639,7 +653,7 @@ export default function ProfileView({
                   cell ? (
                     <div
                       key={cell.date}
-                      className={['month-cal-cell', `habit-cal-day--${ratioClass(cell.ratio)}`, cell.isToday ? 'today' : '', selectedDate === cell.date ? 'selected' : ''].filter(Boolean).join(' ')}
+                      className={['month-cal-cell', `habit-cal-day--${ratioClass(cell.ratio)}`, cell.isFuture ? 'future' : '', cell.isToday ? 'today' : '', selectedDate === cell.date ? 'selected' : ''].filter(Boolean).join(' ')}
                       onClick={() => { if (cell.due > 0) setSelectedDate(selectedDate === cell.date ? null : cell.date) }}
                     >
                       <span>{cell.dayNum}</span>
@@ -676,7 +690,6 @@ export default function ProfileView({
                         onClick={() => onSetHabitStatus(habit.id, selectedDate, nextHabitStatus(status))}
                       >
                         <span className="habit-day-detail-glyph">{status === 'done' ? '✓' : status === 'failed' ? '✗' : '—'}</span>
-                        <span className="habit-day-detail-icon">{habit.icon || '•'}</span>
                         <span className="habit-day-detail-name">{habit.name}</span>
                       </button>
                     )
@@ -707,12 +720,12 @@ export default function ProfileView({
           </div>
           <ResponsiveContainer width="100%" height={180}>
             <AreaChart data={volumeData} margin={{ bottom: chartPeriod === 'month' ? 24 : 0, left: 0, right: 4 }}>
-              <XAxis dataKey="week" stroke="#555555" fontSize={10} tickLine={false} axisLine={false} interval={0}
+              <XAxis dataKey="week" stroke={chart.axis} fontSize={11} tickLine={false} axisLine={false} interval={0}
                 angle={chartPeriod === 'month' ? -40 : 0} textAnchor={chartPeriod === 'month' ? 'end' : 'middle'}
                 height={chartPeriod === 'month' ? 48 : 20} />
-              <YAxis stroke="#555555" fontSize={11} tickLine={false} axisLine={false} width={28} />
-              <Tooltip contentStyle={{ background: '#1a1a1a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '8px', color: '#ffffff', fontSize: '13px' }} cursor={{ stroke: 'rgba(255,255,255,0.08)' }} />
-              <Area type="monotone" dataKey="volume" stroke="#22c55e" fill="#22c55e" fillOpacity={0.15} strokeWidth={2} />
+              <YAxis stroke={chart.axis} fontSize={11} tickLine={false} axisLine={false} width={28} />
+              <Tooltip contentStyle={tooltipStyle(chart)} cursor={{ stroke: chart.cursor }} />
+              <Area type="linear" dataKey="volume" stroke={chart.accent} fill={chart.accentFill} fillOpacity={1} strokeWidth={2} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -732,15 +745,15 @@ export default function ProfileView({
                 </span>
               </div>
               {firstWeight.date !== latestWeight.date && (
-                <div className={`weight-profile-delta ${latestWeight.weight <= firstWeight.weight ? 'negative' : 'positive'}`}>
-                  {latestWeight.weight <= firstWeight.weight ? '−' : '+'}{Math.abs(latestWeight.weight - firstWeight.weight).toFixed(1)} kg
+                <div className="weight-profile-delta">
+                  {latestWeight.weight < firstWeight.weight ? '▼ ' : latestWeight.weight > firstWeight.weight ? '▲ ' : ''}{Math.abs(latestWeight.weight - firstWeight.weight).toFixed(1)} kg
                   {' '}since {new Date(firstWeight.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                 </div>
               )}
             </div>
             {weightSparkline && (
               <svg className="weight-sparkline-svg" viewBox="0 0 120 40" preserveAspectRatio="none">
-                <polyline points={weightSparkline} fill="none" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <polyline points={weightSparkline} fill="none" stroke={chart.accent} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             )}
           </div>

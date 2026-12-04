@@ -48,13 +48,15 @@ export default function BottomNav({ currentView, onNavigate }: BottomNavProps) {
       </button>
 
       <button
-        className={`nav-item nav-item-primary ${currentView === 'start' ? 'active' : ''}`}
+        className={`nav-item nav-item-start ${currentView === 'start' ? 'active' : ''}`}
         onClick={() => onNavigate('start')}
       >
-        <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <polygon points="5 3 19 12 5 21 5 3"/>
-        </svg>
-        <span className="nav-label-primary">Start</span>
+        <span className="nav-start-disc">
+          <svg className="nav-icon" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <polygon points="7 4.5 19 12 7 19.5 7 4.5"/>
+          </svg>
+        </span>
+        <span className="nav-label">Start</span>
       </button>
 
       <button

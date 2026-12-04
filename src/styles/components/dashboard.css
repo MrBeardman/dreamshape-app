@@ -10,45 +10,25 @@
   min-height: 100dvh;
 }
 
-/* ===== PROFILE HEADER ===== */
+/* ===== HEADER =====
+   Date first, greeting only when the user has a real name. */
 .dashboard-header {
   margin-bottom: 24px;
 }
 
-.dashboard-header .profile-section {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.profile-avatar {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: var(--bg-raised);
-  border: 2px solid transparent;
-  background-clip: padding-box, border-box;
-  background-origin: padding-box, border-box;
-  background-image: var(--bg-raised), var(--primary-gradient);
-  box-shadow: var(--shadow-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-display);
-  font-size: 1.375rem;
-  font-weight: var(--font-extrabold);
-  color: var(--primary);
-  flex-shrink: 0;
-}
-
-.profile-info { flex: 1; }
-
-.profile-name {
-  font-size: var(--text-xl);
-  font-weight: var(--font-bold);
-  color: var(--text-primary);
+.dashboard-date {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
   margin-bottom: 4px;
-  letter-spacing: -0.2px;
+}
+
+.dashboard-greeting {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--font-semibold);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
 }
 
 .btn-edit-profile {
@@ -211,7 +191,6 @@
 
 .start-action-btn:active { transform: scale(0.98); }
 
-.start-action-icon { font-size: 1.1rem; line-height: 1; }
 
 .start-action-workout {
   background: var(--primary);

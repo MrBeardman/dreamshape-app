@@ -3,6 +3,7 @@ import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
 } from 'recharts'
 import type { WeightEntry } from '../types'
+import { useChartTheme, tooltipStyle } from '../lib/chartTheme'
 
 interface WeightTrackerSheetProps {
   weightEntries: WeightEntry[]
@@ -18,6 +19,7 @@ function todayISO(): string {
 
 export default function WeightTrackerSheet({ weightEntries, onAdd, onDelete, onClose }: WeightTrackerSheetProps) {
   const [input, setInput] = useState('')
+  const chart = useChartTheme()
 
   const sorted = [...weightEntries].sort((a, b) => a.date.localeCompare(b.date))
   const latest = sorted[sorted.length - 1]
@@ -99,11 +101,10 @@ export default function WeightTrackerSheet({ weightEntries, onAdd, onDelete, onC
                   <span className="weight-stat-label">Highest</span>
                 </div>
                 <div className="weight-stat">
-                  <span
-                    className="weight-stat-val"
-                    style={{ color: latest.weight < sorted[0].weight ? 'var(--success)' : latest.weight > sorted[0].weight ? 'var(--error)' : 'var(--text-primary)' }}
-                  >
-                    {latest.weight > sorted[0].weight ? '+' : ''}{Math.round((latest.weight - sorted[0].weight) * 10) / 10} kg
+                  {/* Neutral colour: gaining or losing weight isn't good or bad without a goal */}
+                  <span className="weight-stat-val">
+                    {latest.weight > sorted[0].weight ? '▲ ' : latest.weight < sorted[0].weight ? '▼ ' : ''}
+                    {Math.abs(Math.round((latest.weight - sorted[0].weight) * 10) / 10)} kg
                   </span>
                   <span className="weight-stat-label">Change</span>
                 </div>
@@ -114,18 +115,18 @@ export default function WeightTrackerSheet({ weightEntries, onAdd, onDelete, onC
             <div className="progress-chart-wrapper">
               <ResponsiveContainer width="100%" height={200}>
                 <LineChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                  <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
+                  <CartesianGrid stroke={chart.grid} vertical={false} />
                   <XAxis
                     dataKey="date"
-                    stroke="#555"
-                    fontSize={10}
+                    stroke={chart.axis}
+                    fontSize={11}
                     tickLine={false}
                     axisLine={false}
                     interval="preserveStartEnd"
                   />
                   <YAxis
-                    stroke="#555"
-                    fontSize={10}
+                    stroke={chart.axis}
+                    fontSize={11}
                     tickLine={false}
                     axisLine={false}
                     width={36}
@@ -133,22 +134,17 @@ export default function WeightTrackerSheet({ weightEntries, onAdd, onDelete, onC
                     tickFormatter={v => `${v}`}
                   />
                   <Tooltip
-                    contentStyle={{
-                      background: '#1a1a1a',
-                      border: '1px solid rgba(255,255,255,0.12)',
-                      borderRadius: '8px',
-                      color: '#fff',
-                      fontSize: '12px',
-                    }}
+                    contentStyle={tooltipStyle(chart)}
+                    cursor={{ stroke: chart.cursor }}
                     formatter={(value: number | undefined) => [value != null ? `${value} kg` : '', 'Weight']}
                   />
                   <Line
                     type="monotone"
                     dataKey="weight"
-                    stroke="#f5c518"
+                    stroke={chart.accent}
                     strokeWidth={2}
-                    dot={{ fill: '#f5c518', r: 4, strokeWidth: 0 }}
-                    activeDot={{ r: 6, fill: '#ffffff' }}
+                    dot={{ fill: chart.accent, r: 3, strokeWidth: 0 }}
+                    activeDot={{ r: 5, fill: chart.dotActive }}
                   />
                 </LineChart>
               </ResponsiveContainer>

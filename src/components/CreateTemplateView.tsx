@@ -284,13 +284,15 @@ export default function CreateTemplateView({
         )}
       </div>
 
-      <button
-        className="btn-save-template"
-        onClick={handleSave}
-        disabled={!templateName.trim() || exercises.length === 0}
-      >
-        {templateToEdit ? 'Update Template' : 'Save Template'}
-      </button>
+      <div className="create-actions">
+        <button
+          className="btn-save-template"
+          onClick={handleSave}
+          disabled={!templateName.trim() || exercises.length === 0}
+        >
+          {templateToEdit ? 'Update Template' : 'Save Template'}
+        </button>
+      </div>
     </div>
   )
 }

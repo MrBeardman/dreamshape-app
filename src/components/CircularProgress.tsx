@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useChartTheme } from '../lib/chartTheme'
 
 interface CircularProgressProps {
   value: number
@@ -16,11 +17,14 @@ export default function CircularProgress({
   max,
   size = 120,
   strokeWidth = 8,
-  color = '#fbbf24',
+  color = 'currentColor',
   label,
   subtitle,
   displayMode = 'percentage' // Default to percentage for backward compatibility
 }: CircularProgressProps) {
+  const chart = useChartTheme()
+  const trackColor = chart.track
+  const textColor = chart.tooltipText
   const [animatedValue, setAnimatedValue] = useState(0)
   const [hasAnimated, setHasAnimated] = useState(false)
 
@@ -79,7 +83,7 @@ export default function CircularProgress({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="rgba(255, 255, 255, 0.1)"
+          stroke={trackColor}
           strokeWidth={strokeWidth}
         />
         
@@ -105,9 +109,10 @@ export default function CircularProgress({
           y={size / 2}
           textAnchor="middle"
           dy="0.35em"
-          fontSize="16"
-          fontWeight="bold"
-          fill="white"
+          fontSize="17"
+          fontWeight="600"
+          fill={textColor}
+          className="circular-progress-value"
           style={{ transform: 'rotate(90deg)', transformOrigin: `${size / 2}px ${size / 2}px` }}
         >
           {getDisplayText()}

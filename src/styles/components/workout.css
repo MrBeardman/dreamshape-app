@@ -635,9 +635,9 @@
 }
 
 .set-number-badge.warmup {
-  background: rgba(59, 130, 246, 0.18);
-  border-color: rgba(59, 130, 246, 0.4);
-  color: #7db4fa;
+  background: color-mix(in srgb, var(--steel) 16%, transparent);
+  border-color: color-mix(in srgb, var(--steel) 40%, transparent);
+  color: var(--steel);
 }
 
 .set-input {
@@ -944,8 +944,9 @@
 
 .btn-finish-large:hover { background: var(--primary-hover); }
 
-/* ===== FINISH WORKOUT MODAL ===== */
-.modal-overlay {
+/* ===== FINISH WORKOUT MODAL =====
+   Centered dialog variant; bottom sheets use the shared .modal-overlay in base.css. */
+.modal-overlay:has(> .modal-content) {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.82);

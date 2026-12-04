@@ -39,7 +39,6 @@
   font-size: var(--text-sm);
   font-weight: var(--font-bold);
   cursor: pointer;
-  box-shadow: var(--shadow-glow);
   transition: transform var(--duration-press) var(--ease-out), filter var(--duration-fast) var(--ease-out);
   white-space: nowrap;
   flex-shrink: 0;
