@@ -1,6 +1,7 @@
 import { AnimatePresence } from 'motion/react'
 import Sheet from './components/ui/Sheet'
 import PageView from './components/ui/PageView'
+import Toast from './components/ui/Toast'
 import { useState, useEffect } from 'react'
 import { getSessionUser, signOut, forgetUser } from './lib/auth'
 import { onUnauthorized } from './lib/api'
@@ -697,15 +698,37 @@ function App() {
     }
   }
 
-  const deleteHabitHandler = async (habitId: string) => {
-    if (await showConfirm({ title: 'Delete Habit?', message: 'This will also delete its full completion history. This cannot be undone.', confirmLabel: 'Delete', danger: true })) {
+  // Habit delete: confirm, hide at once, and only delete on the server once
+  // the Undo toast has gone (5 s). Undo puts the habit and its history back.
+  const [habitUndo, setHabitUndo] = useState<{ habit: Habit; completions: HabitCompletion[] } | null>(null)
+
+  const commitHabitDelete = (habitId: string) => {
+    setHabitUndo(cur => (cur && cur.habit.id === habitId ? null : cur))
+    if (syncService) {
+      syncService.deleteHabit(habitId).catch(error => console.error('Failed to delete habit:', error))
+    }
+  }
+
+  const deleteHabitHandler = async (habitId: string): Promise<boolean> => {
+    const habit = habits.find(h => h.id === habitId)
+    if (!habit) return false
+    if (await showConfirm({ title: 'Delete habit', message: `${habit.name} and its completion history will be deleted.`, confirmLabel: 'Delete', danger: true })) {
+      // A second delete while a toast is showing commits the first one now.
+      if (habitUndo) commitHabitDelete(habitUndo.habit.id)
+      setHabitUndo({ habit, completions: habitCompletions.filter(c => c.habitId === habitId) })
       setHabits(prev => prev.filter(h => h.id !== habitId))
       setHabitCompletions(prev => prev.filter(c => c.habitId !== habitId))
-      if (syncService) {
-        try { await syncService.deleteHabit(habitId) }
-        catch (error) { console.error('Failed to delete habit:', error) }
-      }
+      return true
     }
+    return false
+  }
+
+  const undoHabitDelete = () => {
+    if (!habitUndo) return
+    const { habit, completions } = habitUndo
+    setHabits(prev => [...prev, habit].sort((a, b) => a.sortOrder - b.sortOrder))
+    setHabitCompletions(prev => [...prev, ...completions])
+    setHabitUndo(null)
   }
 
   const reorderHabitsHandler = async (reordered: Habit[]) => {
@@ -954,6 +977,18 @@ function App() {
         <Button variant="primary" size="sm" onClick={(e) => { e.stopPropagation(); setWorkoutMinimized(false) }}>Resume</Button>
       </div>
     )}
+
+    <AnimatePresence>
+      {habitUndo && (
+        <Toast
+          key={habitUndo.habit.id}
+          message={`Deleted ${habitUndo.habit.name}`}
+          actionLabel="Undo"
+          onAction={undoHabitDelete}
+          onTimeout={() => commitHabitDelete(habitUndo.habit.id)}
+        />
+      )}
+    </AnimatePresence>
 
     <AnimatePresence>
     {showResumePrompt && activeWorkout && (

@@ -33,36 +33,6 @@
   100% { opacity: 0; transform: translate(-50%, -28px); }
 }
 
-/* ===== HABIT MANAGEMENT: LIST + EDITOR ===== */
-/* .plan-day-row / -left / -actions / .plan-editor-footer came from the deleted
-   plan.css; HabitManagementView uses them for its list and editor footer. */
-.plan-day-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  background: var(--bg-1);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
-  flex-wrap: wrap;
-}
-
-.plan-day-row-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-  min-width: 0;
-  flex-wrap: wrap;
-}
-
-.plan-day-row-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
 .plan-editor-footer {
   display: flex;
   align-items: center;
@@ -70,42 +40,10 @@
   gap: 10px;
 }
 
-.habit-manage-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.habit-row-archived { opacity: 0.55; }
-
-.habit-manage-name {
-  font-size: var(--text-caption);
-  font-weight: var(--font-semibold);
-  color: var(--text-1);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.habit-manage-sub {
-  font-size: var(--text-caption);
-  color: var(--text-3);
-  margin-top: 2px;
-}
-
-.habit-archived-tag {
-  font-size: var(--text-caption);
-  font-weight: var(--font-medium);
-  color: var(--text-3);
-  background: var(--bg-3);
-  border-radius: var(--radius-full);
-  padding: 1px 8px;
-}
-
 .habit-weekday-chips {
   display: flex;
   gap: 6px;
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 .habit-weekday-chip {
@@ -334,3 +272,59 @@
 @media (hover: hover) and (pointer: fine) {
   .ds-btn--icon.icon-danger:hover:not(:disabled) { color: var(--negative); background: var(--negative-soft); }
 }
+
+/* ===== Habit management (pass 2): grouped list, tap to edit, drag to order ===== */
+.habit-manage-hint {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-caption);
+  color: var(--text-3);
+}
+.habit-manage-list { list-style: none; }
+.habit-manage-row { padding: 0; gap: 0; background: var(--bg-1); }
+.habit-manage-row.dragging {
+  position: relative;
+  z-index: 2;
+  background: var(--bg-3);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+}
+.habit-manage-row.dragging::before { display: none; }
+.habit-drag-handle {
+  flex-shrink: 0;
+  align-self: stretch;
+  width: 40px;
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+  cursor: grab;
+  touch-action: none;
+}
+.habit-drag-handle:active { cursor: grabbing; }
+.habit-drag-handle svg { width: 18px; height: 18px; }
+.habit-manage-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: 10px var(--space-4) 10px 0;
+  text-align: left;
+}
+.habit-row-archived .ds-list-title { color: var(--text-3); }
+.habit-archived-tag {
+  margin-left: var(--space-2);
+  font-size: var(--text-caption);
+  font-weight: var(--font-medium);
+  color: var(--text-3);
+}
+.habit-active-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-caption);
+  color: var(--text-2);
+  cursor: pointer;
+}
+.habit-editor-header { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-4); }
+.form-label-hint { font-weight: var(--font-regular, 400); color: var(--text-3); }

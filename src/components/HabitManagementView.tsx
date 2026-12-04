@@ -3,14 +3,28 @@ import type { Habit, HabitCompletion, HabitRecurrence, HabitRecurrenceType, Work
 import { todayISO } from '../lib/habits'
 import { getHabitXpHistory } from '../lib/xp'
 import Button from './ui/Button'
-import { ArrowDown, ArrowUp, ChevronLeft, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, GripVertical, Plus, X } from 'lucide-react'
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  TouchSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core'
+import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import Segmented from './ui/Segmented'
 
 interface HabitManagementViewProps {
   habits: Habit[]
   habitCompletions: HabitCompletion[]
   templates: WorkoutTemplate[]
   onSaveHabit: (habit: Habit) => void
-  onDeleteHabit: (habitId: string) => void
+  /** Asks for confirmation; resolves true when the habit was deleted. */
+  onDeleteHabit: (habitId: string) => Promise<boolean>
   onReorderHabits: (habits: Habit[]) => void
   onBack: () => void
 }
@@ -45,6 +59,38 @@ function formatTime(time: string): string {
   const period = h >= 12 ? 'PM' : 'AM'
   const hour12 = h % 12 === 0 ? 12 : h % 12
   return `${hour12}:${String(m).padStart(2, '0')} ${period}`
+}
+
+function SortableHabitRow({ habit, caption, onOpen }: { habit: Habit; caption: string; onOpen: () => void }) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: habit.id })
+  return (
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      className={`ds-list-row habit-manage-row${isDragging ? ' dragging' : ''}${!habit.isActive ? ' habit-row-archived' : ''}`}
+    >
+      <button
+        type="button"
+        ref={setActivatorNodeRef}
+        className="habit-drag-handle"
+        aria-label={`Reorder ${habit.name}`}
+        {...attributes}
+        {...listeners}
+      >
+        <GripVertical aria-hidden />
+      </button>
+      <button type="button" className="habit-manage-open" onClick={onOpen} aria-label={`Edit ${habit.name}`}>
+        <span className="ds-list-main">
+          <span className="ds-list-title">
+            {habit.name}
+            {!habit.isActive && <span className="habit-archived-tag">Paused</span>}
+          </span>
+          <span className="ds-list-caption">{caption}</span>
+        </span>
+        <ChevronRight className="ds-list-chevron" aria-hidden />
+      </button>
+    </li>
+  )
 }
 
 export default function HabitManagementView({ habits, habitCompletions, templates, onSaveHabit, onDeleteHabit, onReorderHabits, onBack }: HabitManagementViewProps) {
@@ -90,12 +136,18 @@ export default function HabitManagementView({ habits, habitCompletions, template
   const toggleWeekday = (value: number) =>
     setWeekdays(prev => prev.includes(value) ? prev.filter(d => d !== value) : [...prev, value])
 
-  const moveHabit = (idx: number, dir: -1 | 1) => {
-    const newIdx = idx + dir
-    if (newIdx < 0 || newIdx >= habits.length) return
-    const reordered = [...habits]
-    ;[reordered[idx], reordered[newIdx]] = [reordered[newIdx], reordered[idx]]
-    onReorderHabits(reordered.map((h, i) => ({ ...h, sortOrder: i })))
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 120, tolerance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
+
+  const handleDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return
+    const from = habits.findIndex(h => h.id === active.id)
+    const to = habits.findIndex(h => h.id === over.id)
+    if (from < 0 || to < 0) return
+    onReorderHabits(arrayMove(habits, from, to).map((h, i) => ({ ...h, sortOrder: i })))
   }
 
   const canSave = name.trim().length > 0 && (recurrenceType !== 'weekdays' || weekdays.length > 0)
@@ -133,10 +185,9 @@ export default function HabitManagementView({ habits, habitCompletions, template
     setEditing(null)
   }
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (editing === null || editing === 'new') return
-    onDeleteHabit(editing.id)
-    setEditing(null)
+    if (await onDeleteHabit(editing.id)) setEditing(null)
   }
 
   if (editing !== null) {
@@ -148,9 +199,12 @@ export default function HabitManagementView({ habits, habitCompletions, template
             <h2>{editing === 'new' ? 'New habit' : 'Edit habit'}</h2>
           </div>
           {editing !== 'new' && (
-            <label className="ios-toggle">
-              <input type="checkbox" checked={isActive} onChange={e => setIsActive(e.target.checked)} />
-              <span className="ios-toggle-track"><span className="ios-toggle-thumb" /></span>
+            <label className="habit-active-toggle">
+              <span>Active</span>
+              <span className="ios-toggle">
+                <input type="checkbox" checked={isActive} onChange={e => setIsActive(e.target.checked)} />
+                <span className="ios-toggle-track"><span className="ios-toggle-thumb" /></span>
+              </span>
             </label>
           )}
         </div>
@@ -162,17 +216,14 @@ export default function HabitManagementView({ habits, habitCompletions, template
 
         <div className="form-group">
           <label>Repeats</label>
-          <div className="chart-period-toggle">
-            {(['daily', 'weekdays', 'interval'] as HabitRecurrenceType[]).map(t => (
-              <button
-                key={t}
-                className={`period-btn${recurrenceType === t ? ' active' : ''}`}
-                onClick={() => setRecurrenceType(t)}
-              >
-                {t === 'daily' ? 'Daily' : t === 'weekdays' ? 'Weekdays' : 'Every N days'}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            id="habit-repeats"
+            className="seg--block"
+            ariaLabel="Repeats"
+            value={recurrenceType}
+            onChange={(t: HabitRecurrenceType) => setRecurrenceType(t)}
+            options={[{ value: 'daily', label: 'Daily' }, { value: 'weekdays', label: 'On days' }, { value: 'interval', label: 'Every N days' }]}
+          />
 
           {recurrenceType === 'weekdays' && (
             <div className="habit-weekday-chips">
@@ -206,7 +257,7 @@ export default function HabitManagementView({ habits, habitCompletions, template
         </div>
 
         <div className="form-group">
-          <label>Time of day (optional)</label>
+          <label>Time of day <span className="form-label-hint">(optional)</span></label>
           <div className="habit-time-row">
             <input type="time" className="input" value={timeOfDay} onChange={e => setTimeOfDay(e.target.value)} />
             {timeOfDay && (
@@ -216,7 +267,7 @@ export default function HabitManagementView({ habits, habitCompletions, template
         </div>
 
         <div className="form-group">
-          <label>Linked workout template (optional)</label>
+          <label>Linked workout template <span className="form-label-hint">(optional)</span></label>
           <select className="rest-select" value={linkedTemplateId} onChange={e => setLinkedTemplateId(e.target.value)}>
             <option value="">None</option>
             {templates.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
@@ -245,32 +296,24 @@ export default function HabitManagementView({ habits, habitCompletions, template
         </div>
       </div>
 
-      <div className="habit-manage-list">
-        {habits.length === 0 && <p className="habits-empty-text">No habits yet. Add your first one above.</p>}
-        {habits.map((habit, idx) => (
-          <div key={habit.id} className={`plan-day-row${!habit.isActive ? ' habit-row-archived' : ''}`}>
-            <div className="plan-day-row-left">
-              <div>
-                <div className="habit-manage-name">
-                  {habit.name}
-                  {!habit.isActive && <span className="habit-archived-tag">Archived</span>}
-                </div>
-                <div className="habit-manage-sub">
-                  {recurrenceSummary(habit.recurrence)}
-                  {habit.timeOfDay && ` · ${formatTime(habit.timeOfDay)}`}
-                  {(habitXp.perHabit[habit.id]?.streak ?? 0) > 0 && ` · ${habitXp.perHabit[habit.id].streak}-day streak`}
-                </div>
-              </div>
-            </div>
-            <div className="plan-day-row-actions">
-              <Button variant="icon" size="sm" onClick={() => moveHabit(idx, -1)} disabled={idx === 0} aria-label={`Move ${habit.name} up`}><ArrowUp aria-hidden /></Button>
-              <Button variant="icon" size="sm" onClick={() => moveHabit(idx, 1)} disabled={idx === habits.length - 1} aria-label={`Move ${habit.name} down`}><ArrowDown aria-hidden /></Button>
-              <Button variant="icon" size="sm" onClick={() => openEditor(habit)} aria-label={`Edit ${habit.name}`}><Pencil aria-hidden /></Button>
-              <Button variant="icon" size="sm" className="icon-danger" onClick={() => onDeleteHabit(habit.id)} aria-label={`Delete ${habit.name}`}><Trash2 aria-hidden /></Button>
-            </div>
-          </div>
-        ))}
-      </div>
+      {habits.length === 0 ? (
+        <p className="habits-empty-text">No habits yet. Add one, and it shows up in Today on Home.</p>
+      ) : (
+        <>
+          <p className="habit-manage-hint">Tap a habit to edit it. Drag the handle to change the order on Home.</p>
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <SortableContext items={habits.map(h => h.id)} strategy={verticalListSortingStrategy}>
+              <ol className="ds-list habit-manage-list" aria-label="Habits">
+                {habits.map(habit => {
+                  const streak = habitXp.perHabit[habit.id]?.streak ?? 0
+                  const caption = [recurrenceSummary(habit.recurrence), habit.timeOfDay ? formatTime(habit.timeOfDay) : null, streak > 0 ? `${streak}-day streak` : null].filter(Boolean).join(', ')
+                  return <SortableHabitRow key={habit.id} habit={habit} caption={caption} onOpen={() => openEditor(habit)} />
+                })}
+              </ol>
+            </SortableContext>
+          </DndContext>
+        </>
+      )}
     </div>
   )
 }
