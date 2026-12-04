@@ -13,7 +13,6 @@ body {
   overflow-x: hidden;
   overscroll-behavior-x: none;
 }
-
 /* ===== TYPE ROLES =====
    Display (condensed Bricolage Grotesque, 600) is reserved for page titles
    and big numerals: the scoreboard numeral. Everything else is Instrument
@@ -21,7 +20,6 @@ body {
 .view-title,
 .dashboard-greeting,
 .create-header h2,
-.edit-template-header h2,
 .workout-detail-header h2,
 .quick-start h2,
 .profile-name,
@@ -35,14 +33,12 @@ body {
   letter-spacing: -0.015em;
   font-optical-sizing: auto;
 }
-
 /* Big numerals: weights, distances, paces, totals */
 .numeral,
 .summary-value,
 .weight-tracker-card-value,
 .weight-stat-val,
 .weight-profile-value,
-.run-stat-cell-val,
 .run-stat-val,
 .progress-sheet-stat-val,
 .stat-item-value,
@@ -125,45 +121,6 @@ body {
   border: 1px solid var(--line-strong);
 }
 
-/* ===== BADGES ===== */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 8px;
-  height: 22px;
-  font-size: var(--text-caption);
-  font-weight: var(--font-semibold);
-  border-radius: var(--radius-full);
-  white-space: nowrap;
-}
-
-.badge-primary {
-  background: var(--grad-gold);
-  color: var(--gold-ink);
-}
-
-.badge-success {
-  background-color: var(--positive-soft);
-  color: var(--positive);
-}
-
-.badge-error {
-  background-color: var(--negative-soft);
-  color: var(--negative);
-}
-
-.badge-neutral {
-  background-color: var(--bg-3);
-  color: var(--text-2);
-}
-
-/* ===== DIVIDER ===== */
-.divider {
-  height: 1px;
-  background-color: var(--line-strong);
-  margin: var(--space-6) 0;
-}
-
 /* ===== LOADING ===== */
 .loading-screen {
   display: flex;
@@ -204,20 +161,6 @@ body {
   text-align: center;
   padding: var(--space-12) var(--space-6);
   color: var(--text-2);
-}
-
-.empty-state-title {
-  font-family: var(--font-display);
-  font-size: var(--text-heading);
-  font-weight: var(--font-semibold);
-  color: var(--text-1);
-  margin-bottom: var(--space-2);
-}
-
-.empty-state-text {
-  font-size: var(--text-body);
-  color: var(--text-2);
-  margin-bottom: var(--space-6);
 }
 
 /* ===== MODAL SHEET (shared) =====
@@ -431,25 +374,21 @@ body {
     transition-property: color, background-color, border-color, opacity, fill, stroke, outline-color !important;
     scroll-behavior: auto !important;
   }
-
-  /* Entrances that travel become plain fades */
-  .modal-sheet,
-  .confirm-dialog,
-  .progress-sheet,
-  .workout-minimized-bar,
-  .calendar-day-detail,
-  .habit-xp-pop,
-  .pr-flash,
-  .library-content {
+/* Entrances that travel become plain fades */
+.modal-sheet,
+.confirm-dialog,
+.progress-sheet,
+.workout-minimized-bar,
+.calendar-day-detail,
+.habit-xp-pop,
+.pr-flash {
     animation-name: overlayFadeIn !important;
     animation-duration: 150ms !important;
     animation-timing-function: linear !important;
   }
-
-  /* Decorative loops stop; the loading spinner keeps turning */
-  .minimized-bar-dot,
-  .sync-indicator.offline .sync-dot,
-  .profile-rank-badge--rankup {
+/* Decorative loops stop; the loading spinner keeps turning */
+.minimized-bar-dot,
+.sync-indicator.offline .sync-dot {
     animation: none !important;
   }
 }

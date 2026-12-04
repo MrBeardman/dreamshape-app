@@ -1,8 +1,7 @@
+
 /* ==========================================
    EDIT TEMPLATE / CREATE TEMPLATE VIEW
    ========================================== */
-
-.edit-template-view,
 .create-view {
   padding: 0 16px;
   padding-top: var(--view-padding-top);
@@ -13,14 +12,10 @@
 
 /* Views that end in a sticky action footer don't need bottom padding */
 .create-view:has(> .create-actions) { padding-bottom: 0; }
-
 /* ===== HEADER ===== */
-.edit-template-header,
 .create-header {
   margin-bottom: 20px;
 }
-
-.edit-template-header h2,
 .create-header h2 {
   font-size: var(--text-title);
   font-weight: var(--font-semibold);
@@ -28,26 +23,11 @@
   margin: 0 0 4px;
 }
 
-/* ===== FORM SECTIONS ===== */
-.form-section {
-  background: var(--grad-card);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-lg);
-  padding: 16px;
-  margin-bottom: 16px;
-}
-
 .form-section-title {
   font-size: var(--text-caption);
   font-weight: var(--font-semibold);
   color: var(--text-3);
   margin-bottom: 12px;
-}
-
-.form-row {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 10px;
 }
 
 .form-group {
@@ -183,12 +163,6 @@
   white-space: nowrap;
 }
 
-.exercise-list-meta {
-  font-size: var(--text-caption);
-  color: var(--text-3);
-  white-space: nowrap;
-}
-
 /* ===== BOTTOM ACTIONS =====
    Sticky footer inside the view column (not fixed to the viewport, so it never
    slides under the desktop sidebar). */
@@ -204,7 +178,6 @@
   justify-content: flex-end;
   gap: 8px;
 }
-
 
 /* Title row with its one secondary action on the right */
 .create-header-row {

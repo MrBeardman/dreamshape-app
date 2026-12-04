@@ -181,20 +181,16 @@
   .bottom-nav {
     display: none;
   }
-
-  /* Remove bottom padding from views */
-  .dashboard-view,
-  .workouts-view,
-  .library-view,
-  .profile-view {
+/* Remove bottom padding from views */
+.dashboard-view,
+.workouts-view,
+.profile-view {
     padding-bottom: 2rem;
   }
-
-  /* Full width views */
-  .dashboard-view,
-  .workouts-view,
-  .library-view,
-  .profile-view {
+/* Full width views */
+.dashboard-view,
+.workouts-view,
+.profile-view {
     max-width: 100%;
     padding-left: 2rem;
     padding-right: 2rem;
@@ -204,13 +200,6 @@
   .dashboard-view .stats-grid {
     grid-template-columns: repeat(3, 1fr);
     max-width: 1200px;
-  }
-
-  .dashboard-view .charts-section {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem;
-    max-width: 1400px;
   }
 
   .dashboard-view .section-title {

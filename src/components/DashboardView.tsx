@@ -1,10 +1,12 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, type CSSProperties } from 'react'
 import type { WorkoutTemplate, WorkoutLog, UserProfile, RunLog, Habit, HabitCompletion, HabitCompletionStatus } from '../types'
 import { getHabitsDueOn, getHabitStatus, getHabitStreak, todayISO } from '../lib/habits'
 import { getHabitXpHistory, previewHabitXp, type HabitXpPreview } from '../lib/xp'
 import LogRunModal from './LogRunModal'
+import TemplatePreviewSheet from './TemplatePreviewSheet'
 import Button from './ui/Button'
-import { ChevronRight, Play } from 'lucide-react'
+import { AnimatePresence } from 'motion/react'
+import { ChevronRight, Check, X } from 'lucide-react'
 import { typicalDurationMinutes } from '../lib/exerciseStats'
 import { chosenName } from '../lib/profile'
 
@@ -33,11 +35,28 @@ interface DashboardViewProps {
 }
 
 const MUSCLE_GROUPS = ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core'] as const
+const FRESH_DAYS = 7
+const HOME_TEMPLATE_ROWS = 4
 
 function formatPace(secondsPerKm: number): string {
   const mins = Math.floor(secondsPerKm / 60)
   const secs = Math.round(secondsPerKm % 60)
-  return `${mins}:${String(secs).padStart(2, '0')} /km`
+  return `${mins}:${String(secs).padStart(2, '0')}`
+}
+
+function plural(n: number, word: string) {
+  return `${n} ${word}${n === 1 ? '' : 's'}`
+}
+
+function joinList(items: string[]): string {
+  if (items.length <= 1) return items.join('')
+  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`
+}
+
+function daysAgo(ms: number): number {
+  const start = new Date(); start.setHours(0, 0, 0, 0)
+  const then = new Date(ms); then.setHours(0, 0, 0, 0)
+  return Math.round((start.getTime() - then.getTime()) / 86400000)
 }
 
 export default function DashboardView({
@@ -57,6 +76,7 @@ export default function DashboardView({
   onManageHabits,
 }: DashboardViewProps) {
   const [showLogRun, setShowLogRun] = useState(false)
+  const [preview, setPreview] = useState<WorkoutTemplate | null>(null)
 
   const todayStr = todayISO()
   const now = new Date()
@@ -67,21 +87,42 @@ export default function DashboardView({
   const firstName = chosenName(userProfile).split(/\s+/)[0]
 
   const dueToday = useMemo(() => getHabitsDueOn(habits, todayStr), [habits, todayStr])
-  const timedHabits = useMemo(
-    () => dueToday.filter(h => h.timeOfDay).sort((a, b) => (a.timeOfDay || '').localeCompare(b.timeOfDay || '')),
-    [dueToday]
-  )
-  const anytimeHabits = useMemo(
-    () => dueToday.filter(h => !h.timeOfDay).sort((a, b) => a.sortOrder - b.sortOrder),
-    [dueToday]
-  )
+  const orderedHabits = useMemo(() => {
+    const timed = dueToday.filter(h => h.timeOfDay).sort((a, b) => (a.timeOfDay || '').localeCompare(b.timeOfDay || ''))
+    const anytime = dueToday.filter(h => !h.timeOfDay).sort((a, b) => a.sortOrder - b.sortOrder)
+    return [...timed, ...anytime]
+  }, [dueToday])
   const habitStreak = useMemo(() => getHabitStreak(habits, habitCompletions, todayStr), [habits, habitCompletions, todayStr])
   const habitXp = useMemo(
     () => getHabitXpHistory(habits, habitCompletions, todayStr, userProfile.xpStartDate),
     [habits, habitCompletions, todayStr, userProfile.xpStartDate]
   )
+  const doneCount = dueToday.filter(h => getHabitStatus(habitCompletions, h.id, todayStr) === 'done').length
+  const habitsLeft = dueToday.filter(h => getHabitStatus(habitCompletions, h.id, todayStr) === 'pending').length
 
-  const muscleGroupCoverage = useMemo(() => {
+  const lastWorkout = useMemo(() => {
+    let latest: WorkoutLog | null = null
+    for (const w of workoutLogs) if (!latest || w.date > latest.date) latest = w
+    return latest
+  }, [workoutLogs])
+
+  // The state sentence: what matters today, computed from real state.
+  const sentence = useMemo(() => {
+    const habitPart = dueToday.length === 0
+      ? 'No habits due today'
+      : habitsLeft === 0
+        ? doneCount === dueToday.length ? `All ${plural(dueToday.length, 'habit')} done today` : 'Every habit marked for today'
+        : `${plural(habitsLeft, 'habit')} left today`
+    let workoutPart: string
+    if (!lastWorkout) workoutPart = 'no workouts logged yet'
+    else {
+      const d = daysAgo(new Date(lastWorkout.date).getTime())
+      workoutPart = d <= 0 ? 'you trained today' : d === 1 ? 'your last workout was yesterday' : `your last workout was ${d} days ago`
+    }
+    return `${habitPart}, and ${workoutPart}.`
+  }, [dueToday.length, habitsLeft, doneCount, lastWorkout])
+
+  const coverage = useMemo(() => {
     const exToGroup: Record<string, string> = {}
     exerciseDatabase.forEach(ex => { exToGroup[ex.name] = ex.muscleGroup })
     const lastTrained: Record<string, number> = {}
@@ -94,109 +135,153 @@ export default function DashboardView({
         }
       })
     })
-    // Runs count as Legs training
+    // Runs count as legs training
     runLogs.forEach(run => {
       const t = new Date(run.date).getTime()
       if (!lastTrained['Legs'] || t > lastTrained['Legs']) lastTrained['Legs'] = t
     })
-    const now = Date.now()
-    return MUSCLE_GROUPS.map(group => {
+    const groups = MUSCLE_GROUPS.map(group => {
       const last = lastTrained[group]
-      const daysSince = last !== undefined ? Math.floor((now - last) / 86400000) : null
-      const status = daysSince === null ? 'never' : daysSince <= 2 ? 'good' : daysSince <= 5 ? 'ok' : 'due'
-      return { group, daysSince, status }
+      const days = last !== undefined ? daysAgo(last) : null
+      return { group, days, fresh: days !== null && days <= FRESH_DAYS }
     })
-  }, [workoutLogs, exerciseDatabase])
+    const fresh = groups.filter(g => g.fresh).map(g => g.group)
+    const stale = groups.filter(g => !g.fresh).map(g => g.group.toLowerCase())
+    const known = groups.filter(g => g.days !== null).map(g => g.days as number)
+    let summary: string
+    if (fresh.length === 0) {
+      summary = known.length ? `No muscle group trained in the last ${Math.min(...known)} days.` : 'No muscle group trained yet.'
+    } else if (stale.length === 0) {
+      summary = 'Every muscle group trained in the last 7 days.'
+    } else {
+      summary = `${joinList(fresh)} trained this week; ${joinList(stale)} ${stale.length === 1 ? 'is' : 'are'} due.`
+    }
+    return { groups, summary }
+  }, [workoutLogs, runLogs, exerciseDatabase])
 
-  // Run stats
-  const runStats = useMemo(() => {
+  const runs = useMemo(() => {
     if (runLogs.length === 0) return null
-
-    const totalRuns = runLogs.length
-    const totalDistance = runLogs.reduce((s, r) => s + r.distance, 0)
-    const avgPace = Math.round(runLogs.reduce((s, r) => s + r.averagePace, 0) / runLogs.length)
-
-    // Group by floored km for 5k/10k averages
-    const fiveKRuns = runLogs.filter(r => Math.floor(r.distance) === 5)
-    const tenKRuns = runLogs.filter(r => Math.floor(r.distance) === 10)
-
-    const avg5kPace = fiveKRuns.length > 0
-      ? Math.round(fiveKRuns.reduce((s, r) => s + r.averagePace, 0) / fiveKRuns.length)
-      : null
-    const avg10kPace = tenKRuns.length > 0
-      ? Math.round(tenKRuns.reduce((s, r) => s + r.averagePace, 0) / tenKRuns.length)
-      : null
-
-    return { totalRuns, totalDistance, avgPace, avg5kPace, avg10kPace, fiveKCount: fiveKRuns.length, tenKCount: tenKRuns.length }
+    const sorted = [...runLogs].sort((a, b) => a.date.localeCompare(b.date))
+    const totalDistance = sorted.reduce((s, r) => s + r.distance, 0)
+    const avgPace = Math.round(sorted.reduce((s, r) => s + r.averagePace, 0) / sorted.length)
+    return { count: sorted.length, totalDistance, avgPace, recent: sorted.slice(-10) }
   }, [runLogs])
+
+  const templateRows = useMemo(
+    () => templates.map(t => ({ template: t, minutes: typicalDurationMinutes(workoutLogs, t.name) })),
+    [templates, workoutLogs]
+  )
 
   return (
     <div className="dashboard-view">
-      {/* Profile Header */}
-      <header className="dashboard-header">
+      <header className="dashboard-header home-stagger" style={{ '--i': 0 } as CSSProperties}>
         <p className="dashboard-date">{todayLabel}</p>
         {firstName && <h1 className="dashboard-greeting">{greeting}, {firstName}</h1>}
       </header>
 
-      {/* Today's habits */}
-      <div className="habits-today-card">
-        <div className="habits-today-header">
-          <span className="habits-today-title">Today's habits</span>
-          <div className="habits-today-header-actions">
-            {habitStreak > 0 && <span className="habits-today-streak">{habitStreak}-day streak</span>}
-            <Button variant="ghost" size="sm" onClick={onManageHabits}>Manage</Button>
-          </div>
+      <div className="home-grid">
+        <div className="home-col home-col--main">
+          {/* Today: the one hero surface on Home */}
+          <section className="today-panel home-stagger" style={{ '--i': 1 } as CSSProperties} aria-labelledby="today-title">
+            <div className="today-head">
+              <h2 className="today-title" id="today-title">Today</h2>
+              <span className="today-head-trail">
+                {habitStreak > 0 && <span className="today-streak">{habitStreak}-day streak</span>}
+                {habits.length > 0 && <Button variant="ghost" size="sm" onClick={onManageHabits}>Manage</Button>}
+              </span>
+            </div>
+            <p className="today-sentence">{sentence}</p>
+
+            {habits.length === 0 ? (
+              <button className="today-empty" onClick={onManageHabits}>Set up your first habit</button>
+            ) : dueToday.length > 0 && (
+              <ul className="today-habits">
+                {orderedHabits.map(habit => {
+                  const status = getHabitStatus(habitCompletions, habit.id, todayStr)
+                  return (
+                    <HabitRow
+                      key={habit.id}
+                      habit={habit}
+                      status={status}
+                      preview={previewHabitXp(habitXp.perHabit[habit.id], status)}
+                      onToggle={() => onCycleHabitStatus(habit.id)}
+                    />
+                  )
+                })}
+              </ul>
+            )}
+
+            <div className="today-actions">
+              <Button variant="primary" onClick={onStartEmptyWorkout}>Start workout</Button>
+              <Button variant="secondary" onClick={() => setShowLogRun(true)}>Log run</Button>
+            </div>
+          </section>
+
+          {templateRows.length > 0 && (
+            <section className="home-section home-stagger" style={{ '--i': 2 } as CSSProperties} aria-labelledby="home-templates-title">
+              <div className="home-section-head">
+                <h3 className="home-section-title" id="home-templates-title">Templates</h3>
+                {templateRows.length > HOME_TEMPLATE_ROWS && (
+                  <Button variant="ghost" size="sm" onClick={onViewAllTemplates}>All {templateRows.length}</Button>
+                )}
+              </div>
+              <ul className="ds-list">
+                {templateRows.slice(0, HOME_TEMPLATE_ROWS).map(({ template, minutes }) => (
+                  <li key={template.id}>
+                    <button className="ds-list-row" onClick={() => setPreview(template)}>
+                      <span className="ds-list-main">
+                        <span className="ds-list-title">{template.name}</span>
+                        <span className="ds-list-caption">
+                          {plural(template.exercises.length, 'exercise')}{minutes !== null && `, usually ${minutes} min`}
+                        </span>
+                      </span>
+                      <ChevronRight className="ds-list-chevron" aria-hidden />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
 
-        {habits.length === 0 ? (
-          <div className="habits-empty-card" onClick={onManageHabits}>
-            <span>Set up your first habit</span>
-          </div>
-        ) : dueToday.length === 0 ? (
-          <p className="habits-empty-text">No habits due today.</p>
-        ) : (
-          <div className="habits-today-list">
-            {timedHabits.length > 0 && (
-              <>
-                {timedHabits.map(habit => {
-                  const status = getHabitStatus(habitCompletions, habit.id, todayStr)
-                  return (
-                    <HabitRow
-                      key={habit.id}
-                      habit={habit}
-                      status={status}
-                      preview={previewHabitXp(habitXp.perHabit[habit.id], status)}
-                      onToggle={() => onCycleHabitStatus(habit.id)}
-                    />
-                  )
-                })}
-              </>
-            )}
-            {anytimeHabits.length > 0 && (
-              <>
-                {timedHabits.length > 0 && <span className="habits-section-label">Anytime</span>}
-                {anytimeHabits.map(habit => {
-                  const status = getHabitStatus(habitCompletions, habit.id, todayStr)
-                  return (
-                    <HabitRow
-                      key={habit.id}
-                      habit={habit}
-                      status={status}
-                      preview={previewHabitXp(habitXp.perHabit[habit.id], status)}
-                      onToggle={() => onCycleHabitStatus(habit.id)}
-                    />
-                  )
-                })}
-              </>
-            )}
-          </div>
-        )}
-      </div>
+        <div className="home-col home-col--side">
+          {runs && (
+            <section className="home-section home-stagger" style={{ '--i': 3 } as CSSProperties} aria-labelledby="home-running-title">
+              <div className="home-section-head">
+                <h3 className="home-section-title" id="home-running-title">Running</h3>
+              </div>
+              <button className="home-card run-row" onClick={onViewHistory}>
+                <span className="run-row-main">
+                  <span className="run-row-figure"><span className="num">{runs.totalDistance.toFixed(1)}</span> km over {plural(runs.count, 'run')}</span>
+                  <span className="run-row-caption"><span className="num-sm">{formatPace(runs.avgPace)}</span> /km average pace</span>
+                </span>
+                <PaceSparkline runs={runs.recent} />
+                <ChevronRight className="ds-list-chevron" aria-hidden />
+              </button>
+            </section>
+          )}
 
-      {/* Start actions */}
-      <div className="start-action-row">
-        <Button variant="primary" block="mobile" onClick={onStartEmptyWorkout}>Start workout</Button>
-        <Button variant="secondary" block="mobile" onClick={() => setShowLogRun(true)}>Log run</Button>
+          {workoutLogs.length > 0 && (
+            <section className="home-section home-stagger" style={{ '--i': 4 } as CSSProperties} aria-labelledby="home-coverage-title">
+              <div className="home-section-head">
+                <h3 className="home-section-title" id="home-coverage-title">Muscle coverage</h3>
+                <span className="home-section-caption">Last 7 days</span>
+              </div>
+              <div className="home-card coverage">
+                <p className="coverage-summary">{coverage.summary}</p>
+                <div className="coverage-bar" role="list">
+                  {coverage.groups.map(g => (
+                    <div key={g.group} className="coverage-seg" role="listitem" aria-label={`${g.group}: ${g.days === null ? 'never trained' : g.days === 0 ? 'trained today' : `${g.days} days ago`}`}>
+                      <span className={`coverage-fill${g.fresh ? ' coverage-fill--fresh' : g.days === null ? ' coverage-fill--never' : ''}`} />
+                      <span className="coverage-label">{g.group}</span>
+                      <span className="coverage-days">{g.days === null ? 'Never' : g.days === 0 ? 'Today' : `${g.days}d`}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+        </div>
       </div>
 
       {showLogRun && (
@@ -206,90 +291,36 @@ export default function DashboardView({
         />
       )}
 
-      {/* Run Stats Widget */}
-      {runStats && (
-        <div className="run-stats-widget" onClick={onViewHistory}>
-          <div className="run-stats-top">
-            <span className="run-stats-label">Running</span>
-            <ChevronRight className="run-stats-arrow" size={18} strokeWidth={1.75} aria-hidden />
-          </div>
-          <div className="run-stats-grid">
-            <div className="run-stat-cell">
-              <span className="run-stat-cell-val">{runStats.totalRuns}</span>
-              <span className="run-stat-cell-label">Runs</span>
-            </div>
-            <div className="run-stat-cell">
-              <span className="run-stat-cell-val">{runStats.totalDistance.toFixed(1)} km</span>
-              <span className="run-stat-cell-label">Total distance</span>
-            </div>
-            <div className="run-stat-cell">
-              <span className="run-stat-cell-val">{formatPace(runStats.avgPace)}</span>
-              <span className="run-stat-cell-label">Avg pace</span>
-            </div>
-          </div>
-          {(runStats.avg5kPace !== null || runStats.avg10kPace !== null) && (
-            <div className="run-pace-breakdown">
-              {runStats.avg5kPace !== null && (
-                <div className="run-pace-row">
-                  <span className="run-pace-dist">5 km ({runStats.fiveKCount} runs)</span>
-                  <span className="run-pace-val">{formatPace(runStats.avg5kPace)}</span>
-                </div>
-              )}
-              {runStats.avg10kPace !== null && (
-                <div className="run-pace-row">
-                  <span className="run-pace-dist">10 km ({runStats.tenKCount} runs)</span>
-                  <span className="run-pace-val">{formatPace(runStats.avg10kPace)}</span>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Templates Horizontal Scroll */}
-      {templates.length > 0 && (
-        <div className="templates-section">
-          <div className="section-header">
-            <h3 className="section-title">Your templates</h3>
-            <Button variant="ghost" size="sm" onClick={onViewAllTemplates}>See all</Button>
-          </div>
-          <div className="templates-scroll">
-            {templates.map(template => {
-              const avgMin = typicalDurationMinutes(workoutLogs, template.name)
-              return (
-                <div key={template.id} className="template-card-mini">
-                  <div className="template-card-name">{template.name}</div>
-                  <div className="template-card-exercises">
-                    {template.exercises.length} exercises{avgMin !== null && ` · ~${avgMin} min`}
-                  </div>
-                  <Button variant="secondary" size="sm" icon={<Play aria-hidden />} onClick={() => onStartWorkout(template)}>
-                    Start
-                  </Button>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Muscle Group Coverage */}
-      {workoutLogs.length > 0 && (
-        <div className="muscle-coverage-section">
-          <h3 className="section-title">Muscle coverage</h3>
-          <div className="muscle-coverage-grid">
-            {muscleGroupCoverage.map(({ group, daysSince, status }) => (
-              <div key={group} className={`muscle-tile muscle-tile--${status}`}>
-                <span className="muscle-tile-dot" />
-                <span className="muscle-tile-name">{group}</span>
-                <span className="muscle-tile-days">
-                  {daysSince === null ? 'Never' : daysSince === 0 ? 'Today' : `${daysSince}d ago`}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {preview && (
+          <TemplatePreviewSheet
+            key={preview.id}
+            template={preview}
+            minutes={typicalDurationMinutes(workoutLogs, preview.name)}
+            onClose={() => setPreview(null)}
+            onStart={(t) => { setPreview(null); onStartWorkout(t) }}
+          />
+        )}
+      </AnimatePresence>
     </div>
+  )
+}
+
+/** Pace over the last runs: steel line, lower = faster, gold dot on the best. */
+function PaceSparkline({ runs }: { runs: RunLog[] }) {
+  if (runs.length < 2) return null
+  const w = 96, h = 32, pad = 3
+  const paces = runs.map(r => r.averagePace)
+  const min = Math.min(...paces), max = Math.max(...paces)
+  const range = max - min || 1
+  // Faster (smaller) pace plots higher.
+  const pts = paces.map((p, i) => [pad + (i / (paces.length - 1)) * (w - pad * 2), pad + ((p - min) / range) * (h - pad * 2)] as const)
+  const best = paces.indexOf(min)
+  return (
+    <svg className="pace-spark" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden>
+      <polyline points={pts.map(p => p.join(',')).join(' ')} fill="none" stroke="var(--steel)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={pts[best][0]} cy={pts[best][1]} r="2.75" fill="var(--gold)" />
+    </svg>
   )
 }
 
@@ -312,35 +343,27 @@ function HabitRow({
   onToggle: () => void
 }) {
   const [popXp, setPopXp] = useState<number | null>(null)
+  const next = status === 'pending' ? 'done' : status === 'done' ? 'missed' : 'not marked'
 
   const handleClick = () => {
     if (status === 'pending') {
       setPopXp(Math.round(preview.xp))
-      window.setTimeout(() => setPopXp(null), 900)
+      window.setTimeout(() => setPopXp(null), 700)
     }
     onToggle()
   }
 
   return (
-    <div className="habit-row">
-      <div className="habit-row-status-wrap">
-        <button className={`habit-row-status habit-row-status--${status}`} onClick={handleClick} aria-label={`Mark ${habit.name} as ${status === 'pending' ? 'done' : status === 'done' ? 'failed' : 'pending'}`}>
-          {status === 'done' ? '✓' : status === 'failed' ? '✗' : ''}
-        </button>
-        {popXp !== null && <span className="habit-xp-pop">+{popXp}</span>}
-      </div>
-      <div className="habit-row-main">
-        <span className="habit-row-name">{habit.name}</span>
-        <span className="habit-row-meta">
-          {preview.streak > 0 && <span className="habit-row-streak">{preview.streak}-day streak</span>}
-          {status !== 'failed' && (
-            <span className="habit-row-xp">
-              +{Math.round(preview.xp)} XP{preview.multiplier > 1 ? ` · ${preview.multiplier.toFixed(2)}x` : ''}
-            </span>
-          )}
+    <li className={`today-habit today-habit--${status}`}>
+      <button className="today-habit-hit" onClick={handleClick} aria-label={`${habit.name}: mark as ${next}`}>
+        <span className={`habit-check habit-check--${status}`} aria-hidden>
+          {status === 'done' && <Check strokeWidth={3} />}
+          {status === 'failed' && <X strokeWidth={3} />}
         </span>
-      </div>
-      {habit.timeOfDay && <span className="habit-row-time">{formatTimeOfDay(habit.timeOfDay)}</span>}
-    </div>
+        <span className="today-habit-name">{habit.name}</span>
+        {habit.timeOfDay && <span className="today-habit-time">{formatTimeOfDay(habit.timeOfDay)}</span>}
+      </button>
+      {popXp !== null && <span className="habit-xp-pop" aria-hidden>+{popXp} XP</span>}
+    </li>
   )
 }

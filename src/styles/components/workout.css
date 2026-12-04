@@ -73,12 +73,6 @@
   padding: 12px 14px;
 }
 
-.notes-icon {
-  flex-shrink: 0;
-  font-size: var(--text-caption);
-  line-height: 1.5;
-}
-
 .notes-text {
   flex: 1;
   color: var(--text-2);
@@ -152,38 +146,6 @@
 .rest-select:focus {
   outline: none;
   border-color: var(--gold);
-}
-
-/* ===== REST TIMER OVERLAY (legacy, mostly unused) ===== */
-.rest-timer-overlay {
-  position: fixed;
-  inset: 0;
-  background: var(--scrim);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.rest-timer-content { text-align: center; padding: 2rem; }
-
-.rest-label {
-  display: block;
-  font-size: var(--text-caption);
-  color: var(--text-2);
-  margin-bottom: 12px;
-}
-
-.rest-time {
-  display: block;
-  font-size: 5rem;
-  font-weight: var(--font-semibold);
-  color: var(--gold);
-  margin-bottom: 32px;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -2px;
 }
 
 .skip-rest-btn {
@@ -915,28 +877,6 @@
   font-size: var(--text-body);
   color: var(--text-1);
 }
-
-.modal-input {
-  width: 100%;
-  padding: 0 14px;
-  height: 42px;
-  background: var(--bg-1);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
-  color: var(--text-1);
-  font-size: var(--text-body);
-  font-family: var(--font-sans);
-  transition: border-color var(--transition-base);
-  margin-top: 10px;
-  box-sizing: border-box;
-}
-
-.modal-input:focus {
-  outline: none;
-  border-color: var(--gold);
-}
-
-.modal-input::placeholder { color: var(--text-3); }
 
 .modal-error {
   padding: 10px 14px;

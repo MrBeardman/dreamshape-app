@@ -1,24 +1,4 @@
-/* ==========================================
-   HABITS — Dashboard card, management view,
-   linked-habit checkbox, habit calendar
-   ========================================== */
 
-/* ===== DASHBOARD: TODAY'S HABITS CARD ===== */
-/* Home's one hero surface */
-.habits-today-card {
-  background: var(--grad-hero);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-lg);
-  padding: 14px 16px;
-  margin-bottom: 20px;
-}
-
-.habits-today-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
-}
 
 .habits-today-title {
   font-size: var(--text-body);
@@ -26,95 +6,11 @@
   color: var(--text-1);
 }
 
-.habits-today-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.habits-today-streak {
-  font-size: var(--text-caption);
-  font-weight: var(--font-semibold);
-  color: var(--ember);
-}
-
-.habits-empty-card {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: var(--bg-1);
-  border: 1px dashed var(--line-hover);
-  border-radius: var(--radius-md);
-  color: var(--text-2);
-  font-size: var(--text-caption);
-  font-weight: var(--font-medium);
-  cursor: pointer;
-  transition: border-color var(--transition-fast);
-}
-.habits-empty-card:hover { border-color: var(--gold); color: var(--text-1); }
-
 .habits-empty-text {
   font-size: var(--text-caption);
   color: var(--text-3);
   text-align: center;
   padding: 8px 0;
-}
-
-.habits-today-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.habits-section-label {
-  font-size: var(--text-caption);
-  font-weight: var(--font-semibold);
-  color: var(--text-3);
-  margin: 8px 0 2px;
-}
-
-.habit-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 4px;
-  border-bottom: 1px solid var(--line-strong);
-}
-.habit-row:last-child { border-bottom: none; }
-
-.habit-row-status-wrap {
-  position: relative;
-  flex-shrink: 0;
-}
-
-.habit-row-status {
-  width: 26px;
-  height: 26px;
-  flex-shrink: 0;
-  border-radius: var(--radius-sm);
-  border: 1.5px solid var(--line-hover);
-  background: var(--bg-1);
-  color: var(--text-1);
-  font-size: var(--text-caption);
-  font-weight: var(--font-semibold);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast), transform var(--transition-fast);
-}
-
-.habit-row-status--done {
-  background: var(--positive-soft);
-  border-color: var(--positive);
-  color: var(--positive);
-}
-
-.habit-row-status--failed {
-  background: var(--negative-soft);
-  border-color: var(--negative);
-  color: var(--negative);
 }
 
 .habit-xp-pop {
@@ -135,48 +31,6 @@
   15%  { opacity: 1; transform: translate(-50%, -2px); }
   70%  { opacity: 1; transform: translate(-50%, -20px); }
   100% { opacity: 0; transform: translate(-50%, -28px); }
-}
-
-.habit-row-icon { font-size: 1rem; flex-shrink: 0; }
-
-.habit-row-main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.habit-row-name {
-  font-size: var(--text-caption);
-  font-weight: var(--font-medium);
-  color: var(--text-1);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.habit-row-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--text-caption);
-  color: var(--text-3);
-}
-
-.habit-row-streak {
-  color: var(--ember);
-  font-weight: var(--font-medium);
-}
-
-.habit-row-xp {
-  color: var(--text-3);
-}
-
-.habit-row-time {
-  font-size: var(--text-caption);
-  color: var(--text-3);
-  flex-shrink: 0;
 }
 
 /* ===== HABIT MANAGEMENT: LIST + EDITOR ===== */
@@ -303,8 +157,6 @@
 }
 .habit-time-row .input { flex: 1; }
 
-.habit-edit-icon-btn { font-size: var(--text-caption); }
-
 /* ===== HEADER TOGGLE (Edit Habit) ===== */
 .habit-editor-header {
   display: flex;
@@ -387,14 +239,6 @@
   height: 16px;
   accent-color: var(--positive);
   flex-shrink: 0;
-}
-
-/* ===== HABIT CALENDAR (Profile) ===== */
-.habit-cal-streak-badge {
-  margin-left: 8px;
-  font-size: var(--text-caption);
-  font-weight: var(--font-semibold);
-  color: var(--ember);
 }
 
 /* Completion as gold intensity, GitHub-style: 0% is an empty cell, 100% is

@@ -62,11 +62,6 @@
   padding: 60px 20px;
 }
 
-.empty-icon {
-  font-size: 3rem;
-  margin-bottom: 12px;
-}
-
 .empty-title {
   font-size: var(--text-heading);
   font-weight: var(--font-semibold);
@@ -105,18 +100,6 @@
   display: flex;
   gap: 8px;
   margin-top: 12px;
-}
-
-/* ===== EXERCISE TAGS ===== */
-.exercise-tag {
-  padding: 3px 8px;
-  background: var(--bg-1);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-full);
-  font-size: var(--text-caption);
-  font-weight: var(--font-medium);
-  color: var(--text-2);
-  white-space: nowrap;
 }
 
 .exercise-tag-more {

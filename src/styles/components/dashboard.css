@@ -31,170 +31,14 @@
   color: var(--text-1);
 }
 
-/* ===== STATS GRID ===== */
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin-bottom: 24px;
-}
-
-.stat-card {
-  background: var(--bg-2);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-lg);
-  padding: 16px 10px;
-  text-align: center;
-  transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base), opacity var(--transition-base), transform var(--transition-base);
-}
-
-.stat-card.streak {
-  background: color-mix(in srgb, var(--gold) 8%, transparent);
-  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
-}
-
-.stat-value {
-  font-size: 1.75rem;
-  font-weight: var(--font-semibold);
-  color: var(--text-1);
-  line-height: 1;
-  margin-bottom: 6px;
-  font-variant-numeric: tabular-nums;
-}
-
-.stat-card.streak .stat-value { color: var(--gold); }
-
-.stat-label {
-  font-size: var(--text-caption);
-  font-weight: var(--font-semibold);
-  color: var(--text-3);
-}
-
-/* ===== SECTION HEADERS ===== */
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
 .section-title {
   font-size: var(--text-body);
   font-weight: var(--font-semibold);
   color: var(--text-1);
 }
 
-/* ===== PRs ===== */
-.prs-section { margin-bottom: 24px; }
-
-.prs-list {
-  background: var(--bg-2);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-}
-
-.pr-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--line-strong);
-}
-
-.pr-item:last-child { border-bottom: none; }
-
-.pr-rank {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--gold) 10%, transparent);
-  color: var(--gold);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--text-caption);
-  font-weight: var(--font-semibold);
-  flex-shrink: 0;
-}
-
-.pr-exercise {
-  flex: 1;
-  font-size: var(--text-body);
-  font-weight: var(--font-medium);
-  color: var(--text-1);
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pr-weight {
-  font-size: var(--text-body);
-  font-weight: var(--font-semibold);
-  color: var(--text-1);
-  flex-shrink: 0;
-}
-
-/* ===== START ACTIONS ===== */
-.start-action-row {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 32px;
-}
-@media (max-width: 767px) {
-  .start-action-row > .ds-btn { flex: 1; }
-}
-
 /* ===== TEMPLATES SCROLL ===== */
 .templates-section { margin-bottom: 24px; }
-
-.templates-scroll {
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
-
-.templates-scroll::-webkit-scrollbar { display: none; }
-
-.template-card-mini {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  min-width: 152px;
-  flex-shrink: 0;
-  background: var(--grad-card);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-lg);
-  padding: 14px;
-  scroll-snap-align: start;
-}
-.template-card-mini .ds-btn { margin-top: auto; }
-
-.template-card-name {
-  font-size: var(--text-body);
-  font-weight: var(--font-semibold);
-  color: var(--text-1);
-  margin-bottom: 4px;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-
-.template-card-exercises {
-  font-size: var(--text-caption);
-  color: var(--text-3);
-  margin-bottom: 12px;
-}
-
-/* ===== CHARTS ===== */
-.charts-section { margin-bottom: 24px; }
 
 .chart-card {
   background: var(--bg-2);
@@ -252,13 +96,6 @@
   color: var(--text-1);
 }
 
-.heatmap-grid {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: 4px;
-  margin-bottom: 8px;
-}
-
 .heatmap-day {
   aspect-ratio: 1;
   background: var(--bg-3);
@@ -274,20 +111,6 @@
 .heatmap-day.selected {
   outline: 2px solid var(--text-1);
   outline-offset: 1px;
-}
-
-/* Override profile.css calendar axis styles for the dashboard calendar */
-.dashboard-view .calendar-y-axis {
-  justify-content: space-between;
-  gap: 4px;
-  padding-bottom: 0;  /* don't shift down into x-axis area */
-}
-
-.dashboard-view .calendar-y-label {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  line-height: 1;
 }
 
 /* ===== CALENDAR DAY DETAIL ===== */
@@ -441,83 +264,203 @@
   box-shadow: 0 0 0 2px var(--gold);
 }
 
-/* ===== CIRCULAR STATS ===== */
-.circular-stats-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin-bottom: 24px;
-}
-/* ===== HISTORY LINK ===== *//* Was only defined in the (unimported, dead) habits.css after the nutrition/habits
-   removal — this button was rendering completely unstyled. */
+/* ==========================================
+   HOME (pass 2): sentence first, one hero surface, rows not cards
+   ========================================== */
 
-/* ===== MUSCLE GROUP COVERAGE ===== */
-.muscle-coverage-section {
-  margin-bottom: 28px;
-}
-
-.muscle-coverage-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-
-.muscle-tile {
+.home-grid {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  padding: 12px 8px 10px;
-  border-radius: var(--radius-lg);
+  gap: var(--space-8);
+}
+
+.home-col { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
+
+@media (min-width: 1024px) {
+  .dashboard-view { max-width: calc(1120px + 4rem); margin: 0 auto; }
+  .home-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+  .home-col { gap: var(--space-6); }
+}
+
+/* Today: the one hero surface */
+.today-panel {
+  background: var(--grad-hero);
   border: 1px solid var(--line-strong);
-  background: var(--grad-card);
-  text-align: center;
-  transition: border-color var(--duration-fast) var(--ease-out);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
 }
 
-.muscle-tile-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
+.today-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
 }
 
-.muscle-tile-name {
+.today-title {
   font-size: var(--text-caption);
-  font-weight: var(--font-semibold);
+  font-weight: var(--font-medium);
+  color: var(--text-2);
+}
+
+.today-streak { font-size: var(--text-caption); color: var(--ember); }
+
+.today-sentence {
+  font-size: 1.25rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  font-weight: var(--font-medium);
   color: var(--text-1);
-  line-height: 1;
+  max-width: 34ch;
+  text-wrap: pretty;
 }
 
-.muscle-tile-days {
-  font-size: var(--text-caption);
+.today-habits {
+  list-style: none;
+  margin-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.today-habit { position: relative; border-bottom: 1px solid var(--line); }
+
+.today-habit-hit {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 0;
+  text-align: left;
+  color: var(--text-1);
+  border-radius: var(--radius-sm);
+}
+
+.today-habit-name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--transition-fast);
+}
+.today-habit--done .today-habit-name,
+.today-habit--failed .today-habit-name { color: var(--text-3); }
+
+.today-habit-time { font-size: var(--text-caption); color: var(--text-3); flex-shrink: 0; }
+
+/* The check: 22px, fills gold when done */
+.habit-check {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--line-hover);
+  background: transparent;
+  color: var(--gold-ink);
+  transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), transform var(--duration-press) var(--ease-out);
+}
+.habit-check svg { width: 14px; height: 14px; }
+.habit-check--done { background: var(--grad-gold); border-color: transparent; box-shadow: var(--gold-edge); }
+.habit-check--failed { background: var(--bg-3); border-color: transparent; color: var(--text-2); }
+.today-habit-hit:active .habit-check { transform: scale(0.92); }
+
+.today-habit .habit-xp-pop { left: 11px; top: 4px; color: var(--gold); }
+
+.today-empty {
+  display: block;
+  margin-top: var(--space-4);
+  font-size: var(--text-body);
+  color: var(--text-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.today-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+.today-head { align-items: center; margin-top: -6px; }
+.today-head-trail { display: flex; align-items: center; gap: var(--space-3); margin-right: -8px; }
+
+/* Sections */
+.home-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  min-height: 32px;
+}
+.home-section-title {
+  font-size: var(--text-heading);
+  font-weight: var(--font-semibold);
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  color: var(--text-1);
+}
+.home-section-caption { font-size: var(--text-caption); color: var(--text-3); }
+
+.home-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  color: var(--text-1);
+  background: var(--grad-card);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+
+/* Running row */
+.run-row { display: flex; align-items: center; gap: var(--space-4); transition: background-color var(--transition-fast); }
+.run-row:active { background: var(--bg-2); }
+.run-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.run-row-figure { font-size: var(--text-caption); color: var(--text-2); }
+.run-row-figure .num {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: var(--font-semibold);
+  font-size: 1.75rem;
+  line-height: 1.05;
+  color: var(--text-1);
+  margin-right: 2px;
+}
+.run-row-caption { font-size: var(--text-caption); color: var(--text-3); }
+.run-row-caption .num-sm { color: var(--text-1); font-weight: var(--font-medium); }
+.pace-spark { flex-shrink: 0; overflow: visible; }
+
+/* Muscle coverage: one segmented recency bar */
+.coverage-summary { font-size: var(--text-body); color: var(--text-2); margin-bottom: var(--space-4); text-wrap: pretty; }
+.coverage-bar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.coverage-seg { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.coverage-fill { display: block; height: 8px; border-radius: 4px; background: var(--bg-3); }
+.coverage-fill--fresh { background: var(--grad-gold); }
+.coverage-fill--never { background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.coverage-label { font-size: var(--text-micro); color: var(--text-2); white-space: nowrap; }
+.coverage-days { font-size: var(--text-micro); color: var(--text-3); margin-top: -4px; }
+
+/* Template preview sheet */
+.preview-caption { font-size: var(--text-caption); color: var(--text-3); margin-bottom: var(--space-4); }
+.preview-index {
+  width: 20px;
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: var(--font-semibold);
   color: var(--text-3);
-  line-height: 1;
+  text-align: right;
 }
-
-/* Status: good = trained ≤2 days ago */
-.muscle-tile--good {
-  border-color: color-mix(in srgb, var(--positive) 30%, transparent);
-  background: color-mix(in srgb, var(--positive) 6%, transparent);
-}
-.muscle-tile--good .muscle-tile-dot { background: var(--positive); }
-.muscle-tile--good .muscle-tile-days { color: var(--positive); }
-
-/* Status: ok = 3-5 days ago */
-.muscle-tile--ok {
-  border-color: color-mix(in srgb, var(--gold) 30%, transparent);
-  background: color-mix(in srgb, var(--gold) 5%, transparent);
-}
-.muscle-tile--ok .muscle-tile-dot { background: var(--gold); }
-.muscle-tile--ok .muscle-tile-days { color: var(--text-1); }
-
-/* Status: due = 6+ days ago */
-.muscle-tile--due {
-  border-color: color-mix(in srgb, var(--negative) 30%, transparent);
-  background: color-mix(in srgb, var(--negative) 5%, transparent);
-}
-.muscle-tile--due .muscle-tile-dot { background: var(--negative); }
-.muscle-tile--due .muscle-tile-days { color: var(--negative); }
-
-/* Status: never trained */
-.muscle-tile--never .muscle-tile-dot { background: var(--text-3); opacity: 0.4; }
+.preview-notes { margin-top: var(--space-4); font-size: var(--text-caption); color: var(--text-2); }
+.ds-sheet .ds-list { background: var(--bg-2); }
