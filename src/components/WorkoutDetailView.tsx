@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import Button from './ui/Button'
+import { Check, ChevronLeft, Pencil, Trash2, X } from 'lucide-react'
 import type { WorkoutLog } from '../types'
 
 interface WorkoutDetailViewProps {
@@ -52,9 +54,9 @@ export default function WorkoutDetailView({ workout, onBack, onDelete, onUpdateD
   return (
     <div className="workout-detail-view">
       <div className="workout-detail-header">
-        <button className="btn-back" onClick={onBack}>← Back</button>
+        <Button variant="ghost" className="view-back" icon={<ChevronLeft aria-hidden />} onClick={onBack}>History</Button>
         <h2>{workout.templateName}</h2>
-        <button className="btn-remove" onClick={() => onDelete(workout.id)}>×</button>
+        <Button variant="icon" className="icon-danger" onClick={() => onDelete(workout.id)} aria-label="Delete workout"><Trash2 aria-hidden /></Button>
       </div>
 
       <div className="workout-meta">
@@ -89,8 +91,8 @@ export default function WorkoutDetailView({ workout, onBack, onDelete, onUpdateD
                 placeholder="m"
               />
               <span className="duration-sep">m</span>
-              <button className="btn btn-primary btn-xs" onClick={handleSaveDuration}>✓</button>
-              <button className="btn btn-secondary btn-xs" onClick={handleCancelDuration}>✕</button>
+              <Button variant="icon" size="sm" onClick={handleSaveDuration} aria-label="Save duration"><Check aria-hidden /></Button>
+              <Button variant="icon" size="sm" onClick={handleCancelDuration} aria-label="Cancel"><X aria-hidden /></Button>
             </div>
           ) : (
             <span
@@ -98,7 +100,7 @@ export default function WorkoutDetailView({ workout, onBack, onDelete, onUpdateD
               onClick={() => setEditingDuration(true)}
               title="Click to edit duration"
             >
-              {formatDuration(workout.duration)} ✎
+              {formatDuration(workout.duration)} <Pencil className="meta-edit-icon" size={13} aria-hidden />
             </span>
           )}
         </div>

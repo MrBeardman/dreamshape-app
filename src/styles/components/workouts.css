@@ -26,23 +26,6 @@
   color: var(--text-1);
 }
 
-.btn-header {
-  padding: 0 18px;
-  height: 36px;
-  background: var(--gold);
-  border: none;
-  border-radius: var(--radius-md);
-  color: var(--gold-ink);
-  font-size: var(--text-caption);
-  font-weight: var(--font-semibold);
-  cursor: pointer;
-  transition: background var(--transition-base);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.btn-header:hover { background: var(--gold-hover); }
-
 /* ===== SUMMARY STATS ===== */
 .workouts-summary {
   display: grid;
@@ -97,21 +80,6 @@
   margin: 0 0 20px;
 }
 
-.btn-action-primary {
-  padding: 0 24px;
-  height: 42px;
-  background: var(--gold);
-  border: none;
-  border-radius: var(--radius-md);
-  color: var(--gold-ink);
-  font-size: var(--text-body);
-  font-weight: var(--font-semibold);
-  cursor: pointer;
-  transition: background var(--transition-base);
-}
-
-.btn-action-primary:hover { background: var(--gold-hover); }
-
 /* ===== HISTORY CALENDAR ===== */
 .workout-calendar {
   background: var(--bg-2);
@@ -133,57 +101,10 @@
   color: var(--text-1);
 }
 
-.calendar-month-nav-btn {
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--bg-3);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
-  color: var(--text-1);
-  font-size: var(--text-heading);
-  cursor: pointer;
-  transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base), opacity var(--transition-base), transform var(--transition-base);
-}
-
-.calendar-month-nav-btn:hover:not(:disabled) { border-color: var(--line-hover); }
-
-.calendar-month-nav-btn:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-
 .day-detail-actions {
   display: flex;
   gap: 8px;
   margin-top: 12px;
-}
-
-.day-detail-action-btn {
-  flex: 1;
-  height: 36px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--line-strong);
-  background: var(--bg-3);
-  color: var(--text-1);
-  font-size: var(--text-caption);
-  font-weight: var(--font-semibold);
-  cursor: pointer;
-  transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base), opacity var(--transition-base), transform var(--transition-base);
-}
-
-.day-detail-action-btn:hover { border-color: var(--line-hover); }
-
-.day-detail-action-btn.danger {
-  color: var(--negative);
-  border-color: color-mix(in srgb, var(--negative) 30%, transparent);
-}
-
-.day-detail-action-btn.danger:hover {
-  background: color-mix(in srgb, var(--negative) 10%, transparent);
-  border-color: var(--negative);
 }
 
 /* ===== EXERCISE TAGS ===== */

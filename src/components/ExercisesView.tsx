@@ -2,6 +2,8 @@ import { useState, useMemo } from 'react'
 import { DEFAULT_EXERCISES } from '../data/defaultExercises'
 import { estimateOneRepMax, getBestHoldTime } from '../lib/exerciseStats'
 import type { WorkoutLog } from '../types'
+import Button from './ui/Button'
+import { Plus, Trash2 } from 'lucide-react'
 
 interface ExerciseEntry {
   name: string
@@ -53,9 +55,9 @@ export default function ExercisesView({ exerciseDatabase, workoutLogs, onAddToDa
     <div className="exercises-view">
       <div className="exercises-header">
         <h2 className="view-title">Exercises</h2>
-        <button className="btn btn-primary btn-sm" onClick={() => setShowAdd(true)}>
-          + Add
-        </button>
+        <Button variant="secondary" size="sm" icon={<Plus aria-hidden />} onClick={() => setShowAdd(true)}>
+          New exercise
+        </Button>
       </div>
 
       <input
@@ -98,13 +100,16 @@ export default function ExercisesView({ exerciseDatabase, workoutLogs, onAddToDa
                 </span>
               </div>
               {isCustom && (
-                <button
-                  className="btn-remove-exercise"
+                <Button
+                  variant="icon"
+                  size="sm"
+                  className="icon-danger"
                   onClick={() => onDeleteFromDatabase(ex.name)}
+                  aria-label={`Delete ${ex.name}`}
                   title="Delete custom exercise"
                 >
-                  ×
-                </button>
+                  <Trash2 aria-hidden />
+                </Button>
               )}
             </div>
           )
@@ -118,7 +123,7 @@ export default function ExercisesView({ exerciseDatabase, workoutLogs, onAddToDa
       {showAdd && (
         <div className="modal-overlay" onClick={() => setShowAdd(false)}>
           <div className="modal-sheet" onClick={e => e.stopPropagation()}>
-            <h3 className="modal-sheet-title">New Exercise</h3>
+            <h3 className="modal-sheet-title">New exercise</h3>
 
             <div className="form-group">
               <label className="form-label">Name</label>
@@ -133,7 +138,7 @@ export default function ExercisesView({ exerciseDatabase, workoutLogs, onAddToDa
             </div>
 
             <div className="form-group">
-              <label className="form-label">Muscle Group</label>
+              <label className="form-label">Muscle group</label>
               <select className="input" value={newMuscle} onChange={e => setNewMuscle(e.target.value)}>
                 {['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Other'].map(g => (
                   <option key={g} value={g}>{g}</option>
@@ -171,10 +176,10 @@ export default function ExercisesView({ exerciseDatabase, workoutLogs, onAddToDa
             </div>
 
             <div className="modal-sheet-actions">
-              <button className="btn btn-secondary" onClick={() => setShowAdd(false)}>Cancel</button>
-              <button className="btn btn-primary" onClick={handleAdd} disabled={!newName.trim()}>
-                Add Exercise
-              </button>
+              <Button variant="secondary" onClick={() => setShowAdd(false)}>Cancel</Button>
+              <Button variant="primary" onClick={handleAdd} disabled={!newName.trim()}>
+                Add exercise
+              </Button>
             </div>
           </div>
         </div>

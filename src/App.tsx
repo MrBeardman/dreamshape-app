@@ -25,6 +25,7 @@ import ExerciseProgressSheet from './components/ExerciseProgressSheet'
 import HabitManagementView from './components/HabitManagementView'
 import { useConfirm } from './hooks/useConfirm'
 import { useWorkoutTimer } from './hooks/useWorkoutTimer'
+import Button from './components/ui/Button'
 import { requestNotificationPermission, scheduleRestNotification, cancelRestNotification } from './lib/notifications'
 
 const STORAGE_KEY = 'dreamshape_templates'
@@ -922,7 +923,7 @@ function App() {
             <span className="minimized-bar-time">{Math.floor(elapsedTime / 60)}:{String(elapsedTime % 60).padStart(2, '0')} · In progress</span>
           </div>
         </div>
-        <button className="minimized-bar-resume" onClick={(e) => { e.stopPropagation(); setWorkoutMinimized(false) }}>Resume</button>
+        <Button variant="primary" size="sm" onClick={(e) => { e.stopPropagation(); setWorkoutMinimized(false) }}>Resume</Button>
       </div>
     )}
 
@@ -935,12 +936,12 @@ function App() {
             {Math.round((Date.now() - activeWorkout.startTime) / 60000)} min ago.
           </p>
           <div className="confirm-actions">
-            <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => { setActiveWorkout(null); setOriginalTemplateExercises([]); setShowResumePrompt(false) }}>
+            <Button variant="secondary" onClick={() => { setActiveWorkout(null); setOriginalTemplateExercises([]); setShowResumePrompt(false) }}>
               Discard
-            </button>
-            <button className="btn btn-primary" style={{ flex: 1 }} onClick={() => setShowResumePrompt(false)}>
+            </Button>
+            <Button variant="primary" onClick={() => setShowResumePrompt(false)}>
               Resume
-            </button>
+            </Button>
           </div>
         </div>
       </div>

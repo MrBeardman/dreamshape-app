@@ -25,6 +25,9 @@
 @import './styles/views/edit-template.css';
 @import './styles/views/workout-detail.css';
 
+/* Button system last, so view styles can't restyle it */
+@import './styles/components/button.css';
+
 /* ===== GLOBAL RESETS & GLOBALS ===== */
 *, *::before, *::after {
   box-sizing: border-box;

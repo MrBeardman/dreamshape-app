@@ -1,4 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
+import Button from './ui/Button'
+import { MoreVertical, X } from 'lucide-react'
 import type { ExerciseLog } from '../types'
 
 interface ExerciseCardProps {
@@ -181,13 +183,10 @@ export default function ExerciseCard({
         <div className="exercise-header-actions">
           {pr > 0 && <span className="pr-badge">PR: {isTimeMode ? `${pr}s` : `${pr} kg`}</span>}
           <div className="exercise-menu-container" ref={menuRef}>
-            <button
-              className="btn-exercise-menu"
+            <Button variant="icon" size="sm" aria-label="Exercise options"
               onClick={(e) => { e.stopPropagation(); setShowNotesMenu(!showNotesMenu) }}
               title="Exercise options"
-            >
-              ⋮
-            </button>
+            ><MoreVertical aria-hidden /></Button>
             {showNotesMenu && (
               <div className="exercise-menu-dropdown">
                 <button
@@ -253,13 +252,10 @@ export default function ExerciseCard({
               </div>
             )}
           </div>
-          <button
-            className="btn-remove-exercise"
+          <Button variant="icon" size="sm" className="icon-danger" aria-label="Remove exercise"
             onClick={(e) => { e.stopPropagation(); onRemoveExercise(exerciseIndex) }}
             title="Remove exercise"
-          >
-            ×
-          </button>
+          ><X aria-hidden /></Button>
         </div>
       </div>
 
@@ -272,13 +268,12 @@ export default function ExerciseCard({
           onTouchStart={(e) => e.stopPropagation()}
         >
           <div className="switch-exercise-header">
-            <span className="switch-exercise-title">Switch Exercise</span>
-            <button
-              className="btn-notes-cancel"
+            <span className="switch-exercise-title">Switch exercise</span>
+            <Button variant="ghost" size="sm"
               onClick={(e) => { e.stopPropagation(); closeSwitchPanel() }}
             >
               Cancel
-            </button>
+            </Button>
           </div>
           <input
             type="text"
@@ -382,18 +377,16 @@ export default function ExerciseCard({
                       </select>
                     </div>
                     <div className="create-exercise-actions">
-                      <button
-                        className="btn-notes-cancel"
+                      <Button variant="ghost" size="sm"
                         onClick={(e) => { e.stopPropagation(); setSwitchShowCreate(false) }}
                       >
                         Back
-                      </button>
-                      <button
-                        className="btn-notes-save"
+                      </Button>
+                      <Button variant="secondary" size="sm"
                         onClick={(e) => { e.stopPropagation(); handleCreateAndSwitch() }}
                       >
-                        Create & Switch
-                      </button>
+                        Create and switch
+                      </Button>
                     </div>
                   </div>
                 )}
@@ -416,18 +409,16 @@ export default function ExerciseCard({
             autoFocus
           />
           <div className="notes-actions">
-            <button
-              className="btn-notes-cancel"
+            <Button variant="ghost" size="sm"
               onClick={(e) => { e.stopPropagation(); setIsEditingNotes(false); setNotesText(exercise.notes || '') }}
             >
               Cancel
-            </button>
-            <button
-              className="btn-notes-save"
+            </Button>
+            <Button variant="secondary" size="sm"
               onClick={(e) => { e.stopPropagation(); handleSaveNotes() }}
             >
               Save
-            </button>
+            </Button>
           </div>
         </div>
       )}

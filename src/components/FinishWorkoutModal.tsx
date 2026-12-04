@@ -1,4 +1,6 @@
 import { useState, useMemo } from 'react'
+import Button from './ui/Button'
+import { X } from 'lucide-react'
 import type { Exercise, ExerciseLog, WorkoutLog, Habit, HabitCompletion } from '../types'
 import { getHabitStatus, isHabitDueOnDate, todayISO } from '../lib/habits'
 
@@ -195,8 +197,8 @@ export default function FinishWorkoutModal({
     <div className="modal-overlay">
       <div className="modal-content">
         <div className="modal-header">
-          <h2 className="modal-title">Workout Complete</h2>
-          <button className="modal-close-btn" onClick={onCancel} disabled={isSaving}>✕</button>
+          <h2 className="modal-title">Workout complete</h2>
+          <Button variant="icon" onClick={onCancel} disabled={isSaving} aria-label="Close"><X aria-hidden /></Button>
         </div>
 
         {/* Workout Summary */}
@@ -323,20 +325,12 @@ export default function FinishWorkoutModal({
         {error && <p className="modal-error">{error}</p>}
 
         <div className="modal-actions">
-          <button
-            className="btn-modal-cancel"
-            onClick={onCancel}
-            disabled={isSaving}
-          >
+          <Button variant="secondary" onClick={onCancel} disabled={isSaving}>
             Cancel
-          </button>
-          <button
-            className="btn-modal-finish"
-            onClick={handleFinish}
-            disabled={isSaving}
-          >
-            {isSaving ? 'Saving…' : 'Save Workout'}
-          </button>
+          </Button>
+          <Button variant="primary" onClick={handleFinish} disabled={isSaving}>
+            {isSaving ? 'Saving…' : 'Save workout'}
+          </Button>
         </div>
       </div>
     </div>

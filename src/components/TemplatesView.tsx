@@ -1,5 +1,7 @@
 import type { WorkoutTemplate, WorkoutLog } from '../types'
 import { typicalDurationMinutes } from '../lib/exerciseStats'
+import Button from './ui/Button'
+import { Play, Plus, Trash2 } from 'lucide-react'
 
 interface TemplatesViewProps {
   templates: WorkoutTemplate[]
@@ -18,54 +20,59 @@ export default function TemplatesView({
   onDeleteTemplate,
   onStartWorkout,
 }: TemplatesViewProps) {
-  const getAvgDuration = (templateName: string) => typicalDurationMinutes(workoutLogs, templateName)
-
   return (
     <div className="main-view">
       <div className="quick-start">
-        <h2>My Templates ({templates.length})</h2>
-        <button className="btn-primary" onClick={onCreateTemplate}>
-          + Create Template
-        </button>
+        <div>
+          <h2>Templates</h2>
+          {templates.length > 0 && (
+            <p className="quick-start-caption">{templates.length} template{templates.length !== 1 ? 's' : ''}</p>
+          )}
+        </div>
+        <Button variant="secondary" size="sm" icon={<Plus aria-hidden />} onClick={onCreateTemplate}>
+          New template
+        </Button>
       </div>
 
       <div className="templates-list">
-        {templates.map(template => (
-          <div key={template.id} className="template-card">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
-              <div style={{ flex: 1 }}>
-                <h3>{template.name}</h3>
-                <p className="exercise-count">
-                  {template.exercises.length} exercise{template.exercises.length !== 1 ? 's' : ''}
-                  {getAvgDuration(template.name) !== null && (
-                    <span className="template-avg-duration"> · ~{getAvgDuration(template.name)} min</span>
-                  )}
+        {templates.map(template => {
+          const minutes = typicalDurationMinutes(workoutLogs, template.name)
+          return (
+            <div key={template.id} className="template-card">
+              <h3>{template.name}</h3>
+              <p className="exercise-count">
+                {template.exercises.length} exercise{template.exercises.length !== 1 ? 's' : ''}
+                {minutes !== null && `, usually ${minutes} min`}
+              </p>
+              {template.exercises.length > 0 && (
+                <p className="template-exercise-names">
+                  {template.exercises.map(ex => ex.name).join(', ')}
                 </p>
-              </div>
-              <button onClick={() => onDeleteTemplate(template.id)} className="btn-remove" style={{ marginTop: '0.25rem' }}>
-                ×
-              </button>
-            </div>
-            <div className="exercise-preview">
-              {template.exercises.slice(0, 3).map(ex => (
-                <span key={ex.id} className="exercise-tag">{ex.name}</span>
-              ))}
-              {template.exercises.length > 3 && (
-                <span className="exercise-tag">+{template.exercises.length - 3} more</span>
               )}
+              <div className="template-actions">
+                <Button variant="secondary" size="sm" icon={<Play aria-hidden />} onClick={() => onStartWorkout(template)}>
+                  Start
+                </Button>
+                <Button variant="secondary" size="sm" onClick={() => onEditTemplate(template)}>Edit</Button>
+                <Button
+                  variant="icon"
+                  className="template-delete"
+                  onClick={() => onDeleteTemplate(template.id)}
+                  aria-label={`Delete ${template.name}`}
+                  title="Delete template"
+                >
+                  <Trash2 aria-hidden />
+                </Button>
+              </div>
             </div>
-            <div className="template-actions">
-              <button className="btn-edit" onClick={() => onEditTemplate(template)}>Edit</button>
-              <button className="btn-start-workout" onClick={() => onStartWorkout(template)}>Start Workout</button>
-            </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
 
       {templates.length === 0 && (
         <div className="empty-state">
           <p>No templates yet</p>
-          <p className="hint">Create your first workout template to get started!</p>
+          <p className="hint">Create your first workout template to get started.</p>
         </div>
       )}
     </div>

@@ -3,6 +3,8 @@ import type { WorkoutTemplate, WorkoutLog, UserProfile, RunLog, Habit, HabitComp
 import { getHabitsDueOn, getHabitStatus, getHabitStreak, todayISO } from '../lib/habits'
 import { getHabitXpHistory, previewHabitXp, type HabitXpPreview } from '../lib/xp'
 import LogRunModal from './LogRunModal'
+import Button from './ui/Button'
+import { ChevronRight, Play } from 'lucide-react'
 import { typicalDurationMinutes } from '../lib/exerciseStats'
 import { chosenName } from '../lib/profile'
 
@@ -139,16 +141,16 @@ export default function DashboardView({
       {/* Today's habits */}
       <div className="habits-today-card">
         <div className="habits-today-header">
-          <span className="habits-today-title">Today's Habits</span>
+          <span className="habits-today-title">Today's habits</span>
           <div className="habits-today-header-actions">
             {habitStreak > 0 && <span className="habits-today-streak">{habitStreak}-day streak</span>}
-            <button className="habits-manage-link" onClick={onManageHabits}>Manage</button>
+            <Button variant="ghost" size="sm" onClick={onManageHabits}>Manage</Button>
           </div>
         </div>
 
         {habits.length === 0 ? (
           <div className="habits-empty-card" onClick={onManageHabits}>
-            <span>Set up your first habit →</span>
+            <span>Set up your first habit</span>
           </div>
         ) : dueToday.length === 0 ? (
           <p className="habits-empty-text">No habits due today.</p>
@@ -193,12 +195,8 @@ export default function DashboardView({
 
       {/* Start actions */}
       <div className="start-action-row">
-        <button className="start-action-btn start-action-workout" onClick={onStartEmptyWorkout}>
-          Start workout
-        </button>
-        <button className="start-action-btn start-action-run" onClick={() => setShowLogRun(true)}>
-          Log run
-        </button>
+        <Button variant="primary" block="mobile" onClick={onStartEmptyWorkout}>Start workout</Button>
+        <Button variant="secondary" block="mobile" onClick={() => setShowLogRun(true)}>Log run</Button>
       </div>
 
       {showLogRun && (
@@ -213,7 +211,7 @@ export default function DashboardView({
         <div className="run-stats-widget" onClick={onViewHistory}>
           <div className="run-stats-top">
             <span className="run-stats-label">Running</span>
-            <span className="run-stats-arrow">→</span>
+            <ChevronRight className="run-stats-arrow" size={18} strokeWidth={1.75} aria-hidden />
           </div>
           <div className="run-stats-grid">
             <div className="run-stat-cell">
@@ -252,19 +250,21 @@ export default function DashboardView({
       {templates.length > 0 && (
         <div className="templates-section">
           <div className="section-header">
-            <h3 className="section-title">Your Templates</h3>
-            <button className="btn-see-all" onClick={onViewAllTemplates}>See All →</button>
+            <h3 className="section-title">Your templates</h3>
+            <Button variant="ghost" size="sm" onClick={onViewAllTemplates}>See all</Button>
           </div>
           <div className="templates-scroll">
             {templates.map(template => {
               const avgMin = typicalDurationMinutes(workoutLogs, template.name)
               return (
-                <div key={template.id} className="template-card-mini" onClick={() => onStartWorkout(template)}>
+                <div key={template.id} className="template-card-mini">
                   <div className="template-card-name">{template.name}</div>
                   <div className="template-card-exercises">
                     {template.exercises.length} exercises{avgMin !== null && ` · ~${avgMin} min`}
                   </div>
-                  <button className="btn-start-template">START →</button>
+                  <Button variant="secondary" size="sm" icon={<Play aria-hidden />} onClick={() => onStartWorkout(template)}>
+                    Start
+                  </Button>
                 </div>
               )
             })}
@@ -275,7 +275,7 @@ export default function DashboardView({
       {/* Muscle Group Coverage */}
       {workoutLogs.length > 0 && (
         <div className="muscle-coverage-section">
-          <h3 className="section-title">Muscle Coverage</h3>
+          <h3 className="section-title">Muscle coverage</h3>
           <div className="muscle-coverage-grid">
             {muscleGroupCoverage.map(({ group, daysSince, status }) => (
               <div key={group} className={`muscle-tile muscle-tile--${status}`}>
@@ -289,12 +289,6 @@ export default function DashboardView({
           </div>
         </div>
       )}
-
-      {/* Workout History link */}
-      <button className="home-history-link" onClick={onViewHistory}>
-        <span className="home-history-link-text">Full History</span>
-        <span className="home-history-link-arrow">→</span>
-      </button>
     </div>
   )
 }

@@ -1,0 +1,170 @@
+/* ==========================================
+   BUTTON SYSTEM (components/ui/Button.tsx)
+
+   primary    gold metal, gold ink, 40px. At most one per screen.
+   secondary  transparent, hairline edge, 36px. Edit, Cancel, Log run.
+   ghost      text only, 32px. See all, Manage, Back.
+   danger     red text, 36px; filled red only in a confirm dialog.
+   icon       32px square, no edge. Close, more, reorder.
+
+   Press: scale(.97) on pointer-down. No glow anywhere. Width is
+   auto; never full width on desktop except inside sheets.
+   ========================================== */
+
+.ds-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-1);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--font-medium);
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    transform var(--duration-press) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    filter var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
+}
+
+/* Keep the touch target at 44px even when the visible button is smaller */
+.ds-btn::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((36px - 44px) / 2));
+}
+
+.ds-btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  stroke-width: 1.75;
+}
+
+.ds-btn:active:not(:disabled) { transform: scale(0.97); }
+
+.ds-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.ds-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* Disabled primary goes grey rather than translucent gold (which reads as mud) */
+.ds-btn--primary:disabled {
+  opacity: 1;
+  background: var(--bg-3);
+  box-shadow: none;
+  color: var(--text-3);
+}
+
+.ds-btn--block { width: 100%; }
+@media (max-width: 767px) {
+  .ds-btn--block-mobile { width: 100%; }
+}
+
+/* ===== PRIMARY ===== */
+.ds-btn--primary {
+  height: 40px;
+  padding: 0 16px;
+  background: var(--grad-gold);
+  box-shadow: var(--gold-edge);
+  color: var(--gold-ink);
+  font-weight: var(--font-semibold);
+}
+.ds-btn--primary::after { inset: -2px; }
+.ds-btn--primary.ds-btn--sm { height: 36px; padding: 0 14px; }
+.ds-btn--primary.ds-btn--sm::after { inset: -4px; }
+
+/* ===== SECONDARY ===== */
+.ds-btn--secondary {
+  border-color: var(--line-strong);
+  color: var(--text-1);
+}
+.ds-btn--secondary::after { inset: -4px; }
+.ds-btn--secondary.ds-btn--sm { height: 32px; padding: 0 12px; font-size: var(--text-caption); }
+.ds-btn--secondary.ds-btn--sm::after { inset: -6px; }
+.ds-btn--secondary:active:not(:disabled) { background: var(--bg-2); }
+
+/* ===== GHOST ===== */
+.ds-btn--ghost {
+  height: 32px;
+  padding: 0 6px;
+  color: var(--text-2);
+}
+.ds-btn--ghost::after { inset: -6px; }
+.ds-btn--ghost.ds-btn--sm { font-size: var(--text-caption); }
+
+/* ===== DANGER ===== */
+.ds-btn--danger {
+  color: var(--negative);
+  padding: 0 10px;
+}
+.ds-btn--danger::after { inset: -4px; }
+.ds-btn--danger.ds-btn--sm { height: 32px; font-size: var(--text-caption); }
+.ds-btn--danger.ds-btn--solid {
+  background: var(--negative);
+  color: var(--bg-0);
+  font-weight: var(--font-semibold);
+  padding: 0 16px;
+  height: 40px;
+}
+
+/* ===== ICON ===== */
+.ds-btn--icon {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--text-2);
+}
+.ds-btn--icon::after { inset: -6px; }
+.ds-btn--icon:active:not(:disabled) { background: var(--bg-2); }
+.ds-btn--icon.ds-btn--sm { width: 28px; height: 28px; }
+.ds-btn--icon.ds-btn--sm::after { inset: -8px; }
+
+/* Hover only where there is a real pointer: touch fires false hovers */
+@media (hover: hover) and (pointer: fine) {
+  .ds-btn--primary:hover:not(:disabled) { filter: brightness(1.05); }
+  .ds-btn--secondary:hover:not(:disabled) { background: var(--bg-2); border-color: var(--line-hover); }
+  .ds-btn--ghost:hover:not(:disabled) { color: var(--text-1); text-decoration: underline; text-underline-offset: 3px; }
+  .ds-btn--danger:hover:not(:disabled) { background: var(--negative-soft); }
+  .ds-btn--danger.ds-btn--solid:hover:not(:disabled) { filter: brightness(1.06); background: var(--negative); }
+  .ds-btn--icon:hover:not(:disabled) { background: var(--bg-2); color: var(--text-1); }
+}
+
+/* Button rows: sheet and dialog footers */
+.ds-btn-row {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  align-items: center;
+}
+.ds-btn-row--fill > .ds-btn { flex: 1; }
+
+/* Sheet and dialog footers: the one place buttons share the full width */
+.modal-sheet-actions > .ds-btn,
+.modal-actions > .ds-btn,
+.confirm-actions > .ds-btn { flex: 1; }
+
+.workout-footer > .ds-btn { width: 100%; }
+@media (min-width: 768px) {
+  .workout-footer { display: flex; justify-content: center; }
+  .workout-footer > .ds-btn { width: auto; min-width: 240px; }
+}

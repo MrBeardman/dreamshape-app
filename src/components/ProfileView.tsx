@@ -1,4 +1,6 @@
 import { useState, useMemo, useEffect, type CSSProperties } from 'react'
+import Button from './ui/Button'
+import { ChevronRight, X } from 'lucide-react'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
 import CircularProgress from './CircularProgress'
 import ConfirmDialog from './ConfirmDialog'
@@ -389,8 +391,8 @@ export default function ProfileView({
               autoFocus
             />
             <div className="profile-edit-actions">
-              <button className="btn btn-secondary" onClick={() => { setName(chosenName(userProfile)); setIsEditing(false) }}>Cancel</button>
-              <button className="btn btn-primary" onClick={handleSave}>Save</button>
+              <Button variant="secondary" onClick={() => { setName(chosenName(userProfile)); setIsEditing(false) }}>Cancel</Button>
+              <Button variant="primary" onClick={handleSave}>Save</Button>
             </div>
           </div>
         ) : (
@@ -484,7 +486,7 @@ export default function ProfileView({
             size={80}
             strokeWidth={6}
             color={chart.accent}
-            label="This Week"
+            label="This week"
             subtitle={`${weeklyGoal.count} / 4`}
             displayMode="percentage"
           />
@@ -496,7 +498,7 @@ export default function ProfileView({
             size={80}
             strokeWidth={6}
             color={chart.axis}
-            label="Per Week"
+            label="Per week"
             subtitle="Average"
             displayMode="value"
           />
@@ -676,7 +678,7 @@ export default function ProfileView({
                     {new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
                     {dayXp > 0 && <span className="day-detail-xp"> · +{Math.round(dayXp)} XP</span>}
                   </span>
-                  <button className="day-detail-close" onClick={() => setSelectedDate(null)}>×</button>
+                  <Button variant="icon" size="sm" onClick={() => setSelectedDate(null)} aria-label="Close"><X aria-hidden /></Button>
                 </div>
                 <div className="habit-day-detail-list">
                   {dueHabits.map(habit => {
@@ -701,7 +703,7 @@ export default function ProfileView({
         <div className="chart-card">
           <div className="chart-header-row">
             <div>
-              <h4 className="chart-title">Volume Trend</h4>
+              <h4 className="chart-title">Volume trend</h4>
               <p className="chart-subtitle">
                 {chartPeriod === 'week' && 'Daily volume — this week (tons)'}
                 {chartPeriod === 'month' && 'Weekly totals — last 8 weeks (tons)'}
@@ -733,7 +735,7 @@ export default function ProfileView({
       {/* Body Weight */}
       {weightEntries.length > 0 && latestWeight && firstWeight && (
         <div className="profile-section">
-          <h3 className="section-title">Body Weight</h3>
+          <h3 className="section-title">Body weight</h3>
           <div className="weight-profile-card">
             <div className="weight-profile-top">
               <div className="weight-profile-latest">
@@ -760,22 +762,22 @@ export default function ProfileView({
 
       {/* Lifetime Stats */}
       <div className="profile-section">
-        <h3 className="section-title">Lifetime Stats</h3>
+        <h3 className="section-title">Lifetime stats</h3>
         <div className="stats-list stats-list--grid">
           <div className="stat-item">
-            <div className="stat-item-label">Total Workouts</div>
+            <div className="stat-item-label">Total workouts</div>
             <div className="stat-item-value">{workoutLogs.length}</div>
           </div>
           <div className="stat-item">
-            <div className="stat-item-label">Total Volume</div>
+            <div className="stat-item-label">Total volume</div>
             <div className="stat-item-value">{(totalVolume / 1000).toFixed(1)} tons</div>
           </div>
           <div className="stat-item">
-            <div className="stat-item-label">Time Spent</div>
+            <div className="stat-item-label">Time spent</div>
             <div className="stat-item-value">{totalHours} hours</div>
           </div>
           <div className="stat-item">
-            <div className="stat-item-label">Favorite Exercise</div>
+            <div className="stat-item-label">Favorite exercise</div>
             <div className="stat-item-value">{favoriteExercise}</div>
           </div>
         </div>
@@ -783,16 +785,16 @@ export default function ProfileView({
 
       {/* Data & Settings */}
       <div className="profile-section">
-        <h3 className="section-title">Data & Settings</h3>
+        <h3 className="section-title">Data and settings</h3>
         <div className="action-list">
           <button className="action-item" onClick={onManageHabits}>
-            <span>Manage Habits</span>
-            <span className="action-arrow">→</span>
+            <span>Manage habits</span>
+            <ChevronRight className="action-arrow" aria-hidden />
           </button>
           <button
             className="action-item"
             onClick={async () => {
-              if (await showConfirm({ title: 'Export Data', message: 'Your workouts and profile will be downloaded as a JSON file.', confirmLabel: 'Export' })) {
+              if (await showConfirm({ title: 'Export data', message: 'Your workouts and profile will be downloaded as a JSON file.', confirmLabel: 'Export' })) {
                 const data = { workouts: workoutLogs, profile: userProfile, exportedAt: new Date().toISOString() }
                 const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
                 const url = URL.createObjectURL(blob)
@@ -804,8 +806,8 @@ export default function ProfileView({
               }
             }}
           >
-            <span>Export Data</span>
-            <span className="action-arrow">→</span>
+            <span>Export data</span>
+            <ChevronRight className="action-arrow" aria-hidden />
           </button>
           <button
             className="action-item"
@@ -820,12 +822,11 @@ export default function ProfileView({
               }
             }}
           >
-            <span>Reset XP Progress</span>
-            <span className="action-arrow">→</span>
+            <span>Reset XP progress</span>
+            <ChevronRight className="action-arrow" aria-hidden />
           </button>
           <button className="action-item action-item-danger" onClick={onSignOut}>
-            <span>Sign Out</span>
-            <span className="action-arrow">→</span>
+            <span>Sign out</span>
           </button>
         </div>
       </div>

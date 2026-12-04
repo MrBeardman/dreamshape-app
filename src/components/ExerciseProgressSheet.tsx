@@ -1,4 +1,6 @@
 import { useState, useMemo } from 'react'
+import Button from './ui/Button'
+import { X } from 'lucide-react'
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
 } from 'recharts'
@@ -49,7 +51,7 @@ export default function ExerciseProgressSheet({ exerciseName, workoutLogs, onClo
         <div className="progress-sheet-header">
           <div className="progress-sheet-title-row">
             <h3 className="progress-sheet-title">{exerciseName}</h3>
-            <button className="progress-sheet-close" onClick={onClose}>✕</button>
+            <Button variant="icon" onClick={onClose} aria-label="Close"><X aria-hidden /></Button>
           </div>
           <div className="progress-sheet-stats-row">
             {bestPR > 0 && (
@@ -82,7 +84,7 @@ export default function ExerciseProgressSheet({ exerciseName, workoutLogs, onClo
                   className={`metric-btn ${metric === 'weight' ? 'active' : ''}`}
                   onClick={() => setMetric('weight')}
                 >
-                  Max Weight
+                  Max weight
                 </button>
                 <button
                   className={`metric-btn ${metric === 'volume' ? 'active' : ''}`}
@@ -136,7 +138,7 @@ export default function ExerciseProgressSheet({ exerciseName, workoutLogs, onClo
 
             {/* Recent sessions */}
             <div className="progress-sessions">
-              <div className="progress-sessions-title">Recent Sessions</div>
+              <div className="progress-sessions-title">Recent sessions</div>
               {recentSessions.map((session, idx) => (
                 <div key={idx} className="progress-session-row">
                   <span className="progress-session-date">

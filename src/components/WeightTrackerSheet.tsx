@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import Button from './ui/Button'
+import { Trash2, X } from 'lucide-react'
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
 } from 'recharts'
@@ -53,8 +55,8 @@ export default function WeightTrackerSheet({ weightEntries, onAdd, onDelete, onC
         {/* Header */}
         <div className="progress-sheet-header">
           <div className="progress-sheet-title-row">
-            <h3 className="progress-sheet-title">Body Weight</h3>
-            <button className="progress-sheet-close" onClick={onClose}>✕</button>
+            <h3 className="progress-sheet-title">Body weight</h3>
+            <Button variant="icon" onClick={onClose} aria-label="Close"><X aria-hidden /></Button>
           </div>
           {latest && (
             <div className="progress-sheet-pr">{latest.weight} kg</div>
@@ -73,13 +75,13 @@ export default function WeightTrackerSheet({ weightEntries, onAdd, onDelete, onC
             onKeyDown={e => { if (e.key === 'Enter') handleLog() }}
             autoFocus
           />
-          <button
-            className="weight-log-btn"
+          <Button
+            variant="primary"
             onClick={handleLog}
             disabled={!input || parseFloat(input) <= 0}
           >
-            Log Today
-          </button>
+            Log today
+          </Button>
         </div>
 
         {sorted.length === 0 ? (
@@ -160,13 +162,15 @@ export default function WeightTrackerSheet({ weightEntries, onAdd, onDelete, onC
                   </span>
                   <span className="progress-session-detail" />
                   <span className="progress-session-max">{entry.weight} kg</span>
-                  <button
-                    className="weight-history-delete"
+                  <Button
+                    variant="icon"
+                    size="sm"
+                    className="icon-danger"
                     onClick={() => onDelete(entry.id)}
                     aria-label="Delete entry"
                   >
-                    ×
-                  </button>
+                    <Trash2 aria-hidden />
+                  </Button>
                 </div>
               ))}
             </div>

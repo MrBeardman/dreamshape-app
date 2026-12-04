@@ -26,76 +26,11 @@
   -webkit-backdrop-filter: blur(20px);
 }
 
-.workout-header-sticky .btn-back {
-  width: 36px;
-  height: 36px;
-  background: var(--bg-3);
-  border: 1px solid var(--line-hover);
-  border-radius: var(--radius-sm);
-  color: var(--text-2);
-  font-size: 1rem;
-  line-height: 1;
-  cursor: pointer;
-  transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base), opacity var(--transition-base), transform var(--transition-base);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.workout-header-sticky .btn-back:hover {
-  border-color: var(--negative);
-  color: var(--negative);
-}
-
 .workout-header-sticky .workout-time {
   font-size: var(--text-title);
   font-weight: var(--font-semibold);
   color: var(--text-1);
   font-variant-numeric: tabular-nums;
-}
-
-.btn-finish {
-  padding: 0 18px;
-  height: 36px;
-  background: var(--gold);
-  border: none;
-  border-radius: var(--radius-sm);
-  color: var(--gold-ink);
-  font-size: var(--text-caption);
-  font-weight: var(--font-semibold);
-  cursor: pointer;
-  transition: background var(--transition-base);
-  flex-shrink: 0;
-}
-
-.btn-finish:hover {
-  background: var(--gold-hover);
-}
-
-.btn-minimize-workout {
-  width: 32px;
-  height: 32px;
-  background: var(--bg-3);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  color: var(--text-2);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base), opacity var(--transition-base), transform var(--transition-base);
-}
-
-.btn-minimize-workout svg {
-  width: 16px;
-  height: 16px;
-}
-
-.btn-minimize-workout:hover {
-  color: var(--text-1);
-  border-color: var(--line-hover);
 }
 
 /* ===== WORKOUT TITLE & NOTES BUTTON ===== */
@@ -116,26 +51,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.btn-workout-notes {
-  padding: 0 12px;
-  height: 30px;
-  background: var(--grad-card);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-full);
-  color: var(--text-2);
-  font-size: var(--text-caption);
-  font-weight: var(--font-semibold);
-  cursor: pointer;
-  transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base), opacity var(--transition-base), transform var(--transition-base);
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-.btn-workout-notes:hover {
-  border-color: var(--gold);
-  color: var(--text-1);
 }
 
 /* ===== NOTES (workout-level) ===== */
@@ -198,37 +113,6 @@
   display: flex;
   gap: 8px;
   justify-content: flex-end;
-}
-
-.btn-notes-cancel,
-.btn-notes-save {
-  padding: 0 16px;
-  height: 34px;
-  border-radius: var(--radius-sm);
-  font-size: var(--text-caption);
-  font-weight: var(--font-semibold);
-  cursor: pointer;
-  transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base), opacity var(--transition-base), transform var(--transition-base);
-}
-
-.btn-notes-cancel {
-  background: var(--bg-3);
-  border: 1px solid var(--line-strong);
-  color: var(--text-2);
-}
-
-.btn-notes-cancel:hover {
-  color: var(--text-1);
-}
-
-.btn-notes-save {
-  background: var(--gold);
-  border: none;
-  color: var(--gold-ink);
-}
-
-.btn-notes-save:hover {
-  background: var(--gold-hover);
 }
 
 /* ===== REST SETTINGS BAR ===== */
@@ -436,27 +320,6 @@
 /* Exercise menu */
 .exercise-menu-container { position: relative; }
 
-.btn-exercise-menu {
-  width: 28px;
-  height: 28px;
-  background: var(--bg-3);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  color: var(--text-3);
-  font-size: 1.125rem;
-  cursor: pointer;
-  transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base), opacity var(--transition-base), transform var(--transition-base);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-}
-
-.btn-exercise-menu:hover {
-  color: var(--text-1);
-  border-color: var(--line-hover);
-}
-
 .exercise-menu-dropdown {
   position: absolute;
   top: calc(100% + 4px);
@@ -498,27 +361,6 @@
 .menu-item:disabled { opacity: 0.35; cursor: default; }
 
 /* Remove exercise button */
-.btn-remove-exercise {
-  width: 28px;
-  height: 28px;
-  background: var(--bg-3);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  color: var(--text-3);
-  font-size: 1.125rem;
-  cursor: pointer;
-  transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base), opacity var(--transition-base), transform var(--transition-base);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-}
-
-.btn-remove-exercise:hover {
-  background: var(--negative-soft);
-  border-color: color-mix(in srgb, var(--negative) 30%, transparent);
-  color: var(--negative);
-}
 
 /* ===== LAST SESSION HINT ===== */
 .last-session-hint {
@@ -921,24 +763,6 @@
   -webkit-backdrop-filter: blur(20px);
 }
 
-.btn-finish-large {
-  width: 100%;
-  max-width: 600px;
-  margin: 0 auto;
-  display: block;
-  height: 48px;
-  background: var(--gold);
-  border: none;
-  border-radius: var(--radius-md);
-  color: var(--gold-ink);
-  font-size: var(--text-body);
-  font-weight: var(--font-semibold);
-  cursor: pointer;
-  transition: background var(--transition-base);
-}
-
-.btn-finish-large:hover { background: var(--gold-hover); }
-
 /* ===== FINISH WORKOUT MODAL =====
    Centered dialog variant; bottom sheets use the shared .modal-overlay in base.css. */
 .modal-overlay:has(> .modal-content) {
@@ -977,28 +801,6 @@
   font-weight: var(--font-semibold);
   color: var(--text-1);
   margin: 0;
-}
-
-.modal-close-btn {
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  background: var(--bg-3);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-full);
-  color: var(--text-2);
-  font-size: var(--text-caption);
-  cursor: pointer;
-  transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base), opacity var(--transition-base), transform var(--transition-base);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.modal-close-btn:hover {
-  color: var(--text-1);
-  border-color: var(--line-hover);
 }
 
 .workout-summary-stats {
@@ -1150,58 +952,6 @@
   display: flex;
   gap: 8px;
 }
-
-.btn-modal-cancel {
-  flex: 1;
-  height: 46px;
-  background: var(--bg-1);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
-  color: var(--text-2);
-  font-size: var(--text-body);
-  font-weight: var(--font-semibold);
-  cursor: pointer;
-  transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base), opacity var(--transition-base), transform var(--transition-base);
-}
-
-.btn-modal-cancel:hover:not(:disabled) {
-  background: var(--bg-3);
-  color: var(--text-1);
-}
-
-.btn-modal-cancel:disabled { opacity: 0.5; cursor: not-allowed; }
-
-.btn-modal-finish {
-  flex: 2;
-  height: 46px;
-  background: var(--gold);
-  border: none;
-  border-radius: var(--radius-md);
-  color: var(--gold-ink);
-  font-size: var(--text-body);
-  font-weight: var(--font-semibold);
-  cursor: pointer;
-  transition: background var(--transition-base);
-}
-
-.btn-modal-finish:hover:not(:disabled) { background: var(--gold-hover); }
-.btn-modal-finish:disabled { opacity: 0.5; cursor: not-allowed; }
-
-.btn-modal-danger {
-  flex: 2;
-  height: 46px;
-  background: var(--negative);
-  border: none;
-  border-radius: var(--radius-md);
-  color: var(--text-1);
-  font-size: var(--text-body);
-  font-weight: var(--font-semibold);
-  cursor: pointer;
-  transition: background var(--transition-base);
-}
-
-.btn-modal-danger:hover:not(:disabled) { background: var(--negative); }
-.btn-modal-danger:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* ===== RESPONSIVE ===== */
 @media (min-width: 768px) {

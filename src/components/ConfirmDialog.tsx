@@ -1,4 +1,5 @@
 import type { ConfirmOptions } from '../hooks/useConfirm'
+import Button from './ui/Button'
 
 interface ConfirmDialogProps extends ConfirmOptions {
   onConfirm: () => void
@@ -20,15 +21,12 @@ export default function ConfirmDialog({
         <h3 className="confirm-title">{title}</h3>
         {message && <p className="confirm-message">{message}</p>}
         <div className="confirm-actions">
-          <button className="btn-modal-cancel" onClick={onCancel}>
+          <Button variant="secondary" onClick={onCancel}>
             {cancelLabel}
-          </button>
-          <button
-            className={danger ? 'btn-modal-danger' : 'btn-modal-finish'}
-            onClick={onConfirm}
-          >
+          </Button>
+          <Button variant={danger ? 'danger' : 'primary'} solid={danger} onClick={onConfirm}>
             {confirmLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

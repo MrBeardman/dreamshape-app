@@ -2,10 +2,13 @@
    SYNC INDICATOR - Styled for All Devices
    ========================================== */
 
+/* Bottom centre, above the tab bar, so it never covers a header action */
 .sync-indicator {
   position: fixed;
-  top: 1rem;
-  right: 1rem;
+  left: 50%;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  pointer-events: none;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -60,4 +63,8 @@
     /* Adjust position to not overlap with sidebar */
     right: 2rem;
   }
+}
+
+@media (min-width: 768px) {
+  .sync-indicator { left: auto; right: 1.5rem; bottom: 1.5rem; transform: none; }
 }

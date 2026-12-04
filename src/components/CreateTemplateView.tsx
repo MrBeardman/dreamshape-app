@@ -15,6 +15,8 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { Exercise } from '../types'
+import Button from './ui/Button'
+import { ChevronLeft, Plus, X } from 'lucide-react'
 
 interface ExerciseDbEntry {
   name: string
@@ -65,15 +67,17 @@ function SortableExerciseItem({
     >
       <span className="exercise-order-badge">{index + 1}</span>
       <span className="exercise-list-name">{exercise.name}</span>
-      <button
+      <Button
+        variant="icon"
+        size="sm"
         onClick={(e) => {
           e.stopPropagation()
           onRemove(exercise.id)
         }}
-        className="btn-remove-exercise-item"
+        aria-label={`Remove ${exercise.name}`}
       >
-        ×
-      </button>
+        <X aria-hidden />
+      </Button>
     </div>
   )
 }
@@ -191,17 +195,14 @@ export default function CreateTemplateView({
   return (
     <div className="create-view">
       <div className="create-header">
-        <button 
-          className="btn-back"
-          onClick={onCancel}
-        >
-          ← Back
-        </button>
-        <h2>{templateToEdit ? 'Edit Template' : 'New Template'}</h2>
+        <Button variant="ghost" className="view-back" icon={<ChevronLeft aria-hidden />} onClick={onCancel}>
+          Templates
+        </Button>
+        <h2>{templateToEdit ? 'Edit template' : 'New template'}</h2>
       </div>
 
       <div className="form-group">
-        <label>Template Name</label>
+        <label>Template name</label>
         <input
           type="text"
           placeholder="e.g., Upper Body A"
@@ -252,7 +253,9 @@ export default function CreateTemplateView({
               </div>
             )}
           </div>
-          <button onClick={addExercise} className="btn-add-exercise">+</button>
+          <Button variant="secondary" className="btn-add-exercise" onClick={addExercise} aria-label="Add exercise">
+            <Plus aria-hidden />
+          </Button>
         </div>
 
         <DndContext
@@ -285,13 +288,14 @@ export default function CreateTemplateView({
       </div>
 
       <div className="create-actions">
-        <button
-          className="btn-save-template"
+        <Button
+          variant="primary"
+          block="mobile"
           onClick={handleSave}
           disabled={!templateName.trim() || exercises.length === 0}
         >
-          {templateToEdit ? 'Update Template' : 'Save Template'}
-        </button>
+          {templateToEdit ? 'Save changes' : 'Save template'}
+        </Button>
       </div>
     </div>
   )

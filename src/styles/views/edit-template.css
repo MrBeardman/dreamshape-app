@@ -28,29 +28,6 @@
   margin: 0 0 4px;
 }
 
-.btn-back {
-  padding: 0 14px;
-  height: 34px;
-  background: var(--grad-card);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  color: var(--text-2);
-  font-size: var(--text-caption);
-  font-weight: var(--font-medium);
-  font-family: var(--font-sans);
-  cursor: pointer;
-  transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base), opacity var(--transition-base), transform var(--transition-base);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 14px;
-}
-
-.btn-back:hover {
-  background: var(--bg-3);
-  color: var(--text-1);
-}
-
 /* ===== FORM SECTIONS ===== */
 .form-section {
   background: var(--grad-card);
@@ -142,27 +119,10 @@
   flex: 1;
 }
 
-.btn-add-exercise {
+.btn-add-exercise.ds-btn {
   width: 44px;
   height: 44px;
-  background: var(--grad-card);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
-  color: var(--text-1);
-  font-size: 1.5rem;
-  font-weight: var(--font-normal);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base), opacity var(--transition-base), transform var(--transition-base);
-  line-height: 1;
-}
-
-.btn-add-exercise:hover {
-  background: var(--bg-3);
-  border-color: var(--gold);
+  padding: 0;
 }
 
 /* ===== EMPTY EXERCISES ===== */
@@ -229,29 +189,6 @@
   white-space: nowrap;
 }
 
-.btn-remove-exercise-item {
-  width: 28px;
-  height: 28px;
-  background: var(--negative-soft);
-  border: 1px solid color-mix(in srgb, var(--negative) 20%, transparent);
-  border-radius: var(--radius-sm);
-  color: var(--negative);
-  font-size: 1.1rem;
-  line-height: 1;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base), opacity var(--transition-base), transform var(--transition-base);
-}
-
-.btn-remove-exercise-item:hover {
-  background: var(--negative);
-  color: var(--text-1);
-  border-color: var(--negative);
-}
-
 /* ===== BOTTOM ACTIONS =====
    Sticky footer inside the view column (not fixed to the viewport, so it never
    slides under the desktop sidebar). */
@@ -268,23 +205,21 @@
   gap: 8px;
 }
 
-.btn-save-template {
-  flex: 1;
-  height: 46px;
-  padding: 0 16px;
-  background: var(--gold);
-  border: none;
+
+/* Title row with its one secondary action on the right */
+.create-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* A select inside a form row reads as an input, not as the compact rest picker */
+.form-group select.rest-select {
+  height: 44px;
+  padding: 0 12px;
+  background: var(--bg-2);
   border-radius: var(--radius-md);
-  color: var(--gold-ink);
   font-size: var(--text-body);
-  font-weight: var(--font-semibold);
-  cursor: pointer;
-  transition: background var(--transition-base);
+  font-weight: var(--font-normal);
 }
-
-@media (min-width: 769px) {
-  .btn-save-template { flex: 0 0 auto; }
-}
-
-.btn-save-template:hover { background: var(--gold-hover); }
-.btn-save-template:disabled { opacity: 0.5; cursor: not-allowed; }

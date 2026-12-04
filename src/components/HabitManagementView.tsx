@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import type { Habit, HabitCompletion, HabitRecurrence, HabitRecurrenceType, WorkoutTemplate } from '../types'
 import { todayISO } from '../lib/habits'
 import { getHabitXpHistory } from '../lib/xp'
+import Button from './ui/Button'
+import { ArrowDown, ArrowUp, ChevronLeft, Pencil, Plus, Trash2, X } from 'lucide-react'
 
 interface HabitManagementViewProps {
   habits: Habit[]
@@ -13,7 +15,6 @@ interface HabitManagementViewProps {
   onBack: () => void
 }
 
-const ICON_OPTIONS = ['🏋️', '🏃', '🧘', '🚭', '📵', '💧', '😴', '📖', '🧹', '💊', '🎯', '☀️']
 
 const WEEKDAY_CHIPS: { label: string; value: number }[] = [
   { label: 'Mo', value: 1 },
@@ -143,8 +144,8 @@ export default function HabitManagementView({ habits, habitCompletions, template
       <div className="create-view">
         <div className="create-header habit-editor-header">
           <div>
-            <button className="btn-back" onClick={() => setEditing(null)}>← Back</button>
-            <h2>{editing === 'new' ? 'New Habit' : 'Edit Habit'}</h2>
+            <Button variant="ghost" className="view-back" icon={<ChevronLeft aria-hidden />} onClick={() => setEditing(null)}>Habits</Button>
+            <h2>{editing === 'new' ? 'New habit' : 'Edit habit'}</h2>
           </div>
           {editing !== 'new' && (
             <label className="ios-toggle">
@@ -157,22 +158,6 @@ export default function HabitManagementView({ habits, habitCompletions, template
         <div className="form-group">
           <label>Name</label>
           <input type="text" className="input" placeholder="e.g., Morning stretch" value={name} onChange={e => setName(e.target.value)} />
-        </div>
-
-        <div className="form-group">
-          <label>Icon</label>
-          <div className="habit-icon-picker">
-            {ICON_OPTIONS.map(opt => (
-              <button
-                key={opt}
-                type="button"
-                className={`habit-icon-option${icon === opt ? ' selected' : ''}`}
-                onClick={() => setIcon(icon === opt ? undefined : opt)}
-              >
-                {opt}
-              </button>
-            ))}
-          </div>
         </div>
 
         <div className="form-group">
@@ -225,7 +210,7 @@ export default function HabitManagementView({ habits, habitCompletions, template
           <div className="habit-time-row">
             <input type="time" className="input" value={timeOfDay} onChange={e => setTimeOfDay(e.target.value)} />
             {timeOfDay && (
-              <button type="button" className="habit-time-clear-btn" onClick={() => setTimeOfDay('')} aria-label="Clear time">×</button>
+              <Button variant="icon" onClick={() => setTimeOfDay('')} aria-label="Clear time"><X aria-hidden /></Button>
             )}
           </div>
         </div>
@@ -240,13 +225,11 @@ export default function HabitManagementView({ habits, habitCompletions, template
 
         <div className="plan-editor-footer">
           {editing !== 'new' && (
-            <button className="btn btn-secondary btn-sm" style={{ color: 'var(--negative)' }} onClick={handleDelete}>
-              Delete Habit
-            </button>
+            <Button variant="danger" onClick={handleDelete}>Delete habit</Button>
           )}
-          <button className="btn btn-primary" onClick={handleSave} disabled={!canSave} style={{ marginLeft: 'auto' }}>
-            {editing === 'new' ? 'Create Habit' : 'Save Changes'}
-          </button>
+          <Button variant="primary" className="plan-editor-save" onClick={handleSave} disabled={!canSave}>
+            {editing === 'new' ? 'Create habit' : 'Save changes'}
+          </Button>
         </div>
       </div>
     )
@@ -255,14 +238,15 @@ export default function HabitManagementView({ habits, habitCompletions, template
   return (
     <div className="create-view">
       <div className="create-header">
-        <button className="btn-back" onClick={onBack}>← Back</button>
-        <h2>Manage Habits</h2>
+        <Button variant="ghost" className="view-back" icon={<ChevronLeft aria-hidden />} onClick={onBack}>Home</Button>
+        <div className="create-header-row">
+          <h2>Habits</h2>
+          <Button variant="secondary" size="sm" icon={<Plus aria-hidden />} onClick={() => openEditor('new')}>New habit</Button>
+        </div>
       </div>
 
-      <button className="plan-add-day-btn habit-add-btn" onClick={() => openEditor('new')}>+ Add Habit</button>
-
       <div className="habit-manage-list">
-        {habits.length === 0 && <p className="habits-empty-text">No habits yet — add your first one above.</p>}
+        {habits.length === 0 && <p className="habits-empty-text">No habits yet. Add your first one above.</p>}
         {habits.map((habit, idx) => (
           <div key={habit.id} className={`plan-day-row${!habit.isActive ? ' habit-row-archived' : ''}`}>
             <div className="plan-day-row-left">
@@ -279,10 +263,10 @@ export default function HabitManagementView({ habits, habitCompletions, template
               </div>
             </div>
             <div className="plan-day-row-actions">
-              <button className="plan-day-move" onClick={() => moveHabit(idx, -1)} disabled={idx === 0}>↑</button>
-              <button className="plan-day-move" onClick={() => moveHabit(idx, 1)} disabled={idx === habits.length - 1}>↓</button>
-              <button className="plan-day-move habit-edit-icon-btn" onClick={() => openEditor(habit)} aria-label="Edit habit">✏️</button>
-              <button className="plan-day-remove" onClick={() => onDeleteHabit(habit.id)}>×</button>
+              <Button variant="icon" size="sm" onClick={() => moveHabit(idx, -1)} disabled={idx === 0} aria-label={`Move ${habit.name} up`}><ArrowUp aria-hidden /></Button>
+              <Button variant="icon" size="sm" onClick={() => moveHabit(idx, 1)} disabled={idx === habits.length - 1} aria-label={`Move ${habit.name} down`}><ArrowDown aria-hidden /></Button>
+              <Button variant="icon" size="sm" onClick={() => openEditor(habit)} aria-label={`Edit ${habit.name}`}><Pencil aria-hidden /></Button>
+              <Button variant="icon" size="sm" className="icon-danger" onClick={() => onDeleteHabit(habit.id)} aria-label={`Delete ${habit.name}`}><Trash2 aria-hidden /></Button>
             </div>
           </div>
         ))}

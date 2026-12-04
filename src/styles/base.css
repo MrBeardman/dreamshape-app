@@ -61,6 +61,9 @@ body {
   letter-spacing: -0.005em;
 }
 
+/* Back link at the top of pushed views (ghost button with a chevron) */
+.view-back { margin: 0 0 8px -8px; }
+
 /* ===== APP CONTAINER ===== */
 .app {
   min-height: 100dvh;
@@ -78,68 +81,6 @@ body {
 }
 
 /* ===== BUTTONS ===== */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  padding: 0 1.25rem;
-  height: 44px;
-  font-size: var(--text-caption);
-  font-weight: var(--font-semibold);
-  border-radius: var(--radius-md);
-  border: none;
-  cursor: pointer;
-  transition: transform var(--duration-press) var(--ease-out), background var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.btn:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.btn-primary {
-  background: var(--grad-gold);
-  color: var(--gold-ink);
-}
-
-.btn-primary:hover:not(:disabled) {
-  filter: brightness(1.06);
-}
-
-.btn-secondary {
-  background: var(--grad-card);
-  color: var(--text-1);
-  border: 1px solid var(--line-strong);
-}
-
-.btn-secondary:hover:not(:disabled) {
-  background-color: var(--bg-3);
-  border-color: var(--line-hover);
-}
-
-.btn-danger {
-  background-color: var(--negative);
-  color: var(--bg-0);
-}
-
-.btn-danger:hover:not(:disabled) { filter: brightness(1.1); }
-
-.btn-ghost {
-  background-color: transparent;
-  color: var(--text-2);
-}
-
-.btn-ghost:hover:not(:disabled) {
-  background-color: var(--bg-3);
-  color: var(--text-1);
-}
 
 /* ===== INPUTS ===== */
 .input {
@@ -325,10 +266,6 @@ body {
   margin-top: 20px;
 }
 
-.modal-sheet-actions .btn {
-  flex: 1;
-}
-
 @media (min-width: 768px) {
   .modal-overlay { align-items: center; padding: 24px; }
   .modal-sheet {
@@ -471,22 +408,6 @@ body {
   font-size: var(--text-caption);
   color: var(--text-3);
 }
-
-.minimized-bar-resume {
-  flex-shrink: 0;
-  padding: 0 14px;
-  height: 32px;
-  background: var(--gold);
-  border: none;
-  border-radius: var(--radius-sm);
-  color: var(--gold-ink);
-  font-size: var(--text-caption);
-  font-weight: var(--font-semibold);
-  cursor: pointer;
-  transition: background var(--transition-base);
-}
-
-.minimized-bar-resume:hover { background: var(--gold-hover); }
 
 /* ===== ACCESSIBILITY & MOBILE POLISH ===== */
 /* Keyboard users get a visible ring; mouse/touch users do not */

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { motion } from 'motion/react'
 import { signIn, signUp } from '../lib/auth'
 import type { AuthUser } from '../types'
+import Button from './ui/Button'
 
 interface AuthViewProps {
   onAuthSuccess: (user: AuthUser) => void
@@ -73,7 +74,7 @@ export default function AuthView({ onAuthSuccess }: AuthViewProps) {
               setMessage(null)
             }}
           >
-            Sign In
+            Sign in
           </button>
           <button
             className={`auth-tab ${mode === 'signup' ? 'active' : ''}`}
@@ -83,7 +84,7 @@ export default function AuthView({ onAuthSuccess }: AuthViewProps) {
               setMessage(null)
             }}
           >
-            Sign Up
+            Sign up
           </button>
         </div>
 
@@ -160,16 +161,18 @@ export default function AuthView({ onAuthSuccess }: AuthViewProps) {
             </div>
           )}
 
-          <button type="submit" className="btn-auth-submit" disabled={loading}>
-            {loading ? 'Loading...' : mode === 'signin' ? 'Sign In' : 'Sign Up'}
-          </button>
+          <Button type="submit" variant="primary" block className="auth-submit" disabled={loading}>
+            {loading ? 'Signing in…' : mode === 'signin' ? 'Sign in' : 'Create account'}
+          </Button>
         </form>
 
         <div className="auth-footer">
           <p className="auth-footer-text">
             {mode === 'signin' ? "Don't have an account? " : "Already have an account? "}
-            <button
-              className="btn-auth-switch"
+            <Button
+              variant="ghost"
+              size="sm"
+              className="auth-switch"
               onClick={() => {
                 setMode(mode === 'signin' ? 'signup' : 'signin')
                 setError(null)
@@ -177,8 +180,8 @@ export default function AuthView({ onAuthSuccess }: AuthViewProps) {
               }}
               disabled={loading}
             >
-              {mode === 'signin' ? 'Sign Up' : 'Sign In'}
-            </button>
+              {mode === 'signin' ? 'Sign up' : 'Sign in'}
+            </Button>
           </p>
         </div>
       </motion.div>

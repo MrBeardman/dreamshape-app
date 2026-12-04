@@ -38,18 +38,6 @@
   color: var(--ember);
 }
 
-.habits-manage-link {
-  background: none;
-  border: none;
-  padding: 4px 0;
-  font-size: var(--text-caption);
-  font-weight: var(--font-medium);
-  color: var(--text-2);
-  cursor: pointer;
-  transition: color var(--transition-fast);
-}
-.habits-manage-link:hover { color: var(--text-1); }
-
 .habits-empty-card {
   display: flex;
   align-items: center;
@@ -192,10 +180,8 @@
 }
 
 /* ===== HABIT MANAGEMENT: LIST + EDITOR ===== */
-/* .plan-day-row / .plan-day-row-left / .plan-day-icon / .plan-day-row-actions /
-   .plan-day-move / .plan-day-remove / .plan-add-day-btn / .plan-editor-footer
-   carried over here (unchanged) from the deleted plan.css — still used by
-   HabitManagementView for its reorderable list + editor footer. */
+/* .plan-day-row / -left / -actions / .plan-editor-footer came from the deleted
+   plan.css; HabitManagementView uses them for its list and editor footer. */
 .plan-day-row {
   display: flex;
   align-items: center;
@@ -216,8 +202,6 @@
   flex-wrap: wrap;
 }
 
-.plan-day-icon { font-size: 1rem; flex-shrink: 0; }
-
 .plan-day-row-actions {
   display: flex;
   align-items: center;
@@ -225,58 +209,12 @@
   flex-shrink: 0;
 }
 
-.plan-day-move {
-  width: 26px;
-  height: 26px;
-  background: var(--grad-card);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  color: var(--text-2);
-  font-size: var(--text-caption);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background var(--transition-fast);
-}
-.plan-day-move:hover:not(:disabled) { background: var(--bg-3); }
-.plan-day-move:disabled { opacity: 0.3; cursor: default; }
-
-.plan-day-remove {
-  width: 26px;
-  height: 26px;
-  background: var(--negative-soft);
-  border: 1px solid color-mix(in srgb, var(--negative) 20%, transparent);
-  border-radius: var(--radius-sm);
-  color: var(--negative);
-  font-size: 16px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.plan-add-day-btn {
-  padding: 7px 14px;
-  background: var(--bg-1);
-  border: 1px dashed var(--line-hover);
-  border-radius: var(--radius-md);
-  color: var(--text-2);
-  font-size: var(--text-caption);
-  font-weight: var(--font-medium);
-  cursor: pointer;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast), transform var(--transition-fast);
-}
-.plan-add-day-btn:hover { border-color: var(--gold); color: var(--text-1); }
-
 .plan-editor-footer {
   display: flex;
   align-items: center;
   margin-top: 16px;
   gap: 10px;
 }
-
-.habit-add-btn { margin-bottom: 14px; }
 
 .habit-manage-list {
   display: flex;
@@ -309,28 +247,6 @@
   border-radius: var(--radius-full);
   padding: 1px 8px;
 }
-
-.habit-icon-picker {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.habit-icon-option {
-  width: 36px;
-  height: 36px;
-  font-size: 1.1rem;
-  background: var(--bg-1);
-  border: 1.5px solid var(--line-strong);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast), transform var(--transition-fast);
-}
-.habit-icon-option:hover { border-color: var(--line-hover); }
-.habit-icon-option.selected { border-color: var(--gold); background: var(--positive-soft); }
 
 .habit-weekday-chips {
   display: flex;
@@ -386,22 +302,6 @@
   gap: 8px;
 }
 .habit-time-row .input { flex: 1; }
-
-.habit-time-clear-btn {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  background: var(--negative-soft);
-  border: 1px solid color-mix(in srgb, var(--negative) 20%, transparent);
-  border-radius: var(--radius-md);
-  color: var(--negative);
-  font-size: var(--text-heading);
-  line-height: 1;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
 
 .habit-edit-icon-btn { font-size: var(--text-caption); }
 
@@ -583,4 +483,10 @@
 .habit-day-detail-name {
   font-size: var(--text-caption);
   color: var(--text-1);
+}
+
+.plan-editor-footer .plan-editor-save { margin-left: auto; }
+
+@media (hover: hover) and (pointer: fine) {
+  .ds-btn--icon.icon-danger:hover:not(:disabled) { color: var(--negative); background: var(--negative-soft); }
 }

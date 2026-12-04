@@ -12,16 +12,17 @@
 
 /* ===== HEADER ===== */
 .workout-detail-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  column-gap: 12px;
   margin-bottom: 20px;
 }
 
+.workout-detail-header .view-back { grid-column: 1 / -1; justify-self: start; }
+
 .workout-detail-header h2 {
-  flex: 1;
-  text-align: center;
+  text-align: left;
   font-size: var(--text-title);
   font-weight: var(--font-semibold);
   color: var(--text-1);
@@ -32,53 +33,8 @@
 }
 
 /* Back button — scoped to detail view to not conflict with active workout header */
-.workout-detail-view .btn-back {
-  padding: 0 14px;
-  height: 34px;
-  background: var(--grad-card);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-caption);
-  font-weight: var(--font-medium);
-  color: var(--text-2);
-  cursor: pointer;
-  transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base), opacity var(--transition-base), transform var(--transition-base);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-.workout-detail-view .btn-back:hover {
-  background: var(--bg-3);
-  color: var(--text-1);
-}
 
 /* Delete button */
-.btn-remove {
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  background: color-mix(in srgb, var(--negative) 8%, transparent);
-  border: 1px solid color-mix(in srgb, var(--negative) 25%, transparent);
-  border-radius: var(--radius-sm);
-  color: var(--negative);
-  font-size: var(--text-heading);
-  line-height: 1;
-  cursor: pointer;
-  transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base), opacity var(--transition-base), transform var(--transition-base);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.btn-remove:hover {
-  background: var(--negative);
-  border-color: var(--negative);
-  color: var(--text-1);
-}
 
 /* ===== META CARDS (Date, Time, Duration) ===== */
 .workout-meta {
@@ -213,3 +169,5 @@
     padding: 2rem 2rem 2rem;
   }
 }
+
+.meta-edit-icon { color: var(--text-3); vertical-align: -1px; margin-left: 2px; }

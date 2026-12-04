@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import Button from './ui/Button'
+import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import type { WorkoutLog } from '../types'
 import { localDateKey } from '../lib/date'
 
@@ -63,18 +65,13 @@ export default function WorkoutCalendarView({ workoutLogs, onOpenWorkout, onDele
   return (
     <div className="workout-calendar">
       <div className="calendar-month-nav">
-        <button className="calendar-month-nav-btn" onClick={() => changeMonth(-1)} aria-label="Previous month">‹</button>
+        <Button variant="icon" onClick={() => changeMonth(-1)} aria-label="Previous month"><ChevronLeft aria-hidden /></Button>
         <span className="calendar-month-label">
           {monthAnchor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
         </span>
-        <button
-          className="calendar-month-nav-btn"
-          onClick={() => changeMonth(1)}
-          disabled={monthOffset >= 0}
-          aria-label="Next month"
-        >
-          ›
-        </button>
+        <Button variant="icon" onClick={() => changeMonth(1)} disabled={monthOffset >= 0} aria-label="Next month">
+          <ChevronRight aria-hidden />
+        </Button>
       </div>
 
       <div className="month-cal-header">
@@ -106,7 +103,7 @@ export default function WorkoutCalendarView({ workoutLogs, onOpenWorkout, onDele
               <span className="day-detail-date">
                 {new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
               </span>
-              <button className="day-detail-close" onClick={() => setSelectedDate(null)}>×</button>
+              <Button variant="icon" size="sm" onClick={() => setSelectedDate(null)} aria-label="Close"><X aria-hidden /></Button>
             </div>
             <div className="day-detail-name">{w.templateName}</div>
             <div className="day-detail-meta">
@@ -123,12 +120,12 @@ export default function WorkoutCalendarView({ workoutLogs, onOpenWorkout, onDele
             {(onOpenWorkout || onDeleteWorkout) && (
               <div className="day-detail-actions">
                 {onOpenWorkout && (
-                  <button className="day-detail-action-btn" onClick={() => onOpenWorkout(w)}>Open →</button>
+                  <Button variant="secondary" size="sm" onClick={() => onOpenWorkout(w)}>Open</Button>
                 )}
                 {onDeleteWorkout && (
-                  <button className="day-detail-action-btn danger" onClick={() => { onDeleteWorkout(w.id); setSelectedDate(null) }}>
+                  <Button variant="danger" size="sm" onClick={() => { onDeleteWorkout(w.id); setSelectedDate(null) }}>
                     Delete
-                  </button>
+                  </Button>
                 )}
               </div>
             )}

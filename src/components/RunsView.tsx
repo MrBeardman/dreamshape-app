@@ -1,4 +1,6 @@
 import type { RunLog } from '../types'
+import Button from './ui/Button'
+import { Trash2 } from 'lucide-react'
 
 interface RunsViewProps {
   runLogs: RunLog[]
@@ -36,7 +38,7 @@ export default function RunsView({ runLogs, onDeleteRun }: RunsViewProps) {
   return (
     <div className="runs-view">
       <div className="runs-header">
-        <h3 className="section-title">Run Diary</h3>
+        <h3 className="section-title">Run diary</h3>
       </div>
 
       {sorted.length === 0 && (
@@ -50,7 +52,7 @@ export default function RunsView({ runLogs, onDeleteRun }: RunsViewProps) {
           <div key={run.id} className="run-card">
             <div className="run-card-top">
               <div className="run-card-date">{formatDate(run.date)}</div>
-              <button className="btn-remove" onClick={() => onDeleteRun(run.id)}>×</button>
+              <Button variant="icon" size="sm" className="icon-danger" onClick={() => onDeleteRun(run.id)} aria-label="Delete run"><Trash2 aria-hidden /></Button>
             </div>
             <div className="run-card-stats">
               <div className="run-stat">
@@ -63,7 +65,7 @@ export default function RunsView({ runLogs, onDeleteRun }: RunsViewProps) {
               </div>
               <div className="run-stat">
                 <span className="run-stat-val">{formatPace(run.averagePace)}</span>
-                <span className="run-stat-label">Avg Pace</span>
+                <span className="run-stat-label">Avg pace</span>
               </div>
               {run.averageHR && (
                 <div className="run-stat">

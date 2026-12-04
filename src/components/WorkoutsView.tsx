@@ -3,6 +3,7 @@ import type { WorkoutLog, WeightEntry, RunLog } from '../types'
 import WeightTrackerSheet from './WeightTrackerSheet'
 import RunsView from './RunsView'
 import WorkoutCalendarView from './WorkoutCalendarView'
+import Button from './ui/Button'
 import ConfirmDialog from './ConfirmDialog'
 import { useConfirm } from '../hooks/useConfirm'
 
@@ -37,7 +38,7 @@ export default function WorkoutsView({
   const latestWeight = sortedWeight[sortedWeight.length - 1]
 
   const handleDeleteWorkout = async (id: string) => {
-    if (await showConfirm({ title: 'Delete Workout', message: 'This workout log will be permanently removed.', confirmLabel: 'Delete', danger: true })) {
+    if (await showConfirm({ title: 'Delete workout', message: 'This workout log will be permanently removed.', confirmLabel: 'Delete', danger: true })) {
       onDeleteWorkout(id)
     }
   }
@@ -80,7 +81,7 @@ export default function WorkoutsView({
           {/* Weight tracker card */}
           <button className="weight-tracker-card" onClick={() => setShowWeightTracker(true)}>
             <div className="weight-tracker-card-left">
-              <span className="weight-tracker-card-label">Body Weight</span>
+              <span className="weight-tracker-card-label">Body weight</span>
               {latestWeight ? (
                 <>
                   <span className="weight-tracker-card-value">{latestWeight.weight} kg</span>
@@ -111,7 +112,7 @@ export default function WorkoutsView({
                     return new Date(w.date) >= weekAgo
                   }).length}
                 </div>
-                <div className="summary-label">This Week</div>
+                <div className="summary-label">This week</div>
               </div>
               <div className="summary-stat">
                 <div className="summary-value">
@@ -125,9 +126,9 @@ export default function WorkoutsView({
           {workoutLogs.length === 0 ? (
             <div className="empty-state">
               <div className="empty-icon">📊</div>
-              <h3 className="empty-title">No Workouts Yet</h3>
+              <h3 className="empty-title">No workouts yet</h3>
               <p className="empty-text">Start your first workout to begin tracking your progress</p>
-              <button className="btn-action-primary" onClick={onStartWorkout}>Start First Workout</button>
+              <Button variant="primary" onClick={onStartWorkout}>Start first workout</Button>
             </div>
           ) : (
             <WorkoutCalendarView

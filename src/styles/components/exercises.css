@@ -88,24 +88,6 @@
   color: var(--text-3);
 }
 
-.btn-remove-exercise {
-  width: 28px;
-  height: 28px;
-  background: var(--negative-soft);
-  border: 1px solid color-mix(in srgb, var(--negative) 25%, transparent);
-  border-radius: var(--radius-sm);
-  color: var(--negative);
-  font-size: var(--text-heading);
-  line-height: 1;
-  cursor: pointer;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background var(--transition-fast);
-}
-.btn-remove-exercise:hover { background: color-mix(in srgb, var(--negative) 20%, transparent); }
-
 .exercises-empty {
   text-align: center;
   padding: 32px 16px;
@@ -500,19 +482,6 @@
 /* ==========================================
    BUTTON SIZES
    ========================================== */
-
-.btn-sm {
-  padding: 0 14px;
-  height: 32px;
-  font-size: var(--text-caption);
-}
-
-.btn-xs {
-  padding: 0 8px;
-  height: 24px;
-  font-size: var(--text-caption);
-  border-radius: var(--radius-sm);
-}
 
 @media (min-width: 768px) {
   .exercises-view {

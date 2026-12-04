@@ -1,4 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
+import Button from './ui/Button'
+import { Minus, X } from 'lucide-react'
 import type { ActiveWorkout, WorkoutLog } from '../types'
 import ExerciseCard from './ExerciseCard'
 
@@ -165,29 +167,22 @@ export default function WorkoutView({
     <div className="workout-view">
       {/* Sticky Header */}
       <div className="workout-header-sticky">
-        <button className="btn-back" onClick={onCancel}>
-          ✕
-        </button>
+        <Button variant="icon" aria-label="Discard workout" onClick={onCancel}><X aria-hidden /></Button>
         <span className="workout-time">{formatElapsedTime(elapsedTime)}</span>
-        <button className="btn-minimize-workout" onClick={onMinimize} title="Minimize">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
-            <line x1="3" y1="8" x2="13" y2="8"/>
-          </svg>
-        </button>
-        <button className="btn-finish" onClick={onFinish}>
+        <Button variant="icon" aria-label="Minimize" onClick={onMinimize}><Minus aria-hidden /></Button>
+        <Button variant="primary" size="sm" onClick={onFinish}>
           Finish
-        </button>
+        </Button>
       </div>
 
       {/* Workout Title & Notes */}
       <div className="workout-title-section">
         <h2>{activeWorkout.templateName}</h2>
-        <button 
-          className="btn-workout-notes"
+        <Button variant="ghost" size="sm"
           onClick={() => setShowWorkoutNotes(!showWorkoutNotes)}
         >
           {activeWorkout.notes ? 'Edit notes' : 'Add notes'}
-        </button>
+        </Button>
       </div>
 
       {showWorkoutNotes && (
@@ -201,21 +196,19 @@ export default function WorkoutView({
             autoFocus
           />
           <div className="notes-actions">
-            <button
-              className="btn-notes-cancel"
+            <Button variant="ghost" size="sm"
               onClick={() => {
                 setShowWorkoutNotes(false)
                 setWorkoutNotesText(activeWorkout.notes || '')
               }}
             >
               Cancel
-            </button>
-            <button
-              className="btn-notes-save"
+            </Button>
+            <Button variant="secondary" size="sm"
               onClick={handleSaveWorkoutNotes}
             >
               Save
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -228,7 +221,7 @@ export default function WorkoutView({
 
       {/* Rest Settings */}
       <div className="rest-settings-bar">
-        <label className="rest-label-small">Default Rest: </label>
+        <label className="rest-label-small">Default rest: </label>
         <select 
           className="rest-select"
           value={restDuration}
@@ -283,7 +276,7 @@ export default function WorkoutView({
 
           {/* Add Exercise Section */}
           <div ref={addExerciseRef} className="add-exercise-workout-section">
-            <h3 className="add-exercise-title">Add Exercise</h3>
+            <h3 className="add-exercise-title">Add exercise</h3>
             <div className="exercise-input-container">
               <input
                 type="text"
@@ -361,14 +354,12 @@ export default function WorkoutView({
                             </select>
                           </div>
                           <div className="create-exercise-actions">
-                            <button
-                              className="btn-notes-cancel"
+                            <Button variant="ghost" size="sm"
                               onClick={() => { setShowCreateForm(false); setNewExMuscle('Other'); setNewExEquip('Barbell'); setNewExTrackingMode('weight-reps') }}
                             >
                               Cancel
-                            </button>
-                            <button
-                              className="btn-notes-save"
+                            </Button>
+                            <Button variant="secondary" size="sm"
                               onClick={() => {
                                 onCreateAndAddExercise(exerciseInput.trim(), newExMuscle, newExEquip, newExTrackingMode)
                                 setExerciseInput('')
@@ -380,7 +371,7 @@ export default function WorkoutView({
                               }}
                             >
                               Add to Workout
-                            </button>
+                            </Button>
                           </div>
                         </div>
                       )}
@@ -393,9 +384,7 @@ export default function WorkoutView({
         </div>
 
       <div className="workout-footer">
-        <button className="btn-finish-large" onClick={onFinish}>
-          Finish Workout
-        </button>
+        <Button variant="secondary" block onClick={onFinish}>Finish workout</Button>
       </div>
     </div>
   )

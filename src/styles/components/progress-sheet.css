@@ -3,6 +3,8 @@
   position: fixed;
   inset: 0;
   background: var(--scrim);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   z-index: 200;
   display: flex;
   align-items: flex-end;
@@ -17,22 +19,32 @@
 .progress-sheet {
   width: 100%;
   max-height: 85vh;
-  background: var(--bg-0);
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-bottom: none;
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   padding: 12px 20px 40px;
   overflow-y: auto;
   animation: sheetSlideUp 0.25s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-@keyframes sheetSlideUp {
-  from { transform: translateY(100%); }
-  to { transform: translateY(0); }
+/* Desktop: a centred dialog, not a full-width drawer */
+@media (min-width: 768px) {
+  .progress-sheet-overlay { align-items: center; justify-content: center; padding: 24px; }
+  .progress-sheet {
+    max-width: 640px;
+    border-bottom: 1px solid var(--line);
+    border-radius: var(--radius-sheet);
+    padding-bottom: 24px;
+    animation: dialogIn 0.22s var(--ease-out);
+  }
+  .progress-sheet-handle { display: none; }
 }
 
 .progress-sheet-handle {
   width: 36px;
   height: 4px;
-  background: rgba(255,255,255,0.2);
+  background: var(--line-hover);
   border-radius: 2px;
   margin: 0 auto 16px;
 }
@@ -53,20 +65,10 @@
   margin: 0;
 }
 
-.progress-sheet-close {
-  background: none;
-  border: none;
-  color: var(--text-2);
-  font-size: var(--text-heading);
-  cursor: pointer;
-  padding: 4px;
-  line-height: 1;
-}
-
 .progress-sheet-pr {
   font-size: var(--text-caption);
-  color: var(--gold, var(--gold));
-  font-weight: var(--font-semibold);
+  color: var(--text-2);
+  font-weight: var(--font-medium);
 }
 
 .progress-sheet-empty {
@@ -145,7 +147,7 @@
 }
 
 .progress-session-max {
-  color: var(--gold, var(--gold));
+  color: var(--text-1);
   font-weight: var(--font-semibold);
   flex-shrink: 0;
 }
@@ -155,27 +157,6 @@
   display: flex;
   align-items: center;
   gap: 4px;
-}
-
-.btn-exercise-history {
-  background: var(--bg-3);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  color: var(--text-2);
-  font-size: var(--text-caption);
-  font-weight: var(--font-semibold);
-  font-family: var(--font-sans);
-  cursor: pointer;
-  padding: 0 8px;
-  height: 26px;
-  transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base), opacity var(--transition-base), transform var(--transition-base);
-  white-space: nowrap;
-}
-
-.btn-exercise-history:hover {
-  background: var(--grad-card);
-  border-color: var(--line-hover);
-  color: var(--text-1);
 }
 
 /* ===== WEIGHT TRACKER ===== */
@@ -206,28 +187,6 @@
 
 .weight-log-input::placeholder {
   color: var(--text-3);
-}
-
-.weight-log-btn {
-  background: var(--gold);
-  color: var(--gold-ink);
-  border: none;
-  border-radius: var(--radius-md);
-  font-size: var(--text-caption);
-  font-weight: var(--font-semibold);
-  font-family: var(--font-sans);
-  padding: 10px 16px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background var(--transition-fast);
-}
-
-.weight-log-btn:hover { background: var(--gold-hover); }
-
-.weight-log-btn:disabled {
-  background: var(--bg-3);
-  color: var(--text-3);
-  cursor: default;
 }
 
 /* Stats row */
@@ -266,21 +225,6 @@
 
 /* History row delete button */
 .weight-history-row { padding-right: 0; }
-
-.weight-history-delete {
-  background: none;
-  border: none;
-  color: var(--text-3);
-  font-size: var(--text-heading);
-  line-height: 1;
-  cursor: pointer;
-  padding: 0 4px;
-  margin-left: 8px;
-  flex-shrink: 0;
-  transition: color var(--transition-fast);
-}
-
-.weight-history-delete:hover { color: var(--negative); }
 
 /* Weight card in WorkoutsView */
 .weight-tracker-card {
