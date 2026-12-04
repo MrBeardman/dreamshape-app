@@ -281,3 +281,8 @@
     margin: 0 auto;
   }
 }
+
+/* Runs tab: a list, not a dashboard; keep it at reading width */
+@media (min-width: 1024px) {
+  .workouts-view .runs-view { max-width: 760px; }
+}
