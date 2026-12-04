@@ -3,6 +3,8 @@ import { motion } from 'motion/react'
 import { signIn, signUp } from '../lib/auth'
 import type { AuthUser } from '../types'
 import Button from './ui/Button'
+import Wordmark from './ui/Wordmark'
+import { ease } from '../lib/motion'
 
 interface AuthViewProps {
   onAuthSuccess: (user: AuthUser) => void
@@ -52,68 +54,49 @@ export default function AuthView({ onAuthSuccess }: AuthViewProps) {
     }
   }
 
+  const switchMode = () => {
+    setMode(mode === 'signin' ? 'signup' : 'signin')
+    setError(null)
+    setMessage(null)
+  }
+
+  // One staggered entrance (rare screen, so it may take its time); reduced
+  // motion keeps only the fade via MotionConfig.
+  const item = {
+    hidden: { opacity: 0, y: 10 },
+    show: { opacity: 1, y: 0, transition: { duration: 0.32, ease: ease.out } },
+  }
+
   return (
     <div className="auth-view">
       <motion.div
         className="auth-container"
-        initial={{ opacity: 0, y: 16, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
+        initial="hidden"
+        animate="show"
+        variants={{ hidden: {}, show: { transition: { staggerChildren: 0.06, delayChildren: 0.05 } } }}
       >
-        <div className="auth-header">
-          <h1 className="auth-logo">DreamShape</h1>
-          <p className="auth-tagline">Track your fitness journey</p>
-        </div>
+        <motion.div className="auth-wordmark" variants={item}><Wordmark /></motion.div>
 
-        <div className="auth-tabs">
-          <button
-            className={`auth-tab ${mode === 'signin' ? 'active' : ''}`}
-            onClick={() => {
-              setMode('signin')
-              setError(null)
-              setMessage(null)
-            }}
-          >
-            Sign in
-          </button>
-          <button
-            className={`auth-tab ${mode === 'signup' ? 'active' : ''}`}
-            onClick={() => {
-              setMode('signup')
-              setError(null)
-              setMessage(null)
-            }}
-          >
-            Sign up
-          </button>
-        </div>
+        <motion.h1 className="auth-title" variants={item}>
+          {mode === 'signin' ? 'Pick up where you left off.' : 'Start your training log.'}
+        </motion.h1>
+        <motion.p className="auth-lede" variants={item}>
+          {mode === 'signin'
+            ? 'Workouts, runs and daily habits, with your rank on top.'
+            : 'The app is in testing, so you need a signup code to create an account.'}
+        </motion.p>
 
-        <form onSubmit={mode === 'signin' ? handleSignIn : handleSignUp} className="auth-form">
+        <motion.form variants={item} onSubmit={mode === 'signin' ? handleSignIn : handleSignUp} className="auth-form">
           {mode === 'signup' && (
             <div className="form-group">
               <label htmlFor="name">Name</label>
-              <input
-                id="name"
-                type="text"
-                placeholder="Your name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                disabled={loading}
-              />
+              <input id="name" type="text" autoComplete="given-name" placeholder="What should we call you?" value={name} onChange={(e) => setName(e.target.value)} disabled={loading} />
             </div>
           )}
 
           <div className="form-group">
             <label htmlFor="email">Email</label>
-            <input
-              id="email"
-              type="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              disabled={loading}
-            />
+            <input id="email" type="email" autoComplete="email" inputMode="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={loading} />
           </div>
 
           <div className="form-group">
@@ -121,69 +104,38 @@ export default function AuthView({ onAuthSuccess }: AuthViewProps) {
             <input
               id="password"
               type="password"
-              placeholder="••••••••"
+              autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
               disabled={loading}
               minLength={6}
+              aria-describedby={mode === 'signup' ? 'password-hint' : undefined}
             />
-            {mode === 'signup' && (
-              <p className="form-hint">At least 6 characters</p>
-            )}
+            {mode === 'signup' && <p className="form-hint" id="password-hint">At least 6 characters</p>}
           </div>
 
           {mode === 'signup' && (
             <div className="form-group">
               <label htmlFor="signupCode">Signup code</label>
-              <input
-                id="signupCode"
-                type="text"
-                placeholder="Enter signup code"
-                value={signupCode}
-                onChange={(e) => setSignupCode(e.target.value.toUpperCase())}
-                required
-                disabled={loading}
-              />
-              <p className="form-hint">App is in testing - code required</p>
+              <input id="signupCode" type="text" autoComplete="off" value={signupCode} onChange={(e) => setSignupCode(e.target.value.toUpperCase())} required disabled={loading} />
             </div>
           )}
 
-          {error && (
-            <div className="auth-error">
-              {error}
-            </div>
-          )}
-
-          {message && (
-            <div className="auth-message">
-              {message}
-            </div>
-          )}
+          {error && <p className="auth-error" role="alert">{error}</p>}
+          {message && <p className="auth-lede" role="status">{message}</p>}
 
           <Button type="submit" variant="primary" block className="auth-submit" disabled={loading}>
-            {loading ? 'Signing in…' : mode === 'signin' ? 'Sign in' : 'Create account'}
+            {loading ? (mode === 'signin' ? 'Signing in…' : 'Creating account…') : mode === 'signin' ? 'Sign in' : 'Create account'}
           </Button>
-        </form>
+        </motion.form>
 
-        <div className="auth-footer">
-          <p className="auth-footer-text">
-            {mode === 'signin' ? "Don't have an account? " : "Already have an account? "}
-            <Button
-              variant="ghost"
-              size="sm"
-              className="auth-switch"
-              onClick={() => {
-                setMode(mode === 'signin' ? 'signup' : 'signin')
-                setError(null)
-                setMessage(null)
-              }}
-              disabled={loading}
-            >
-              {mode === 'signin' ? 'Sign up' : 'Sign in'}
-            </Button>
-          </p>
-        </div>
+        <motion.p className="auth-switch-line" variants={item}>
+          {mode === 'signin' ? 'New here? ' : 'Already have an account? '}
+          <button type="button" className="text-link" onClick={switchMode} disabled={loading}>
+            {mode === 'signin' ? 'Create an account' : 'Sign in instead'}
+          </button>
+        </motion.p>
       </motion.div>
     </div>
   )
