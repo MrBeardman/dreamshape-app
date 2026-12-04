@@ -113,35 +113,27 @@
   font-size: var(--text-caption);
 }
 
-/* ===== EXERCISE LIST ===== */
-.exercise-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
+/* ===== EXERCISE LIST (grouped list, rows drag to reorder) ===== */
+.exercise-list.ds-list { list-style: none; }
 .exercise-list-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
-  background: var(--grad-card);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
   cursor: grab;
-  transition: background var(--transition-base), border-color var(--transition-base);
   user-select: none;
+  touch-action: none;
+  background: var(--bg-1);
 }
-
 .exercise-list-item:active { cursor: grabbing; }
-.exercise-list-item.dragging { opacity: 0.5; box-shadow: var(--shadow-float); }
+.exercise-list-item.dragging {
+  position: relative;
+  z-index: 2;
+  background: var(--bg-3);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+}
+.exercise-list-item.dragging::before { display: none; }
 
 .exercise-order-badge {
-  width: 26px;
+  width: 22px;
   height: 26px;
-  background: var(--bg-3);
-  border: 1px solid var(--line-hover);
-  border-radius: var(--radius-sm);
   color: var(--text-3);
   font-size: var(--text-caption);
   font-weight: var(--font-semibold);

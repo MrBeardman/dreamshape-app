@@ -58,12 +58,12 @@ function SortableExerciseItem({
   }
 
   return (
-    <div
+    <li
       ref={setNodeRef}
       style={style}
       {...attributes}
       {...listeners}
-      className={`exercise-list-item ${isDragging ? 'dragging' : ''}`}
+      className={`ds-list-row exercise-list-item ${isDragging ? 'dragging' : ''}`}
     >
       <span className="exercise-order-badge">{index + 1}</span>
       <span className="exercise-list-name">{exercise.name}</span>
@@ -78,7 +78,7 @@ function SortableExerciseItem({
       >
         <X aria-hidden />
       </Button>
-    </div>
+    </li>
   )
 }
 
@@ -244,7 +244,7 @@ export default function CreateTemplateView({
                       >
                         <span className="suggestion-name">{suggestion.name}</span>
                         <span className="suggestion-meta">
-                          {suggestion.muscleGroup} • {suggestion.equipment}
+                          {suggestion.muscleGroup}, {suggestion.equipment}
                         </span>
                       </div>
                     ))}
@@ -263,7 +263,7 @@ export default function CreateTemplateView({
           collisionDetection={closestCenter}
           onDragEnd={handleDragEnd}
         >
-          <div className="exercise-list">
+          <ol className="ds-list exercise-list" aria-label="Exercises, drag to reorder">
             <SortableContext
               items={exercises.map(ex => ex.id)}
               strategy={verticalListSortingStrategy}
@@ -277,12 +277,12 @@ export default function CreateTemplateView({
                 />
               ))}
             </SortableContext>
-          </div>
+          </ol>
         </DndContext>
 
         {exercises.length === 0 && (
           <div className="empty-exercises">
-            <p>No exercises added yet</p>
+            <p>No exercises yet. Search above and press Enter to add one.</p>
           </div>
         )}
       </div>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Button from './ui/Button'
+import { List, ListRow } from './ui/List'
 import { Trash2, X } from 'lucide-react'
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
@@ -153,27 +154,23 @@ export default function WeightTrackerSheet({ weightEntries, onAdd, onDelete, onC
             </div>
 
             {/* History */}
-            <div className="progress-sessions">
-              <div className="progress-sessions-title">History</div>
+            <h4 className="progress-sessions-title">History</h4>
+            <List label="Weight history">
               {recentEntries.map(entry => (
-                <div key={entry.id} className="progress-session-row weight-history-row">
-                  <span className="progress-session-date">
-                    {new Date(entry.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                  </span>
-                  <span className="progress-session-detail" />
-                  <span className="progress-session-max">{entry.weight} kg</span>
-                  <Button
-                    variant="icon"
-                    size="sm"
-                    className="icon-danger"
-                    onClick={() => onDelete(entry.id)}
-                    aria-label="Delete entry"
-                  >
-                    <Trash2 aria-hidden />
-                  </Button>
-                </div>
+                <ListRow
+                  key={entry.id}
+                  title={new Date(entry.date + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}
+                  trail={
+                    <>
+                      <span><span className="ds-list-value">{entry.weight}</span> kg</span>
+                      <Button variant="icon" size="sm" className="icon-danger" onClick={() => onDelete(entry.id)} aria-label="Delete entry">
+                        <Trash2 aria-hidden />
+                      </Button>
+                    </>
+                  }
+                />
               ))}
-            </div>
+            </List>
           </>
         )}
       </div>

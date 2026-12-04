@@ -504,13 +504,13 @@ export default function ProfileView({
         {/* Data & Settings */}
         <div className="profile-section">
           <h3 className="section-title">Data and settings</h3>
-          <div className="action-list">
-            <button className="action-item" onClick={onManageHabits}>
-              <span>Manage habits</span>
-              <ChevronRight className="action-arrow" aria-hidden />
-            </button>
-            <button
-              className="action-item"
+          <ul className="ds-list">
+            <li><button className="ds-list-row" onClick={onManageHabits}>
+              <span className="ds-list-main"><span className="ds-list-title">Manage habits</span><span className="ds-list-caption">Add, edit and order daily habits</span></span>
+              <ChevronRight className="ds-list-chevron" aria-hidden />
+            </button></li>
+            <li><button
+              className="ds-list-row"
               onClick={async () => {
                 if (await showConfirm({ title: 'Export data', message: 'Your workouts and profile will be downloaded as a JSON file.', confirmLabel: 'Export' })) {
                   const data = { workouts: workoutLogs, profile: userProfile, exportedAt: new Date().toISOString() }
@@ -524,14 +524,14 @@ export default function ProfileView({
                 }
               }}
             >
-              <span>Export data</span>
-              <ChevronRight className="action-arrow" aria-hidden />
-            </button>
-            <button
-              className="action-item"
+              <span className="ds-list-main"><span className="ds-list-title">Export data</span><span className="ds-list-caption">Workouts and profile as a JSON file</span></span>
+              <ChevronRight className="ds-list-chevron" aria-hidden />
+            </button></li>
+            <li><button
+              className="ds-list-row"
               onClick={async () => {
                 if (await showConfirm({
-                  title: 'Reset XP Progress?',
+                  title: 'Reset XP progress',
                   message: 'Your rank and XP go back to Wooden and start accumulating from today. Your habit and workout history is not deleted or changed.',
                   confirmLabel: 'Reset',
                   danger: true,
@@ -540,13 +540,13 @@ export default function ProfileView({
                 }
               }}
             >
-              <span>Reset XP progress</span>
-              <ChevronRight className="action-arrow" aria-hidden />
-            </button>
-            <button className="action-item action-item-danger" onClick={onSignOut}>
-              <span>Sign out</span>
-            </button>
-          </div>
+              <span className="ds-list-main"><span className="ds-list-title">Reset XP progress</span><span className="ds-list-caption">Rank starts again from today, history stays</span></span>
+              <ChevronRight className="ds-list-chevron" aria-hidden />
+            </button></li>
+            <li><button className="ds-list-row ds-list-row--danger" onClick={onSignOut}>
+              <span className="ds-list-main"><span className="ds-list-title">Sign out</span></span>
+            </button></li>
+          </ul>
         </div>
         </div>
       </div>

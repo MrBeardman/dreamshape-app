@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
 import Button from './ui/Button'
+import { List, ListRow } from './ui/List'
 import { X } from 'lucide-react'
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
@@ -137,26 +138,23 @@ export default function ExerciseProgressSheet({ exerciseName, workoutLogs, onClo
             </div>
 
             {/* Recent sessions */}
-            <div className="progress-sessions">
-              <div className="progress-sessions-title">Recent sessions</div>
-              {recentSessions.map((session, idx) => (
-                <div key={idx} className="progress-session-row">
-                  <span className="progress-session-date">
-                    {new Date(session.date + 'T12:00:00').toLocaleDateString('en-US', {
-                      month: 'short', day: 'numeric',
-                    })}
-                  </span>
-                  <span className="progress-session-detail">
-                    {(() => {
-                      const working = session.sets.filter(s => (s.type ?? 'working') === 'working')
-                      const setsToShow = working.length > 0 ? working : session.sets
-                      return setsToShow.map(s => isTimeMode ? `${s.reps}s` : `${s.weight}×${s.reps}`).join('  ·  ')
-                    })()}
-                  </span>
-                  <span className="progress-session-max">{isTimeMode ? `${session.maxDuration}s` : `${session.maxWeight} kg`}</span>
-                </div>
-              ))}
-            </div>
+            <h4 className="progress-sessions-title">Recent sessions</h4>
+            <List label="Recent sessions">
+              {recentSessions.map((session, idx) => {
+                const working = session.sets.filter(s => (s.type ?? 'working') === 'working')
+                const setsToShow = working.length > 0 ? working : session.sets
+                return (
+                  <ListRow
+                    key={idx}
+                    title={new Date(session.date + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}
+                    caption={setsToShow.map(s => isTimeMode ? `${s.reps} s` : `${s.weight} × ${s.reps}`).join(', ')}
+                    trail={isTimeMode
+                      ? <span><span className="ds-list-value">{session.maxDuration}</span> s</span>
+                      : <span><span className="ds-list-value">{session.maxWeight}</span> kg</span>}
+                  />
+                )
+              })}
+            </List>
           </>
         )}
       </div>

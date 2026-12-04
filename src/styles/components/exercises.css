@@ -198,82 +198,56 @@
   padding-top: 4px;
 }
 
-.runs-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-
 .runs-empty {
+  padding: var(--space-8) var(--space-4);
   text-align: center;
-  padding: 48px 20px;
-  color: var(--text-3);
+  color: var(--text-2);
   font-size: var(--text-caption);
 }
 
-.runs-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.run-card {
+/* Pace trend: one steel line, gold dot on the best run */
+.runs-trend {
+  position: relative;
+  padding: var(--space-4);
+  margin-bottom: var(--space-6);
   background: var(--grad-card);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-lg);
-  padding: 14px 16px;
+}
+.runs-trend-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-3); }
+.runs-trend-title { font-size: var(--text-body); font-weight: var(--font-semibold); color: var(--text-1); }
+.runs-trend-caption { font-size: var(--text-caption); color: var(--text-3); }
+.runs-trend-caption .num-inline { color: var(--text-1); font-variant-numeric: tabular-nums; }
+.runs-trend-plot { position: relative; }
+.runs-trend-svg { display: block; width: 100%; height: 64px; }
+.runs-trend-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 3px var(--bg-1);
+  pointer-events: none;
 }
 
-.run-card-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
-.run-card-date {
-  font-size: var(--text-caption);
-  font-weight: var(--font-semibold);
-  color: var(--text-2);
-}
-
-.run-card-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 6px;
-}
-
-.run-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 64px;
-}
-
-.run-stat-val {
-  font-size: 1.25rem;
-  font-weight: var(--font-semibold);
-  color: var(--text-1);
-  font-variant-numeric: tabular-nums;
-}
-
-.run-stat-label {
+.run-row-item { align-items: flex-start; }
+.run-date {
+  flex: 0 0 76px;
   font-size: var(--text-caption);
   color: var(--text-3);
+  padding-top: 2px;
 }
-
-.run-card-notes {
-  margin: 8px 0 0;
+.run-notes {
+  display: block;
+  margin-top: var(--space-1);
   font-size: var(--text-caption);
   color: var(--text-2);
-  font-style: italic;
+  text-wrap: pretty;
 }
-
-/* ==========================================
-   RUN STATS WIDGET (Dashboard)
-   ========================================== */
+.effort-bar { display: inline-flex; gap: 2px; align-items: center; }
+.effort-bar span { width: 3px; height: 12px; border-radius: 1px; background: var(--bg-3); }
+.effort-bar span.on { background: var(--ember); }
 
 .run-stats-widget {
   background: var(--grad-card);

@@ -1,6 +1,7 @@
 import type { RunLog } from '../types'
 import Button from './ui/Button'
 import { Trash2 } from 'lucide-react'
+import { List, ListRow } from './ui/List'
 
 interface RunsViewProps {
   runLogs: RunLog[]
@@ -13,15 +14,6 @@ function formatPace(secondsPerKm: number): string {
   return `${mins}:${String(secs).padStart(2, '0')} /km`
 }
 
-function formatDuration(seconds: number): string {
-  const h = Math.floor(seconds / 3600)
-  const m = Math.floor((seconds % 3600) / 60)
-  const s = seconds % 60
-  if (h > 0) return `${h}h ${m}m`
-  if (m > 0) return `${m}m ${s > 0 ? `${s}s` : ''}`
-  return `${s}s`
-}
-
 function formatDate(iso: string): string {
   const date = new Date(iso)
   const today = new Date()
@@ -29,7 +21,39 @@ function formatDate(iso: string): string {
   yesterday.setDate(yesterday.getDate() - 1)
   if (date.toDateString() === today.toDateString()) return 'Today'
   if (date.toDateString() === yesterday.toDateString()) return 'Yesterday'
-  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+  return date.toLocaleDateString('en-GB', date.getFullYear() === today.getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+function formatClock(seconds: number): string {
+  const h = Math.floor(seconds / 3600)
+  const m = Math.floor((seconds % 3600) / 60)
+  const sec = Math.round(seconds % 60)
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}` : `${m}:${String(sec).padStart(2, '0')}`
+}
+
+/** Pace trend, oldest to newest: steel line, faster plots higher, gold dot on the best. */
+function PaceTrend({ runs }: { runs: RunLog[] }) {
+  if (runs.length < 2) return null
+  const w = 320, h = 64, pad = 6
+  const paces = runs.map(r => r.averagePace)
+  const min = Math.min(...paces), max = Math.max(...paces)
+  const range = max - min || 1
+  const pts = paces.map((p, i) => [pad + (i / (paces.length - 1)) * (w - pad * 2), pad + ((p - min) / range) * (h - pad * 2)] as const)
+  const best = paces.indexOf(min)
+  return (
+    <div className="runs-trend">
+      <div className="runs-trend-head">
+        <span className="runs-trend-title">Pace trend</span>
+        <span className="runs-trend-caption">Best <span className="num-inline">{formatPace(min)}</span></span>
+      </div>
+      <div className="runs-trend-plot">
+      <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="runs-trend-svg" aria-hidden>
+        <polyline points={pts.map(p => p.join(',')).join(' ')} fill="none" stroke="var(--steel)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <span className="runs-trend-dot" style={{ left: `${(pts[best][0] / w) * 100}%`, top: `${(pts[best][1] / h) * 100}%` }} aria-hidden />
+      </div>
+    </div>
+  )
 }
 
 export default function RunsView({ runLogs, onDeleteRun }: RunsViewProps) {
@@ -37,51 +61,36 @@ export default function RunsView({ runLogs, onDeleteRun }: RunsViewProps) {
 
   return (
     <div className="runs-view">
-      <div className="runs-header">
-        <h3 className="section-title">Run diary</h3>
-      </div>
-
-      {sorted.length === 0 && (
+      {sorted.length === 0 ? (
         <div className="runs-empty">
-          <p>No runs logged yet. Log a run from the Home screen to start tracking.</p>
+          <p>No runs yet. Log one from Home and it shows up here with its pace.</p>
         </div>
+      ) : (
+        <>
+          <PaceTrend runs={[...sorted].reverse().slice(-12)} />
+          <h3 className="history-section-title">Runs</h3>
+          <List label="Runs">
+            {sorted.map(run => (
+              <ListRow
+                key={run.id}
+                className="run-row-item"
+                title={<><span className="ds-list-value">{run.distance.toFixed(2)}</span> km</>}
+                caption={[formatDate(run.date), formatPace(run.averagePace), formatClock(run.duration)].join(', ')}
+                trail={
+                  <>
+                    <span className="effort-bar" role="img" aria-label={`Effort ${run.difficulty} of 10`}>
+                      {Array.from({ length: 10 }, (_, i) => <span key={i} className={i < run.difficulty ? 'on' : ''} />)}
+                    </span>
+                    <Button variant="icon" size="sm" className="icon-danger" onClick={() => onDeleteRun(run.id)} aria-label={`Delete run from ${formatDate(run.date)}`}><Trash2 aria-hidden /></Button>
+                  </>
+                }
+              >
+                {run.notes && <span className="run-notes">{run.notes}</span>}
+              </ListRow>
+            ))}
+          </List>
+        </>
       )}
-
-      <div className="runs-list">
-        {sorted.map(run => (
-          <div key={run.id} className="run-card">
-            <div className="run-card-top">
-              <div className="run-card-date">{formatDate(run.date)}</div>
-              <Button variant="icon" size="sm" className="icon-danger" onClick={() => onDeleteRun(run.id)} aria-label="Delete run"><Trash2 aria-hidden /></Button>
-            </div>
-            <div className="run-card-stats">
-              <div className="run-stat">
-                <span className="run-stat-val">{run.distance.toFixed(2)} km</span>
-                <span className="run-stat-label">Distance</span>
-              </div>
-              <div className="run-stat">
-                <span className="run-stat-val">{formatDuration(run.duration)}</span>
-                <span className="run-stat-label">Duration</span>
-              </div>
-              <div className="run-stat">
-                <span className="run-stat-val">{formatPace(run.averagePace)}</span>
-                <span className="run-stat-label">Avg pace</span>
-              </div>
-              {run.averageHR && (
-                <div className="run-stat">
-                  <span className="run-stat-val">{run.averageHR} bpm</span>
-                  <span className="run-stat-label">Avg HR</span>
-                </div>
-              )}
-              <div className="run-stat">
-                <span className="run-stat-val">{run.difficulty}/10</span>
-                <span className="run-stat-label">Effort</span>
-              </div>
-            </div>
-            {run.notes && <p className="run-card-notes">{run.notes}</p>}
-          </div>
-        ))}
-      </div>
     </div>
   )
 }
