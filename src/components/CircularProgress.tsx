@@ -121,11 +121,11 @@ export default function CircularProgress({
       
       {/* Labels below circle */}
       <div style={{ textAlign: 'center' }}>
-        <div style={{ fontSize: '0.875rem', fontWeight: '600', color: 'var(--text-primary)' }}>
+        <div style={{ fontSize: '0.875rem', fontWeight: '600', color: 'var(--text-1)' }}>
           {label}
         </div>
         {subtitle && (
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', marginTop: '0.125rem' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-3)', marginTop: '0.125rem' }}>
             {subtitle}
           </div>
         )}

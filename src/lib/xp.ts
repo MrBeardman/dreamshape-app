@@ -34,17 +34,17 @@ export interface RankDef {
   name: string
   threshold: number
   icon: string
-  color: string // '' for legendary — rendered with a gradient instead, see .profile-rank-badge--legendary
+  color: string // CSS colour (a token reference); '' for legendary — rendered with a gradient instead, see .profile-rank-badge--legendary
 }
 
 export const RANKS: RankDef[] = [
-  { id: 'wooden',    name: 'Wooden',    threshold: 0,       icon: '🪵', color: '#8a7256' },
-  { id: 'bronze',    name: 'Bronze',    threshold: 150,     icon: '🥉', color: '#b08968' },
-  { id: 'silver',    name: 'Silver',    threshold: 750,     icon: '🥈', color: '#9099a2' },
-  { id: 'gold',      name: 'Gold',      threshold: 3000,    icon: '🥇', color: '#c9a800' },
-  { id: 'platinum',  name: 'Platinum',  threshold: 10000,   icon: '💠', color: '#8fb8c9' },
-  { id: 'diamond',   name: 'Diamond',   threshold: 30000,   icon: '💎', color: '#7ecbdb' },
-  { id: 'mithril',   name: 'Mithril',   threshold: 100000,  icon: '⚔️', color: '#a78bd9' },
+  { id: 'wooden',    name: 'Wooden',    threshold: 0,       icon: '🪵', color: 'var(--rank-wood)' },
+  { id: 'bronze',    name: 'Bronze',    threshold: 150,     icon: '🥉', color: 'var(--rank-bronze-solid)' },
+  { id: 'silver',    name: 'Silver',    threshold: 750,     icon: '🥈', color: 'var(--rank-silver-solid)' },
+  { id: 'gold',      name: 'Gold',      threshold: 3000,    icon: '🥇', color: 'var(--gold)' },
+  { id: 'platinum',  name: 'Platinum',  threshold: 10000,   icon: '💠', color: 'var(--rank-platinum-solid)' },
+  { id: 'diamond',   name: 'Diamond',   threshold: 30000,   icon: '💎', color: 'var(--rank-diamond-solid)' },
+  { id: 'mithril',   name: 'Mithril',   threshold: 100000,  icon: '⚔️', color: 'var(--rank-mithril-solid)' },
   { id: 'legendary', name: 'Legendary', threshold: 300000,  icon: '🏆', color: '' },
 ]
 

@@ -1,132 +1,157 @@
 /* ==========================================
-   DREAMSHAPE DESIGN SYSTEM
-   Dark Charcoal · Yellow Accent · Mobile PWA
+   DREAMSHAPE DESIGN TOKENS: "Graphite and Gold Leaf"
+
+   A precision instrument, not a neon gym poster: matte cool graphite,
+   engraved condensed numerals, and gold kept for the one action that
+   matters on a screen and for things the user earns.
    ========================================== */
 
 :root {
-  /* ===== ACCENT ===== */
-  --primary:          #f5c518;
-  --primary-hover:    #e6b800;
-  --primary-light:    #f7d04c;
-  --primary-dark:     #c9a800;
-  --primary-gradient: linear-gradient(135deg, #f9da6e 0%, #f5c518 55%, #d9a812 100%);
+  color-scheme: dark;
 
-  /* ===== SURFACES =====
-     Near-black with only a whisper of warmth — enough to feel "lit" rather
-     than neutral gray, without reading as brown. Kept close to --bg-secondary
-     rather than lightening much, which is what makes flyouts/menus look sleek. */
-  --bg-primary:   #0a0a09;   /* App background */
-  --bg-secondary: #121110;   /* Slightly elevated */
-  --bg-tertiary:  #161513;   /* Cards, panels */
-  --bg-hover:     #1f1d1a;   /* Hover states */
-  --bg-raised:    linear-gradient(180deg, #161513 0%, #110f0e 100%); /* subtle bevel for cards */
+  /* ===== SURFACES (cool graphite) ===== */
+  --bg-0: #0B0C0E;   /* page */
+  --bg-1: #121317;   /* cards, grouped lists, sheets */
+  --bg-2: #1A1C21;   /* insets, inputs, pressed rows, segmented track */
+  --bg-3: #23262C;   /* hover, selected segment */
+
+  /* Hairlines */
+  --line:        rgba(255, 255, 255, 0.06);  /* between rows */
+  --line-strong: rgba(255, 255, 255, 0.10);  /* card edge, input border */
+  --line-hover:  rgba(255, 255, 255, 0.16);  /* hovered/focused edge */
 
   /* ===== TEXT ===== */
-  --text-primary:   #f7f5f1;
-  --text-secondary: #9d968a;
-  --text-tertiary:  #5c574e;
+  --text-1: #F3F2EF;  /* primary text, numerals */
+  --text-2: #A6A5A0;  /* secondary */
+  --text-3: #85847F;  /* captions (about 4.6:1 on --bg-1) */
 
-  /* ===== BORDERS ===== */
-  --border:       rgba(255, 250, 240, 0.08);
-  --border-hover: rgba(255, 250, 240, 0.16);
+  /* ===== ACCENT: gold means "go" or "earned", never just "button" ===== */
+  --gold:       #EDB92A;
+  --gold-hover: #F3C84A;
+  --gold-deep:  #D69A12;
+  --gold-ink:   #1B1406;                    /* text on gold */
+  --gold-soft:  rgba(237, 185, 42, 0.12);   /* tinted fills: selected chip, PR row */
+  --gold-line:  rgba(237, 185, 42, 0.32);   /* tinted edges */
 
-  /* ===== SEMANTIC =====
-     Deeper, desaturated tones instead of stock traffic-light red/green —
-     reads as a considered palette rather than default UI-kit colors. */
-  --success:     #6fb491;
-  --success-rgb: 111, 180, 145;
-  --success-bg:  rgba(111, 180, 145, 0.12);
-  --warning:     #f5c518;
-  --error:       #c17568;
-  --error-rgb:   193, 117, 104;
-  --error-bg:    rgba(193, 117, 104, 0.12);
-  --info:        #60a5fa;
+  /* ===== SUPPORTING ===== */
+  --steel:         #8FA3C4;                  /* the only second series colour */
+  --steel-soft:    rgba(143, 163, 196, 0.14);
+  --positive:      #62C192;                  /* completed set, positive delta */
+  --positive-soft: rgba(98, 193, 146, 0.12);
+  --negative:      #E0705F;                  /* destructive and errors only */
+  --negative-soft: rgba(224, 112, 95, 0.12);
+  --negative-line: rgba(224, 112, 95, 0.30);
+  --ember:         #F08A4B;                  /* streak flame only */
 
-  /* Second data series (runs, warm-up sets, comparison lines) */
-  --steel: #8FA3C4;
+  /* ===== GRADIENTS (few, specific) ===== */
+  /* Metal: the primary button and medallions. Lit from above, no glow. */
+  --grad-gold: linear-gradient(180deg, #F7D774 0%, #EDB92A 52%, #D69A12 100%);
+  --gold-edge: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
 
-  /* ===== CHARTS ===== (read by src/lib/chartTheme.ts) */
-  --chart-accent:         var(--primary);
-  --chart-accent-fill:    rgba(245, 197, 24, 0.18);
+  /* Card top-light: a 1px-ish highlight so cards read as surfaces, not outlines */
+  --grad-card: linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0) 38%), #121317;
+
+  /* The ONE hero surface per screen */
+  --grad-hero: radial-gradient(120% 90% at 0% 0%, rgba(237, 185, 42, 0.16) 0%, rgba(237, 185, 42, 0) 55%),
+               radial-gradient(90% 70% at 100% 100%, rgba(143, 163, 196, 0.10) 0%, rgba(143, 163, 196, 0) 60%),
+               linear-gradient(180deg, #17191E 0%, #101114 100%);
+
+  /* Rank medallions */
+  --rank-bronze:   linear-gradient(135deg, #E3A77A 0%, #9A5B34 100%);
+  --rank-silver:   linear-gradient(135deg, #F1F3F5 0%, #8E979F 100%);
+  --rank-gold:     linear-gradient(135deg, #F7D774 0%, #B8860B 100%);
+  --rank-platinum: linear-gradient(135deg, #EEF4F6 0%, #8FB8C9 55%, #5F8798 100%);
+  --rank-diamond:  linear-gradient(135deg, #DDF3FF 0%, #7FB8E6 50%, #6F7FE0 100%);
+  --rank-legend:   conic-gradient(from 210deg, #F7D774, #F08A4B, #C86DD7, #7FB8E6, #F7D774);
+  /* Flat rank tints for badges and bars (mid-tones of the medallions) */
+  --rank-wood:            #A88A6A;
+  --rank-bronze-solid:    #C58A5E;
+  --rank-silver-solid:    #B9C0C6;
+  --rank-platinum-solid:  #8FB8C9;
+  --rank-diamond-solid:   #7FB8E6;
+  --rank-mithril-solid:   #A99BE0;
+
+  /* Chart area fill under the gold line */
+  --grad-chart: linear-gradient(180deg, rgba(237, 185, 42, 0.22) 0%, rgba(237, 185, 42, 0) 100%);
+
+  /* ===== CHARTS (read by src/lib/chartTheme.ts) ===== */
+  --chart-accent:         var(--gold);
+  --chart-accent-fill:    rgba(237, 185, 42, 0.16);
   --chart-series-2:       var(--steel);
-  --chart-axis:           var(--text-tertiary);
-  --chart-grid:           rgba(255, 250, 240, 0.06);
-  --chart-track:          rgba(255, 250, 240, 0.08);
-  --chart-tooltip-bg:     var(--bg-hover);
-  --chart-tooltip-border: var(--border-hover);
-  --chart-tooltip-text:   var(--text-primary);
-  --chart-cursor:         var(--border-hover);
-  --chart-dot-active:     var(--text-primary);
+  --chart-axis:           var(--text-3);
+  --chart-grid:           var(--line);
+  --chart-track:          rgba(255, 255, 255, 0.08);
+  --chart-tooltip-bg:     var(--bg-2);
+  --chart-tooltip-border: var(--line-strong);
+  --chart-tooltip-text:   var(--text-1);
+  --chart-cursor:         var(--line-strong);
+  --chart-dot-active:     var(--text-1);
 
-  /* ===== SHADOWS =====
-     Two-layer depth: a tight "contact" shadow plus a soft "ambient" one,
-     instead of a single flat drop-shadow. */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5), 0 1px 1px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.4), 0 8px 16px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.4), 0 16px 32px rgba(0, 0, 0, 0.45);
-  --shadow-xl: 0 8px 16px rgba(0, 0, 0, 0.45), 0 28px 56px rgba(0, 0, 0, 0.55);
+  /* ===== ELEVATION =====
+     Surfaces separate by lightness, not shadow. Shadows only for things that
+     float above the page (sheets, menus, dragged rows). */
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.35);
+  --scrim: rgba(5, 6, 8, 0.6);
 
-  /* ===== BORDER RADIUS ===== */
-  --radius-sm:   8px;
-  --radius-md:   12px;
-  --radius-lg:   16px;
-  --radius-xl:   20px;
-  --radius-2xl:  28px;
-  --radius-full: 9999px;
+  /* ===== RADIUS (by hierarchy) ===== */
+  --radius-sm:    6px;    /* chips, set cells */
+  --radius-md:    10px;   /* buttons, inputs */
+  --radius-lg:    16px;   /* cards */
+  --radius-sheet: 24px;   /* sheets, top corners only */
+  --radius-full:  9999px; /* avatars, segmented thumb */
 
-  /* ===== TYPOGRAPHY ===== */
+  /* ===== TYPE =====
+     Instrument Sans for UI and body (400/500/600 only).
+     Bricolage Grotesque, condensed via its width axis, for page titles and
+     big numerals only: the scoreboard numeral. */
   --font-sans:    'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   --font-display: 'Bricolage Grotesque', 'Instrument Sans', -apple-system, sans-serif;
+  --display-stretch: 78%;
 
-  --text-xs:   0.6875rem;  /* 11px */
-  --text-sm:   0.8125rem;  /* 13px */
-  --text-base: 0.9375rem;  /* 15px */
-  --text-lg:   1.0625rem;  /* 17px */
-  --text-xl:   1.1875rem;  /* 19px */
-  --text-2xl:  1.375rem;   /* 22px */
-  --text-3xl:  1.75rem;    /* 28px */
-  --text-4xl:  2.25rem;    /* 36px */
+  --text-display: 2.5rem;     /* 40px  numerals only, lh 1.0, -0.02em */
+  --text-title:   1.75rem;    /* 28px  page titles, lh 1.1, -0.015em */
+  --text-heading: 1.0625rem;  /* 17px  card titles, 600, lh 1.3 */
+  --text-body:    0.9375rem;  /* 15px  lh 1.45 */
+  --text-caption: 0.8125rem;  /* 13px  secondary lines */
+  --text-micro:   0.6875rem;  /* 11px  axis labels only */
 
-  --font-normal:    400;
-  --font-medium:    500;
-  --font-semibold:  600;
-  --font-bold:      700;
-  --font-extrabold: 800;
+  --font-normal:   400;
+  --font-medium:   500;
+  --font-semibold: 600;
 
-  /* ===== SPACING ===== */
-  --spacing-2xs: 0.375rem;
-  --spacing-xs:  0.25rem;
-  --spacing-sm:  0.5rem;
-  --spacing-md:  1rem;
-  --spacing-lg:  1.5rem;
-  --spacing-xl:  2rem;
-  --spacing-2xl: 3rem;
+  /* ===== SPACING (4pt) ===== */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
 
   /* ===== NAV ===== */
   --nav-h: 64px;
 
   /* ===== SAFE AREAS (Dynamic Island / notch) ===== */
-  /* Resolves to ~59px on Dynamic Island iPhones, ~47px notch, ~20px older */
   --view-padding-top: calc(env(safe-area-inset-top, 20px) + 16px);
   --view-padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 16px);
 
   /* ===== MOTION =====
-     Easing vocabulary + duration budgets: press feedback 100-160ms, small
-     popovers 125-200ms, dropdowns 150-250ms, modals/sheets 200-500ms. */
+     Press feedback 100-160ms, small popovers 125-200ms, dropdowns
+     150-250ms, sheets 200-500ms. */
   --ease-out:    cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-  --duration-press:  140ms;
+  --duration-press:  120ms;
   --duration-fast:   160ms;
   --duration-base:   220ms;
   --duration-modal:  360ms;
   --duration-delight: 560ms;
 
-  /* Kept for existing call sites; equivalent to --duration-base/--ease-out */
-  --transition-fast: 120ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-base: 180ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-slow: 280ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: 120ms var(--ease-out);
+  --transition-base: 180ms var(--ease-out);
+  --transition-slow: 280ms var(--ease-out);
 }
 
 /* Reduced motion keeps short opacity/colour changes (they help comprehension)
@@ -141,25 +166,40 @@
   }
 }
 
+/* Light theme: the same roles on warm paper and ink. Not exposed in the UI
+   today (ThemeToggle isn't mounted), kept equivalent so it works if it is. */
 [data-theme="light"] {
-  --bg-primary:   #f7f5f1;
-  --bg-secondary: #ffffff;
-  --bg-tertiary:  #efece5;
-  --bg-hover:     #e4e0d7;
-  --bg-raised:    linear-gradient(180deg, #ffffff 0%, #efece5 100%);
+  color-scheme: light;
 
-  --text-primary:   #17150f;
-  --text-secondary: #5c574e;
-  --text-tertiary:  #948d80;
+  --bg-0: #F6F5F2;
+  --bg-1: #FFFFFF;
+  --bg-2: #EFEDE8;
+  --bg-3: #E5E2DB;
 
-  --border:       rgba(23, 21, 15, 0.08);
-  --border-hover: rgba(23, 21, 15, 0.16);
+  --line:        rgba(20, 20, 24, 0.07);
+  --line-strong: rgba(20, 20, 24, 0.12);
+  --line-hover:  rgba(20, 20, 24, 0.20);
 
-  --shadow-sm: 0 1px 2px rgba(23, 21, 15, 0.06), 0 1px 1px rgba(23, 21, 15, 0.04);
-  --shadow-md: 0 2px 4px rgba(23, 21, 15, 0.05), 0 8px 16px rgba(23, 21, 15, 0.08);
-  --shadow-lg: 0 4px 8px rgba(23, 21, 15, 0.06), 0 16px 32px rgba(23, 21, 15, 0.1);
-  --shadow-xl: 0 8px 16px rgba(23, 21, 15, 0.08), 0 28px 56px rgba(23, 21, 15, 0.12);
+  --text-1: #16171A;
+  --text-2: #55565C;
+  --text-3: #6E6F75;
 
-  --success-bg: rgba(5, 150, 105, 0.1);
-  --error-bg:   rgba(220, 38, 38, 0.1);
+  --gold:       #C99512;
+  --gold-hover: #B88710;
+  --gold-deep:  #A57809;
+  --gold-soft:  rgba(201, 149, 18, 0.12);
+  --gold-line:  rgba(201, 149, 18, 0.35);
+
+  --steel:    #5D7398;
+  --positive: #2E8A5E;
+  --negative: #C2503E;
+
+  --grad-card: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 38%), #FFFFFF;
+  --grad-hero: radial-gradient(120% 90% at 0% 0%, rgba(237, 185, 42, 0.18) 0%, rgba(237, 185, 42, 0) 55%),
+               radial-gradient(90% 70% at 100% 100%, rgba(93, 115, 152, 0.10) 0%, rgba(93, 115, 152, 0) 60%),
+               linear-gradient(180deg, #FFFFFF 0%, #F3F1EC 100%);
+  --chart-track: rgba(20, 20, 24, 0.08);
+
+  --shadow-float: 0 8px 24px rgba(20, 20, 24, 0.10), 0 2px 6px rgba(20, 20, 24, 0.06);
+  --scrim: rgba(20, 20, 24, 0.35);
 }

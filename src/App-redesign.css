@@ -15,7 +15,6 @@
 @import './styles/components/dashboard.css';
 @import './styles/components/profile.css';
 @import './styles/components/workouts.css';
-@import './styles/components/library.css';
 @import './styles/components/workout.css';
 @import './styles/components/progress-sheet.css';
 @import './styles/components/exercises.css';
@@ -36,7 +35,7 @@
 
 html {
   height: -webkit-fill-available;
-  background: var(--bg-primary);
+  background: var(--bg-0);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -44,9 +43,11 @@ html {
 body {
   font-family: var(--font-sans);
   font-weight: var(--font-normal);
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  line-height: 1.5;
+  background: var(--bg-0);
+  color: var(--text-1);
+  font-size: var(--text-body);
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
   min-height: 100dvh;
   min-height: -webkit-fill-available;
   -webkit-font-smoothing: antialiased;
@@ -70,16 +71,16 @@ button { cursor: pointer; border: none; background: none; }
 /* ===== SCROLLBARS ===== */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(245, 197, 24, 0.25) transparent;
+  scrollbar-color: var(--bg-3) transparent;
 }
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(245, 197, 24, 0.25);
+  background: var(--bg-3);
   border-radius: 3px;
 }
-::-webkit-scrollbar-thumb:hover { background: rgba(245, 197, 24, 0.45); }
+::-webkit-scrollbar-thumb:hover { background: var(--line-hover); }
 
 /* ===== DESKTOP GRID LAYOUT ===== */
 @media (min-width: 769px) {

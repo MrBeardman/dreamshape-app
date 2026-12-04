@@ -4,13 +4,13 @@
    ========================================== */
 
 /* ===== DASHBOARD: TODAY'S HABITS CARD ===== */
+/* Home's one hero surface */
 .habits-today-card {
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
+  background: var(--grad-hero);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-lg);
   padding: 14px 16px;
   margin-bottom: 20px;
-  box-shadow: var(--shadow-sm);
 }
 
 .habits-today-header {
@@ -21,9 +21,9 @@
 }
 
 .habits-today-title {
-  font-size: var(--text-base);
-  font-weight: var(--font-bold);
-  color: var(--text-primary);
+  font-size: var(--text-body);
+  font-weight: var(--font-semibold);
+  color: var(--text-1);
 }
 
 .habits-today-header-actions {
@@ -33,42 +33,42 @@
 }
 
 .habits-today-streak {
-  font-size: var(--text-sm);
-  font-weight: var(--font-bold);
-  color: var(--primary);
+  font-size: var(--text-caption);
+  font-weight: var(--font-semibold);
+  color: var(--ember);
 }
 
 .habits-manage-link {
   background: none;
   border: none;
   padding: 4px 0;
-  font-size: var(--text-sm);
+  font-size: var(--text-caption);
   font-weight: var(--font-medium);
-  color: var(--text-secondary);
+  color: var(--text-2);
   cursor: pointer;
   transition: color var(--transition-fast);
 }
-.habits-manage-link:hover { color: var(--text-primary); }
+.habits-manage-link:hover { color: var(--text-1); }
 
 .habits-empty-card {
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: var(--bg-secondary);
-  border: 1px dashed var(--border-hover);
+  background: var(--bg-1);
+  border: 1px dashed var(--line-hover);
   border-radius: var(--radius-md);
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
+  color: var(--text-2);
+  font-size: var(--text-caption);
   font-weight: var(--font-medium);
   cursor: pointer;
   transition: border-color var(--transition-fast);
 }
-.habits-empty-card:hover { border-color: var(--primary); color: var(--primary); }
+.habits-empty-card:hover { border-color: var(--gold); color: var(--text-1); }
 
 .habits-empty-text {
-  font-size: var(--text-sm);
-  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+  color: var(--text-3);
   text-align: center;
   padding: 8px 0;
 }
@@ -80,9 +80,9 @@
 }
 
 .habits-section-label {
-  font-size: var(--text-xs);
-  font-weight: var(--font-bold);
-  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+  font-weight: var(--font-semibold);
+  color: var(--text-3);
   margin: 8px 0 2px;
 }
 
@@ -91,7 +91,7 @@
   align-items: center;
   gap: 10px;
   padding: 8px 4px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line-strong);
 }
 .habit-row:last-child { border-bottom: none; }
 
@@ -105,28 +105,28 @@
   height: 26px;
   flex-shrink: 0;
   border-radius: var(--radius-sm);
-  border: 1.5px solid var(--border-hover);
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  font-size: 14px;
-  font-weight: var(--font-bold);
+  border: 1.5px solid var(--line-hover);
+  background: var(--bg-1);
+  color: var(--text-1);
+  font-size: var(--text-caption);
+  font-weight: var(--font-semibold);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast), transform var(--transition-fast);
 }
 
 .habit-row-status--done {
-  background: var(--success-bg);
-  border-color: var(--success);
-  color: var(--success);
+  background: var(--positive-soft);
+  border-color: var(--positive);
+  color: var(--positive);
 }
 
 .habit-row-status--failed {
-  background: var(--error-bg);
-  border-color: var(--error);
-  color: var(--error);
+  background: var(--negative-soft);
+  border-color: var(--negative);
+  color: var(--negative);
 }
 
 .habit-xp-pop {
@@ -134,9 +134,9 @@
   top: -2px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: var(--text-xs);
-  font-weight: var(--font-bold);
-  color: var(--success);
+  font-size: var(--text-caption);
+  font-weight: var(--font-semibold);
+  color: var(--positive);
   white-space: nowrap;
   pointer-events: none;
   animation: habitXpPop 900ms var(--ease-out) forwards;
@@ -160,9 +160,9 @@
 }
 
 .habit-row-name {
-  font-size: var(--text-sm);
+  font-size: var(--text-caption);
   font-weight: var(--font-medium);
-  color: var(--text-primary);
+  color: var(--text-1);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -172,22 +172,22 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: var(--text-xs);
-  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+  color: var(--text-3);
 }
 
 .habit-row-streak {
-  color: var(--primary);
+  color: var(--ember);
   font-weight: var(--font-medium);
 }
 
 .habit-row-xp {
-  color: var(--text-tertiary);
+  color: var(--text-3);
 }
 
 .habit-row-time {
-  font-size: var(--text-xs);
-  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+  color: var(--text-3);
   flex-shrink: 0;
 }
 
@@ -201,8 +201,8 @@
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
+  background: var(--bg-1);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
   flex-wrap: wrap;
 }
@@ -228,27 +228,27 @@
 .plan-day-move {
   width: 26px;
   height: 26px;
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
+  background: var(--grad-card);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
+  color: var(--text-2);
+  font-size: var(--text-caption);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: background var(--transition-fast);
 }
-.plan-day-move:hover:not(:disabled) { background: var(--bg-hover); }
+.plan-day-move:hover:not(:disabled) { background: var(--bg-3); }
 .plan-day-move:disabled { opacity: 0.3; cursor: default; }
 
 .plan-day-remove {
   width: 26px;
   height: 26px;
-  background: var(--error-bg);
-  border: 1px solid rgba(193, 117, 104, 0.2);
+  background: var(--negative-soft);
+  border: 1px solid color-mix(in srgb, var(--negative) 20%, transparent);
   border-radius: var(--radius-sm);
-  color: var(--error);
+  color: var(--negative);
   font-size: 16px;
   cursor: pointer;
   display: flex;
@@ -258,16 +258,16 @@
 
 .plan-add-day-btn {
   padding: 7px 14px;
-  background: var(--bg-secondary);
-  border: 1px dashed var(--border-hover);
+  background: var(--bg-1);
+  border: 1px dashed var(--line-hover);
   border-radius: var(--radius-md);
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
+  color: var(--text-2);
+  font-size: var(--text-caption);
   font-weight: var(--font-medium);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast), transform var(--transition-fast);
 }
-.plan-add-day-btn:hover { border-color: var(--primary); color: var(--primary); }
+.plan-add-day-btn:hover { border-color: var(--gold); color: var(--text-1); }
 
 .plan-editor-footer {
   display: flex;
@@ -287,25 +287,25 @@
 .habit-row-archived { opacity: 0.55; }
 
 .habit-manage-name {
-  font-size: var(--text-sm);
-  font-weight: var(--font-bold);
-  color: var(--text-primary);
+  font-size: var(--text-caption);
+  font-weight: var(--font-semibold);
+  color: var(--text-1);
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
 .habit-manage-sub {
-  font-size: var(--text-xs);
-  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+  color: var(--text-3);
   margin-top: 2px;
 }
 
 .habit-archived-tag {
-  font-size: var(--text-xs);
+  font-size: var(--text-caption);
   font-weight: var(--font-medium);
-  color: var(--text-tertiary);
-  background: var(--bg-hover);
+  color: var(--text-3);
+  background: var(--bg-3);
   border-radius: var(--radius-full);
   padding: 1px 8px;
 }
@@ -320,17 +320,17 @@
   width: 36px;
   height: 36px;
   font-size: 1.1rem;
-  background: var(--bg-secondary);
-  border: 1.5px solid var(--border);
+  background: var(--bg-1);
+  border: 1.5px solid var(--line-strong);
   border-radius: var(--radius-md);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast), transform var(--transition-fast);
 }
-.habit-icon-option:hover { border-color: var(--border-hover); }
-.habit-icon-option.selected { border-color: var(--primary); background: var(--success-bg); }
+.habit-icon-option:hover { border-color: var(--line-hover); }
+.habit-icon-option.selected { border-color: var(--gold); background: var(--positive-soft); }
 
 .habit-weekday-chips {
   display: flex;
@@ -342,18 +342,30 @@
   width: 34px;
   height: 34px;
   border-radius: var(--radius-full);
-  background: var(--bg-secondary);
-  border: 1.5px solid var(--border);
-  color: var(--text-secondary);
-  font-size: var(--text-xs);
-  font-weight: var(--font-bold);
+  background: var(--bg-1);
+  border: 1.5px solid var(--line-strong);
+  color: var(--text-2);
+  font-size: var(--text-caption);
+  font-weight: var(--font-semibold);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast), transform var(--transition-fast);
 }
 .habit-weekday-chip.active {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #000;
+  position: relative;
+  background: var(--bg-3);
+  border-color: var(--line-hover);
+  color: var(--text-1);
+}
+.habit-weekday-chip.active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--gold);
 }
 
 .habit-interval-row {
@@ -362,8 +374,8 @@
   gap: 8px;
   margin-top: 10px;
   flex-wrap: wrap;
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  color: var(--text-2);
 }
 
 .habit-interval-input { width: 64px; }
@@ -379,11 +391,11 @@
   width: 40px;
   height: 40px;
   flex-shrink: 0;
-  background: var(--error-bg);
-  border: 1px solid rgba(193, 117, 104, 0.2);
+  background: var(--negative-soft);
+  border: 1px solid color-mix(in srgb, var(--negative) 20%, transparent);
   border-radius: var(--radius-md);
-  color: var(--error);
-  font-size: 18px;
+  color: var(--negative);
+  font-size: var(--text-heading);
   line-height: 1;
   cursor: pointer;
   display: flex;
@@ -391,7 +403,7 @@
   justify-content: center;
 }
 
-.habit-edit-icon-btn { font-size: 14px; }
+.habit-edit-icon-btn { font-size: var(--text-caption); }
 
 /* ===== HEADER TOGGLE (Edit Habit) ===== */
 .habit-editor-header {
@@ -424,8 +436,8 @@
   width: 46px;
   height: 26px;
   border-radius: var(--radius-full);
-  background: var(--bg-hover);
-  border: 1px solid var(--border);
+  background: var(--bg-3);
+  border: 1px solid var(--line-strong);
   display: block;
   position: relative;
   transition: background var(--transition-fast), border-color var(--transition-fast);
@@ -438,14 +450,13 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: var(--shadow-sm);
+  background: var(--text-1);
   transition: transform var(--transition-fast);
 }
 
 .ios-toggle input:checked ~ .ios-toggle-track {
-  background: var(--success);
-  border-color: var(--success);
+  background: var(--positive);
+  border-color: var(--positive);
 }
 
 .ios-toggle input:checked ~ .ios-toggle-track .ios-toggle-thumb {
@@ -453,7 +464,7 @@
 }
 
 .ios-toggle input:focus-visible ~ .ios-toggle-track {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 
@@ -463,38 +474,38 @@
   align-items: center;
   gap: 10px;
   padding: 12px 14px;
-  background: var(--success-bg);
-  border: 1px solid rgba(111, 180, 145, 0.2);
+  background: var(--positive-soft);
+  border: 1px solid color-mix(in srgb, var(--positive) 20%, transparent);
   border-radius: var(--radius-md);
   margin-bottom: 12px;
   cursor: pointer;
-  font-size: var(--text-sm);
-  color: var(--text-primary);
+  font-size: var(--text-caption);
+  color: var(--text-1);
 }
 .habit-log-checkbox input[type="checkbox"] {
   width: 16px;
   height: 16px;
-  accent-color: var(--success);
+  accent-color: var(--positive);
   flex-shrink: 0;
 }
 
 /* ===== HABIT CALENDAR (Profile) ===== */
 .habit-cal-streak-badge {
   margin-left: 8px;
-  font-size: var(--text-sm);
-  font-weight: var(--font-bold);
-  color: var(--primary);
+  font-size: var(--text-caption);
+  font-weight: var(--font-semibold);
+  color: var(--ember);
 }
 
 /* Completion as gold intensity, GitHub-style: 0% is an empty cell, 100% is
    solid gold. A missed day is just empty, never painted as a red failure. */
-.habit-cal-day--none { background: var(--bg-secondary); }
-.habit-cal-day--0 { background: var(--bg-hover); }
-.habit-cal-day--1 { background: color-mix(in srgb, var(--primary) 22%, var(--bg-hover)); }
-.habit-cal-day--2 { background: color-mix(in srgb, var(--primary) 45%, var(--bg-hover)); }
-.habit-cal-day--3 { background: color-mix(in srgb, var(--primary) 70%, var(--bg-hover)); }
-.habit-cal-day--4 { background: var(--primary); color: #1a1400; }
-.month-cal-cell.future { color: var(--text-tertiary); }
+.habit-cal-day--none { background: var(--bg-1); }
+.habit-cal-day--0 { background: var(--bg-3); }
+.habit-cal-day--1 { background: color-mix(in srgb, var(--gold) 22%, var(--bg-3)); }
+.habit-cal-day--2 { background: color-mix(in srgb, var(--gold) 45%, var(--bg-3)); }
+.habit-cal-day--3 { background: color-mix(in srgb, var(--gold) 70%, var(--bg-3)); }
+.habit-cal-day--4 { background: var(--gold); color: var(--gold-ink); }
+.month-cal-cell.future { color: var(--text-3); }
 
 .heatmap-day.habit-cal-day--0,
 .heatmap-day.habit-cal-day--1,
@@ -511,7 +522,7 @@
 .week-cal-cell.habit-cal-day--1 .week-cal-num,
 .week-cal-cell.habit-cal-day--2 .week-cal-num,
 .week-cal-cell.habit-cal-day--3 .week-cal-num,
-.week-cal-cell.habit-cal-day--4 .week-cal-num { color: var(--text-primary); }
+.week-cal-cell.habit-cal-day--4 .week-cal-num { color: var(--text-1); }
 
 .month-cal-cell {
   flex-direction: column;
@@ -523,16 +534,16 @@
 .month-cal-cell.habit-cal-day--2,
 .month-cal-cell.habit-cal-day--3,
 .month-cal-cell.habit-cal-day--4 {
-  color: var(--text-primary);
-  font-weight: var(--font-bold);
+  color: var(--text-1);
+  font-weight: var(--font-semibold);
   cursor: pointer;
 }
 
 .month-cal-cell.habit-cal-day--4,
-.week-cal-cell.habit-cal-day--4 .week-cal-num { color: #1a1400; }
+.week-cal-cell.habit-cal-day--4 .week-cal-num { color: var(--gold-ink); }
 
 .month-cal-cell-ratio {
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   font-weight: var(--font-medium);
   opacity: 0.85;
   line-height: 1;
@@ -557,19 +568,19 @@
   text-align: left;
   transition: background var(--transition-fast);
 }
-.habit-day-detail-row:hover { background: var(--bg-hover); }
+.habit-day-detail-row:hover { background: var(--bg-3); }
 
 .habit-day-detail-glyph {
   width: 18px;
   flex-shrink: 0;
   text-align: center;
-  font-weight: var(--font-bold);
-  color: var(--text-tertiary);
+  font-weight: var(--font-semibold);
+  color: var(--text-3);
 }
-.habit-day-detail-row--done .habit-day-detail-glyph { color: var(--success); }
-.habit-day-detail-row--failed .habit-day-detail-glyph { color: var(--error); }
+.habit-day-detail-row--done .habit-day-detail-glyph { color: var(--positive); }
+.habit-day-detail-row--failed .habit-day-detail-glyph { color: var(--negative); }
 
 .habit-day-detail-name {
-  font-size: var(--text-sm);
-  color: var(--text-primary);
+  font-size: var(--text-caption);
+  color: var(--text-1);
 }

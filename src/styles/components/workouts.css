@@ -7,7 +7,7 @@
   padding: 0 16px;
   padding-top: var(--view-padding-top);
   padding-bottom: var(--view-padding-bottom);
-  background: var(--bg-primary);
+  background: var(--bg-0);
   min-height: 100dvh;
 }
 
@@ -21,28 +21,27 @@
 }
 
 .view-title {
-  font-size: var(--text-2xl);
-  font-weight: var(--font-extrabold);
-  color: var(--text-primary);
-  letter-spacing: -0.5px;
+  font-size: var(--text-title);
+  font-weight: var(--font-semibold);
+  color: var(--text-1);
 }
 
 .btn-header {
   padding: 0 18px;
   height: 36px;
-  background: var(--primary);
+  background: var(--gold);
   border: none;
   border-radius: var(--radius-md);
-  color: #000;
-  font-size: var(--text-sm);
-  font-weight: var(--font-bold);
+  color: var(--gold-ink);
+  font-size: var(--text-caption);
+  font-weight: var(--font-semibold);
   cursor: pointer;
   transition: background var(--transition-base);
   white-space: nowrap;
   flex-shrink: 0;
 }
 
-.btn-header:hover { background: var(--primary-hover); }
+.btn-header:hover { background: var(--gold-hover); }
 
 /* ===== SUMMARY STATS ===== */
 .workouts-summary {
@@ -53,26 +52,25 @@
 }
 
 .summary-stat {
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
+  background: var(--grad-card);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-lg);
   padding: 14px 10px;
   text-align: center;
 }
 
 .summary-value {
-  font-size: var(--text-xl);
-  font-weight: var(--font-extrabold);
-  color: var(--text-primary);
+  font-size: var(--text-title);
+  font-weight: var(--font-semibold);
+  color: var(--text-1);
   margin-bottom: 4px;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.3px;
 }
 
 .summary-label {
-  font-size: var(--text-xs);
-  font-weight: var(--font-bold);
-  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+  font-weight: var(--font-semibold);
+  color: var(--text-3);
 }
 
 /* ===== EMPTY STATE ===== */
@@ -87,37 +85,37 @@
 }
 
 .empty-title {
-  font-size: var(--text-xl);
-  font-weight: var(--font-bold);
-  color: var(--text-primary);
+  font-size: var(--text-heading);
+  font-weight: var(--font-semibold);
+  color: var(--text-1);
   margin: 0 0 8px;
 }
 
 .empty-text {
-  font-size: var(--text-sm);
-  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+  color: var(--text-3);
   margin: 0 0 20px;
 }
 
 .btn-action-primary {
   padding: 0 24px;
   height: 42px;
-  background: var(--primary);
+  background: var(--gold);
   border: none;
   border-radius: var(--radius-md);
-  color: #000;
-  font-size: var(--text-base);
-  font-weight: var(--font-bold);
+  color: var(--gold-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-semibold);
   cursor: pointer;
   transition: background var(--transition-base);
 }
 
-.btn-action-primary:hover { background: var(--primary-hover); }
+.btn-action-primary:hover { background: var(--gold-hover); }
 
 /* ===== HISTORY CALENDAR ===== */
 .workout-calendar {
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border);
+  background: var(--bg-2);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-lg);
   padding: 16px;
 }
@@ -130,10 +128,9 @@
 }
 
 .calendar-month-label {
-  font-size: var(--text-sm);
-  font-weight: var(--font-bold);
-  color: var(--text-primary);
-  letter-spacing: -0.2px;
+  font-size: var(--text-caption);
+  font-weight: var(--font-semibold);
+  color: var(--text-1);
 }
 
 .calendar-month-nav-btn {
@@ -142,16 +139,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--bg-hover);
-  border: 1px solid var(--border);
+  background: var(--bg-3);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
-  color: var(--text-primary);
-  font-size: 18px;
+  color: var(--text-1);
+  font-size: var(--text-heading);
   cursor: pointer;
-  transition: all var(--transition-base);
+  transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base), opacity var(--transition-base), transform var(--transition-base);
 }
 
-.calendar-month-nav-btn:hover:not(:disabled) { border-color: var(--border-hover); }
+.calendar-month-nav-btn:hover:not(:disabled) { border-color: var(--line-hover); }
 
 .calendar-month-nav-btn:disabled {
   opacity: 0.3;
@@ -168,47 +165,47 @@
   flex: 1;
   height: 36px;
   border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--bg-hover);
-  color: var(--text-primary);
-  font-size: var(--text-sm);
-  font-weight: var(--font-bold);
+  border: 1px solid var(--line-strong);
+  background: var(--bg-3);
+  color: var(--text-1);
+  font-size: var(--text-caption);
+  font-weight: var(--font-semibold);
   cursor: pointer;
-  transition: all var(--transition-base);
+  transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base), opacity var(--transition-base), transform var(--transition-base);
 }
 
-.day-detail-action-btn:hover { border-color: var(--border-hover); }
+.day-detail-action-btn:hover { border-color: var(--line-hover); }
 
 .day-detail-action-btn.danger {
-  color: var(--error);
-  border-color: rgba(193, 117, 104, 0.3);
+  color: var(--negative);
+  border-color: color-mix(in srgb, var(--negative) 30%, transparent);
 }
 
 .day-detail-action-btn.danger:hover {
-  background: rgba(193, 117, 104, 0.1);
-  border-color: var(--error);
+  background: color-mix(in srgb, var(--negative) 10%, transparent);
+  border-color: var(--negative);
 }
 
 /* ===== EXERCISE TAGS ===== */
 .exercise-tag {
   padding: 3px 8px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
+  background: var(--bg-1);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-full);
-  font-size: var(--text-xs);
+  font-size: var(--text-caption);
   font-weight: var(--font-medium);
-  color: var(--text-secondary);
+  color: var(--text-2);
   white-space: nowrap;
 }
 
 .exercise-tag-more {
   padding: 3px 8px;
-  background: rgba(245, 197, 24, 0.1);
-  border: 1px solid rgba(245, 197, 24, 0.25);
+  background: color-mix(in srgb, var(--gold) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
   border-radius: var(--radius-full);
-  font-size: var(--text-xs);
-  font-weight: var(--font-bold);
-  color: var(--primary);
+  font-size: var(--text-caption);
+  font-weight: var(--font-semibold);
+  color: var(--text-2);
   white-space: nowrap;
 }
 

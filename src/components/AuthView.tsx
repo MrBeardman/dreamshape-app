@@ -60,7 +60,7 @@ export default function AuthView({ onAuthSuccess }: AuthViewProps) {
         transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
       >
         <div className="auth-header">
-          <h1 className="auth-logo">💪 DreamShape</h1>
+          <h1 className="auth-logo">DreamShape</h1>
           <p className="auth-tagline">Track your fitness journey</p>
         </div>
 

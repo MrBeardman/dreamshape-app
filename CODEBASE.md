@@ -80,7 +80,6 @@ src/
         ├── dashboard.css
         ├── desktop-layout.css
         ├── habits.css            — HabitsView + home habits widget
-        ├── library.css
         ├── profile.css
         ├── progress-sheet.css    — ExerciseProgressSheet
         ├── sync-indicator.css

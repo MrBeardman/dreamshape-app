@@ -397,8 +397,6 @@ export default function ProfileView({
           <div className="profile-user-info">
             <div className="profile-name-container">
               <h1 className="profile-name">{shownName}</h1>
-              {userProfile.role === 'creator' && <span className="creator-badge" title="App Creator">👑</span>}
-              {userProfile.role === 'tester' && <span className="tester-badge" title="Beta Tester">🧪</span>}
             </div>
 
             <div

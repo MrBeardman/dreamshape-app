@@ -240,7 +240,7 @@ export default function HabitManagementView({ habits, habitCompletions, template
 
         <div className="plan-editor-footer">
           {editing !== 'new' && (
-            <button className="btn btn-secondary btn-sm" style={{ color: 'var(--error)' }} onClick={handleDelete}>
+            <button className="btn btn-secondary btn-sm" style={{ color: 'var(--negative)' }} onClick={handleDelete}>
               Delete Habit
             </button>
           )}

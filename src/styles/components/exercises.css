@@ -6,7 +6,7 @@
   padding: 0 16px;
   padding-top: var(--view-padding-top);
   padding-bottom: var(--view-padding-bottom);
-  background: var(--bg-primary);
+  background: var(--bg-0);
   min-height: 100dvh;
 }
 
@@ -33,23 +33,22 @@
 
 .filter-chip {
   padding: 6px 12px;
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
+  background: var(--grad-card);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-full);
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
+  color: var(--text-2);
+  font-size: var(--text-caption);
   font-weight: var(--font-medium);
   cursor: pointer;
   white-space: nowrap;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast), transform var(--transition-fast);
   flex-shrink: 0;
 }
 
 .filter-chip.active {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #000;
-  font-weight: var(--font-bold);
+  background: var(--bg-3);
+  border-color: var(--line-hover);
+  color: var(--text-1);
 }
 
 .exercises-list {
@@ -63,10 +62,9 @@
   justify-content: space-between;
   align-items: center;
   padding: 12px 14px;
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
+  background: var(--grad-card);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
 }
 
 .exercise-row-info {
@@ -77,27 +75,27 @@
 }
 
 .exercise-row-name {
-  font-size: var(--text-base);
+  font-size: var(--text-body);
   font-weight: var(--font-medium);
-  color: var(--text-primary);
+  color: var(--text-1);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .exercise-row-meta {
-  font-size: var(--text-xs);
-  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+  color: var(--text-3);
 }
 
 .btn-remove-exercise {
   width: 28px;
   height: 28px;
-  background: var(--error-bg);
-  border: 1px solid rgba(193, 117, 104, 0.25);
+  background: var(--negative-soft);
+  border: 1px solid color-mix(in srgb, var(--negative) 25%, transparent);
   border-radius: var(--radius-sm);
-  color: var(--error);
-  font-size: 18px;
+  color: var(--negative);
+  font-size: var(--text-heading);
   line-height: 1;
   cursor: pointer;
   flex-shrink: 0;
@@ -106,20 +104,20 @@
   justify-content: center;
   transition: background var(--transition-fast);
 }
-.btn-remove-exercise:hover { background: rgba(193, 117, 104, 0.2); }
+.btn-remove-exercise:hover { background: color-mix(in srgb, var(--negative) 20%, transparent); }
 
 .exercises-empty {
   text-align: center;
   padding: 32px 16px;
-  color: var(--text-tertiary);
-  font-size: var(--text-sm);
+  color: var(--text-3);
+  font-size: var(--text-caption);
 }
 
 .exercises-count {
   margin-top: 16px;
   text-align: center;
-  font-size: var(--text-xs);
-  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+  color: var(--text-3);
 }
 
 /* ==========================================
@@ -129,8 +127,8 @@
 .history-tabs {
   display: flex;
   gap: 4px;
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
+  background: var(--grad-card);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
   padding: 3px;
   margin-bottom: 20px;
@@ -142,11 +140,11 @@
   background: none;
   border: none;
   border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
+  color: var(--text-2);
+  font-size: var(--text-caption);
   font-weight: var(--font-medium);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast), transform var(--transition-fast);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -154,9 +152,9 @@
 }
 
 .history-tab.active {
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  font-weight: var(--font-bold);
+  background: var(--bg-0);
+  color: var(--text-1);
+  font-weight: var(--font-semibold);
 }
 
 .history-tab-count {
@@ -166,11 +164,11 @@
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  background: var(--primary);
-  color: #000;
+  background: var(--bg-3);
+  color: var(--text-1);
   border-radius: var(--radius-full);
-  font-size: 0.75rem;
-  font-weight: var(--font-bold);
+  font-size: var(--text-caption);
+  font-weight: var(--font-semibold);
 }
 
 /* ==========================================
@@ -191,8 +189,8 @@
 .runs-empty {
   text-align: center;
   padding: 48px 20px;
-  color: var(--text-tertiary);
-  font-size: var(--text-sm);
+  color: var(--text-3);
+  font-size: var(--text-caption);
 }
 
 .runs-list {
@@ -202,11 +200,10 @@
 }
 
 .run-card {
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
+  background: var(--grad-card);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-lg);
   padding: 14px 16px;
-  box-shadow: var(--shadow-sm);
 }
 
 .run-card-top {
@@ -217,9 +214,9 @@
 }
 
 .run-card-date {
-  font-size: var(--text-sm);
-  font-weight: var(--font-bold);
-  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  font-weight: var(--font-semibold);
+  color: var(--text-2);
 }
 
 .run-card-stats {
@@ -237,21 +234,21 @@
 }
 
 .run-stat-val {
-  font-size: var(--text-base);
-  font-weight: var(--font-bold);
-  color: var(--text-primary);
+  font-size: 1.25rem;
+  font-weight: var(--font-semibold);
+  color: var(--text-1);
   font-variant-numeric: tabular-nums;
 }
 
 .run-stat-label {
-  font-size: var(--text-xs);
-  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+  color: var(--text-3);
 }
 
 .run-card-notes {
   margin: 8px 0 0;
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  color: var(--text-2);
   font-style: italic;
 }
 
@@ -260,16 +257,15 @@
    ========================================== */
 
 .run-stats-widget {
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
+  background: var(--grad-card);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-lg);
   padding: 16px;
   margin-bottom: 24px;
   cursor: pointer;
-  box-shadow: var(--shadow-sm);
   transition: border-color var(--duration-fast) var(--ease-out), transform var(--duration-press) var(--ease-out);
 }
-.run-stats-widget:hover { border-color: var(--border-hover); }
+.run-stats-widget:hover { border-color: var(--line-hover); }
 .run-stats-widget:active { transform: scale(0.99); }
 
 .run-stats-top {
@@ -280,14 +276,14 @@
 }
 
 .run-stats-label {
-  font-size: var(--text-sm);
-  font-weight: var(--font-bold);
-  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  font-weight: var(--font-semibold);
+  color: var(--text-2);
 }
 
 .run-stats-arrow {
-  font-size: var(--text-base);
-  color: var(--text-tertiary);
+  font-size: var(--text-body);
+  color: var(--text-3);
 }
 
 .run-stats-grid {
@@ -304,19 +300,19 @@
 }
 
 .run-stat-cell-val {
-  font-size: var(--text-base);
-  font-weight: var(--font-bold);
-  color: var(--text-primary);
+  font-size: 1.5rem;
+  font-weight: var(--font-semibold);
+  color: var(--text-1);
   font-variant-numeric: tabular-nums;
 }
 
 .run-stat-cell-label {
-  font-size: var(--text-xs);
-  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+  color: var(--text-3);
 }
 
 .run-pace-breakdown {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--line-strong);
   padding-top: 10px;
   display: flex;
   flex-direction: column;
@@ -330,14 +326,14 @@
 }
 
 .run-pace-dist {
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  color: var(--text-2);
 }
 
 .run-pace-val {
-  font-size: var(--text-sm);
-  font-weight: var(--font-bold);
-  color: var(--primary);
+  font-size: var(--text-caption);
+  font-weight: var(--font-semibold);
+  color: var(--text-1);
   font-variant-numeric: tabular-nums;
 }
 
@@ -351,23 +347,23 @@
 
 .form-label {
   display: block;
-  font-size: var(--text-sm);
+  font-size: var(--text-caption);
   font-weight: var(--font-medium);
-  color: var(--text-secondary);
+  color: var(--text-2);
   margin-bottom: 6px;
 }
 
 .form-label-hint {
-  font-size: var(--text-xs);
-  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+  color: var(--text-3);
   font-weight: var(--font-normal);
 }
 
 .tracking-mode-toggle {
   display: flex;
   gap: 4px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
+  background: var(--bg-1);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
   padding: 3px;
 }
@@ -378,22 +374,22 @@
   background: none;
   border: none;
   border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
+  color: var(--text-2);
+  font-size: var(--text-caption);
   font-weight: var(--font-medium);
   cursor: pointer;
   transition: background var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
 }
 
 .tracking-mode-btn.active {
-  background: var(--primary-gradient);
-  color: #1a1400;
-  font-weight: var(--font-bold);
+  background: var(--bg-3);
+  color: var(--text-1);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
 .form-hint {
-  font-size: var(--text-xs);
-  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+  color: var(--text-3);
   margin: 6px 0 0;
 }
 
@@ -410,8 +406,8 @@
 }
 
 .duration-sep {
-  font-size: var(--text-sm);
-  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+  color: var(--text-3);
   font-weight: var(--font-medium);
 }
 
@@ -433,17 +429,17 @@
 .difficulty-slider::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 2px;
-  background: linear-gradient(to right, var(--primary) var(--p), var(--bg-hover) var(--p));
+  background: linear-gradient(to right, var(--gold) var(--p), var(--bg-3) var(--p));
 }
 .difficulty-slider::-moz-range-track {
   height: 4px;
   border-radius: 2px;
-  background: var(--bg-hover);
+  background: var(--bg-3);
 }
 .difficulty-slider::-moz-range-progress {
   height: 4px;
   border-radius: 2px;
-  background: var(--primary);
+  background: var(--gold);
 }
 .difficulty-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -452,7 +448,7 @@
   height: 20px;
   margin-top: -8px;
   border-radius: 50%;
-  background: var(--text-primary);
+  background: var(--text-1);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
   transition: transform var(--duration-press) var(--ease-out);
 }
@@ -461,18 +457,18 @@
   height: 20px;
   border: none;
   border-radius: 50%;
-  background: var(--text-primary);
+  background: var(--text-1);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 .difficulty-slider:active::-webkit-slider-thumb { transform: scale(1.1); }
 .difficulty-slider:focus-visible { outline: none; }
-.difficulty-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--bg-secondary), 0 0 0 5px var(--primary); }
+.difficulty-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--bg-1), 0 0 0 5px var(--gold); }
 
 .difficulty-labels {
   display: flex;
   justify-content: space-between;
-  font-size: var(--text-xs);
-  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+  color: var(--text-3);
   margin-top: 4px;
 }
 
@@ -482,10 +478,10 @@
 
 .meta-value-editable {
   cursor: pointer;
-  border-bottom: 1px dashed var(--border-hover);
+  border-bottom: 1px dashed var(--line-hover);
   transition: color var(--transition-fast);
 }
-.meta-value-editable:hover { color: var(--primary); }
+.meta-value-editable:hover { color: var(--text-1); }
 
 .duration-edit-inline {
   display: flex;
@@ -498,7 +494,7 @@
   width: 44px !important;
   height: 28px;
   padding: 0 4px !important;
-  font-size: var(--text-sm) !important;
+  font-size: var(--text-caption) !important;
 }
 
 /* ==========================================
@@ -508,13 +504,13 @@
 .btn-sm {
   padding: 0 14px;
   height: 32px;
-  font-size: var(--text-sm);
+  font-size: var(--text-caption);
 }
 
 .btn-xs {
   padding: 0 8px;
   height: 24px;
-  font-size: var(--text-xs);
+  font-size: var(--text-caption);
   border-radius: var(--radius-sm);
 }
 
@@ -530,8 +526,8 @@
   justify-content: space-between;
 }
 .effort-value {
-  font-size: var(--text-lg);
+  font-size: var(--text-heading);
   font-weight: var(--font-semibold);
-  color: var(--text-primary);
+  color: var(--text-1);
   font-variant-numeric: tabular-nums;
 }

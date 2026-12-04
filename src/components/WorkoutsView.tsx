@@ -90,7 +90,7 @@ export default function WorkoutsView({
                   </span>
                 </>
               ) : (
-                <span className="weight-tracker-card-value" style={{ color: 'var(--text-tertiary)', fontSize: 'var(--text-base)' }}>
+                <span className="weight-tracker-card-value" style={{ color: 'var(--text-3)', fontSize: 'var(--text-body)' }}>
                   Tap to log weight
                 </span>
               )}

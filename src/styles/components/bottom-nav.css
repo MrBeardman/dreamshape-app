@@ -15,10 +15,10 @@
   height: var(--nav-h);
   padding: 0 4px;
   z-index: 100;
-  background: rgba(10, 10, 9, 0.72);
+  background: color-mix(in srgb, var(--bg-0) 80%, transparent);
   backdrop-filter: blur(24px) saturate(160%);
   -webkit-backdrop-filter: blur(24px) saturate(160%);
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0.5px 0 var(--line);
 }
 
 @supports (padding-bottom: env(safe-area-inset-bottom)) {
@@ -30,7 +30,7 @@
 
 @media (prefers-reduced-transparency: reduce) {
   .bottom-nav {
-    background: var(--bg-secondary);
+    background: var(--bg-1);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
@@ -58,24 +58,24 @@
   background: none;
   border: none;
   cursor: pointer;
-  color: var(--text-tertiary);
+  color: var(--text-3);
   position: relative;
   transition: color var(--duration-fast) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .nav-item:hover { color: var(--text-secondary); }
+  .nav-item:hover { color: var(--text-2); }
 }
 
-.nav-item.active { color: var(--text-primary); }
-.nav-item.active .nav-icon { color: var(--primary); }
+.nav-item.active { color: var(--text-1); }
+.nav-item.active .nav-icon { color: var(--gold); }
 
 /* Shared-layout pill (Motion layoutId) slides between tabs */
 .nav-pill {
   position: absolute;
   inset: 8px 4px;
-  background: var(--bg-hover);
-  border-radius: 10px;
+  background: var(--bg-3);
+  border-radius: var(--radius-md);
   z-index: 0;
 }
 
@@ -100,14 +100,14 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--primary-gradient);
-  color: #1a1400;
+  background: var(--grad-gold);
+  color: var(--gold-ink);
   transition: transform var(--duration-press) var(--ease-out);
 }
 
 .nav-start-disc .nav-icon { width: 14px; height: 14px; margin-left: 2px; }
 .nav-item-start .nav-icon,
-.nav-item-start.active .nav-icon { color: #1a1400; }
+.nav-item-start.active .nav-icon { color: var(--gold-ink); }
 .nav-item-start:active .nav-start-disc { transform: scale(0.94); }
 .nav-item-start { gap: 2px; }
 
@@ -115,7 +115,7 @@
 .nav-label {
   position: relative;
   z-index: 1;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   font-weight: var(--font-medium);
   line-height: 1;
 }

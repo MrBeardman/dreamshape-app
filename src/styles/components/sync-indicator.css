@@ -10,13 +10,13 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border);
+  background: var(--bg-2);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-full);
-  font-size: var(--text-xs);
-  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  color: var(--text-2);
   z-index: 100;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-float);
 }
 
 .sync-dot,
@@ -28,21 +28,21 @@
 }
 
 .sync-indicator.offline .sync-dot {
-  background: var(--error);
+  background: var(--negative);
   animation: pulse 2s infinite;
 }
 
 .sync-indicator.syncing .sync-spinner {
-  border: 2px solid var(--border);
-  border-top-color: var(--primary);
+  border: 2px solid var(--line-strong);
+  border-top-color: var(--gold);
   animation: spin 0.6s linear infinite;
 }
 
 .sync-indicator.synced .sync-check {
   width: auto;
   height: auto;
-  color: var(--success);
-  font-size: var(--text-sm);
+  color: var(--positive);
+  font-size: var(--text-caption);
 }
 
 @keyframes pulse {
