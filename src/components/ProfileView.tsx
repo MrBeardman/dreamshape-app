@@ -341,9 +341,9 @@ export default function ProfileView({
     const dayBeforeWeekStart = new Date(weekStart.getTime() - 86400000)
 
     const todayStr = todayISO()
-    const weekStartStr = weekStart.toISOString().slice(0, 10)
-    const prevWeekStartStr = prevWeekStart.toISOString().slice(0, 10)
-    const dayBeforeWeekStartStr = dayBeforeWeekStart.toISOString().slice(0, 10)
+    const weekStartStr = localDateKey(weekStart)
+    const prevWeekStartStr = localDateKey(prevWeekStart)
+    const dayBeforeWeekStartStr = localDateKey(dayBeforeWeekStart)
 
     const thisWeek = getXpInRange(habits, habitCompletions, workoutLogs, runLogs, weekStartStr, todayStr, todayStr, userProfile.xpStartDate)
     const lastWeek = getXpInRange(habits, habitCompletions, workoutLogs, runLogs, prevWeekStartStr, dayBeforeWeekStartStr, todayStr, userProfile.xpStartDate)
@@ -520,7 +520,7 @@ export default function ProfileView({
                   const url = URL.createObjectURL(blob)
                   const a = document.createElement('a')
                   a.href = url
-                  a.download = `dreamshape-backup-${new Date().toISOString().split('T')[0]}.json`
+                  a.download = `dreamshape-backup-${localDateKey(new Date())}.json`
                   a.click()
                   URL.revokeObjectURL(url)
                 }

@@ -1,7 +1,14 @@
 import type { Habit, HabitCompletion, HabitCompletionStatus } from '../types'
+import { localDateKey } from './date'
 
+/**
+ * Today's calendar date on this device (YYYY-MM-DD). Used to be the UTC date,
+ * which in CET/CEST still said "yesterday" until 01:00/02:00. Completions are
+ * stored as plain date keys and compared by string, so existing records keep
+ * their dates; only the meaning of "today" in that first hour changes.
+ */
 export function todayISO(): string {
-  return new Date().toISOString().slice(0, 10)
+  return localDateKey(new Date())
 }
 
 export function dateOnly(dateStr: string): Date {
