@@ -844,6 +844,7 @@ function App() {
                       workoutLogs={workoutLogs}
                       onAddToDatabase={addExerciseToDatabase}
                       onDeleteFromDatabase={deleteExerciseFromDatabase}
+                      onOpenExercise={setExerciseHistoryTarget}
                     />
                   )}
 

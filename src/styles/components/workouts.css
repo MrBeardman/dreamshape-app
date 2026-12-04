@@ -26,36 +26,6 @@
   color: var(--text-1);
 }
 
-/* ===== SUMMARY STATS ===== */
-.workouts-summary {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin-bottom: 24px;
-}
-
-.summary-stat {
-  background: var(--grad-card);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-lg);
-  padding: 14px 10px;
-  text-align: center;
-}
-
-.summary-value {
-  font-size: var(--text-title);
-  font-weight: var(--font-semibold);
-  color: var(--text-1);
-  margin-bottom: 4px;
-  font-variant-numeric: tabular-nums;
-}
-
-.summary-label {
-  font-size: var(--text-caption);
-  font-weight: var(--font-semibold);
-  color: var(--text-3);
-}
-
 /* ===== EMPTY STATE ===== */
 .empty-state {
   text-align: center;
@@ -119,3 +89,85 @@
     padding: 2rem 2rem 6rem;
   }
 }
+
+/* ===== PASS 2: stats as numerals, calendar as dots ===== */
+.history-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.history-stats > div { display: flex; flex-direction: column; gap: 2px; }
+.history-stats dt { font-size: var(--text-caption); color: var(--text-3); }
+.history-stat-num {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: var(--font-semibold);
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+}
+.history-stat-unit { font-size: 0.6em; color: var(--text-2); margin-left: 1px; }
+
+.history-section-title {
+  font-size: var(--text-heading);
+  font-weight: var(--font-semibold);
+  line-height: 1.3;
+  color: var(--text-1);
+  margin-bottom: var(--space-3);
+}
+
+.workout-calendar { background: var(--grad-card); }
+.workout-calendar .month-cal-cell {
+  position: relative;
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--text-caption);
+  border-radius: var(--radius-full);
+  max-height: 44px;
+}
+.workout-calendar .month-cal-cell.active { color: var(--text-1); font-weight: var(--font-semibold); cursor: pointer; }
+.workout-calendar .month-cal-cell.active::after {
+  content: '';
+  position: absolute;
+  bottom: 18%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.workout-calendar .month-cal-cell.today { box-shadow: inset 0 0 0 1.5px var(--text-3); }
+.workout-calendar .month-cal-cell.selected { background: var(--gold-soft); box-shadow: inset 0 0 0 1.5px var(--gold); }
+@media (hover: hover) and (pointer: fine) {
+  .workout-calendar .month-cal-cell.active:hover { background: var(--bg-2); }
+}
+
+.calendar-empty-month {
+  margin-top: var(--space-4);
+  font-size: var(--text-caption);
+  color: var(--text-2);
+  text-align: center;
+  text-wrap: pretty;
+}
+.text-link {
+  color: var(--text-1);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-hover);
+  font: inherit;
+}
+@media (hover: hover) and (pointer: fine) {
+  .text-link:hover { text-decoration-color: var(--text-2); }
+}
+
+.weight-tracker-card { margin-bottom: 0; }
+.weight-tracker-card-value {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-size: 1.75rem;
+  line-height: 1.05;
+}
+.weight-tracker-card-empty { font-size: var(--text-body); color: var(--text-2); }

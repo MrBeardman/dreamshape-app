@@ -4,6 +4,7 @@ import WeightTrackerSheet from './WeightTrackerSheet'
 import RunsView from './RunsView'
 import WorkoutCalendarView from './WorkoutCalendarView'
 import Button from './ui/Button'
+import { ChevronRight } from 'lucide-react'
 import ConfirmDialog from './ConfirmDialog'
 import { useConfirm } from '../hooks/useConfirm'
 
@@ -17,6 +18,11 @@ interface WorkoutsViewProps {
   onAddWeightEntry: (entry: WeightEntry) => void
   onDeleteWeightEntry: (id: string) => void
   onDeleteRun: (id: string) => void
+}
+
+function formatMinutes(seconds: number): string {
+  const m = Math.round(seconds / 60)
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`
 }
 
 export default function WorkoutsView({
@@ -36,6 +42,8 @@ export default function WorkoutsView({
 
   const sortedWeight = [...weightEntries].sort((a, b) => a.date.localeCompare(b.date))
   const latestWeight = sortedWeight[sortedWeight.length - 1]
+
+  const recent = [...workoutLogs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6)
 
   const handleDeleteWorkout = async (id: string) => {
     if (await showConfirm({ title: 'Delete workout', message: 'This workout log will be permanently removed.', confirmLabel: 'Delete', danger: true })) {
@@ -77,66 +85,92 @@ export default function WorkoutsView({
       {tab === 'runs' ? (
         <RunsView runLogs={runLogs} onDeleteRun={onDeleteRun} />
       ) : (
-        <>
-          {/* Weight tracker card */}
-          <button className="weight-tracker-card" onClick={() => setShowWeightTracker(true)}>
-            <div className="weight-tracker-card-left">
-              <span className="weight-tracker-card-label">Body weight</span>
-              {latestWeight ? (
-                <>
-                  <span className="weight-tracker-card-value">{latestWeight.weight} kg</span>
-                  <span className="weight-tracker-card-sub">
-                    {new Date(latestWeight.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                    {weightEntries.length > 1 && ` · ${weightEntries.length} entries`}
-                  </span>
-                </>
-              ) : (
-                <span className="weight-tracker-card-value" style={{ color: 'var(--text-3)', fontSize: 'var(--text-body)' }}>
-                  Tap to log weight
-                </span>
-              )}
-            </div>
-            <span className="weight-tracker-card-arrow">›</span>
-          </button>
-
+        <div className="history-layout">
           {workoutLogs.length > 0 && (
-            <div className="workouts-summary">
-              <div className="summary-stat">
-                <div className="summary-value">{workoutLogs.length}</div>
-                <div className="summary-label">Total</div>
+            <dl className="history-stats">
+              <div>
+                <dd className="history-stat-num">{workoutLogs.length}</dd>
+                <dt>Workouts</dt>
               </div>
-              <div className="summary-stat">
-                <div className="summary-value">
+              <div>
+                <dd className="history-stat-num">
                   {workoutLogs.filter(w => {
                     const weekAgo = new Date(); weekAgo.setDate(weekAgo.getDate() - 7)
                     return new Date(w.date) >= weekAgo
                   }).length}
-                </div>
-                <div className="summary-label">This week</div>
+                </dd>
+                <dt>Last 7 days</dt>
               </div>
-              <div className="summary-stat">
-                <div className="summary-value">
-                  {Math.round(workoutLogs.reduce((sum, w) => sum + w.duration, 0) / 3600)}h
-                </div>
-                <div className="summary-label">Time</div>
+              <div>
+                <dd className="history-stat-num">{Math.round(workoutLogs.reduce((sum, w) => sum + w.duration, 0) / 3600)}<span className="history-stat-unit">h</span></dd>
+                <dt>Trained</dt>
               </div>
-            </div>
+            </dl>
           )}
 
-          {workoutLogs.length === 0 ? (
-            <div className="empty-state">
-              <h3 className="empty-title">No workouts yet</h3>
-              <p className="empty-text">Start your first workout to begin tracking your progress</p>
-              <Button variant="primary" onClick={onStartWorkout}>Start first workout</Button>
-            </div>
-          ) : (
-            <WorkoutCalendarView
-              workoutLogs={workoutLogs}
-              onOpenWorkout={onSelectWorkout}
-              onDeleteWorkout={handleDeleteWorkout}
-            />
-          )}
-        </>
+          <div className="history-calendar">
+            {workoutLogs.length === 0 ? (
+              <div className="empty-state">
+                <h3 className="empty-title">No workouts yet</h3>
+                <p className="empty-text">Finished workouts show up here, on a calendar and as a list.</p>
+                <Button variant="primary" onClick={onStartWorkout}>Start first workout</Button>
+              </div>
+            ) : (
+              <WorkoutCalendarView
+                workoutLogs={workoutLogs}
+                onOpenWorkout={onSelectWorkout}
+                onDeleteWorkout={handleDeleteWorkout}
+              />
+            )}
+          </div>
+
+          <div className="history-side">
+            {recent.length > 0 && (
+              <section aria-labelledby="history-recent-title">
+                <h3 className="history-section-title" id="history-recent-title">Recent</h3>
+                <ul className="ds-list">
+                  {recent.map(w => {
+                    const vol = w.exercises.reduce((sum, ex) => sum + ex.sets.reduce((s2, set) => s2 + set.weight * set.reps, 0), 0)
+                    return (
+                      <li key={w.id}>
+                        <button className="ds-list-row" onClick={() => onSelectWorkout(w)}>
+                          <span className="ds-list-main">
+                            <span className="ds-list-title">{w.templateName}</span>
+                            <span className="ds-list-caption">
+                              {new Date(w.date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}, {formatMinutes(w.duration)}
+                            </span>
+                          </span>
+                          <span className="ds-list-trail"><span className="ds-list-value">{(vol / 1000).toFixed(1)}</span> t</span>
+                          <ChevronRight className="ds-list-chevron" aria-hidden />
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
+            )}
+
+            <section aria-labelledby="history-weight-title">
+              <h3 className="history-section-title" id="history-weight-title">Body weight</h3>
+              <button className="weight-tracker-card" onClick={() => setShowWeightTracker(true)}>
+                <div className="weight-tracker-card-left">
+                  {latestWeight ? (
+                    <>
+                      <span className="weight-tracker-card-value">{latestWeight.weight} kg</span>
+                      <span className="weight-tracker-card-sub">
+                        {new Date(latestWeight.date + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                        {weightEntries.length > 1 && `, ${weightEntries.length} entries`}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="weight-tracker-card-empty">Log your weight</span>
+                  )}
+                </div>
+                <ChevronRight className="ds-list-chevron" aria-hidden />
+              </button>
+            </section>
+          </div>
+        </div>
       )}
 
       {confirmDialogProps && <ConfirmDialog {...confirmDialogProps} />}

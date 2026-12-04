@@ -174,7 +174,7 @@
   .desktop-content {
     flex: 1;
     overflow-y: auto;
-    background: var(--bg-1);
+    background: var(--bg-0);
   }
 
   /* Hide mobile bottom nav on desktop */
@@ -211,5 +211,72 @@
 @media (min-width: 1440px) {
   .sidebar-nav {
     width: 280px;
+  }
+}
+
+/* ==========================================
+   PASS 2: page widths and columns
+   Nothing stretches edge to edge: lists and forms keep a readable measure,
+   dashboards get two columns from 1024px.
+   ========================================== */
+
+/* Profile: one column on phones (sections in reading order), two on desktop */
+.profile-columns { display: flex; flex-direction: column; }
+.profile-col { display: contents; }
+.p-rank { order: 1; }
+.p-ach { order: 2; }
+.p-training { order: 3; }
+.p-gym { order: 4; }
+.p-progress { order: 5; }
+.p-weight { order: 6; }
+.p-life { order: 7; }
+.p-settings { order: 8; }
+
+/* History: stats, calendar, recent list, weight */
+.history-layout { display: flex; flex-direction: column; gap: var(--space-6); }
+.history-side { display: flex; flex-direction: column; gap: var(--space-6); }
+
+@media (min-width: 1024px) {
+  .main-view,
+  .workouts-view,
+  .profile-view {
+    max-width: calc(1120px + 4rem);
+    margin: 0 auto;
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+  .desktop-content > .main-view { padding: 2rem 2rem 4rem; }
+
+  .profile-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: start;
+  }
+  .profile-col { display: flex; flex-direction: column; }
+  .profile-view .chart-cards-row { flex-direction: column; }
+  .profile-view .achievements-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .history-tabs { max-width: 360px; }
+
+  .history-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+    grid-template-areas:
+      "stats side"
+      "cal   side";
+    grid-template-rows: auto 1fr;
+    column-gap: var(--space-8);
+    row-gap: var(--space-6);
+    align-items: start;
+  }
+  .history-stats { grid-area: stats; }
+  .history-calendar { grid-area: cal; }
+  .history-side { grid-area: side; }
+
+  /* Editors read as a form, not a canvas */
+  .create-view,
+  .workout-detail-view {
+    max-width: 760px;
+    margin: 0 auto;
   }
 }

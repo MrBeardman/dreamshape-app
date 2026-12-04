@@ -57,6 +57,21 @@ export default function WorkoutCalendarView({ workoutLogs, onOpenWorkout, onDele
     }) ?? null
   }, [selectedDate, workoutLogs])
 
+  // An empty month says so, and points at the last workout before it.
+  const emptyMonth = useMemo(() => {
+    if (monthCalendarData.some(c => c?.workout)) return null
+    const monthEnd = new Date(monthAnchor.getFullYear(), monthAnchor.getMonth() + 1, 1).getTime()
+    let last: WorkoutLog | null = null
+    for (const w of workoutLogs) {
+      const t = new Date(w.date).getTime()
+      if (t < monthEnd && (!last || t > new Date(last.date).getTime())) last = w
+    }
+    if (!last) return { last: null, offset: 0 }
+    const d = new Date(last.date)
+    const offset = (d.getFullYear() - new Date().getFullYear()) * 12 + d.getMonth() - new Date().getMonth()
+    return { last, offset }
+  }, [monthCalendarData, workoutLogs, monthAnchor])
+
   const changeMonth = (delta: number) => {
     setMonthOffset(prev => prev + delta)
     setSelectedDate(null)
@@ -92,6 +107,20 @@ export default function WorkoutCalendarView({ workoutLogs, onOpenWorkout, onDele
           )
         )}
       </div>
+
+      {emptyMonth && (
+        <p className="calendar-empty-month">
+          No workouts in {monthAnchor.toLocaleDateString('en-GB', { month: 'long' })}.
+          {emptyMonth.last && (
+            <>
+              {' '}Last one was {emptyMonth.last.templateName} on{' '}
+              <button className="text-link" onClick={() => { setMonthOffset(emptyMonth.offset); setSelectedDate(localDateKey(new Date(emptyMonth.last!.date))) }}>
+                {new Date(emptyMonth.last.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}
+              </button>.
+            </>
+          )}
+        </p>
+      )}
 
       {selectedWorkout && (() => {
         const w = selectedWorkout

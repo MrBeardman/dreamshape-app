@@ -378,458 +378,480 @@ export default function ProfileView({
         <h2 className="view-title">Profile</h2>
       </div>
 
-      {/* Rank card: the one hero surface on Profile */}
-      <section className="rank-card" aria-label="Rank">
-        <div className="rank-card-top">
-          <Medallion
-            key={displayedRank.rank.id}
-            mark={displayedRank.rank.mark}
-            medal={displayedRank.rank.medal}
-            size={64}
-            flip={justRankedUp}
-            title={`${displayedRank.rank.name} rank`}
-          />
-          <div className="rank-card-id">
-            <h3 className="rank-card-rank">{displayedRank.rank.name}</h3>
-            <p className="rank-card-xp"><span className="num">{Math.round(displayedRank.totalXp).toLocaleString('en-US')}</span> XP</p>
-          </div>
-          {!isEditing && (
-            <Button variant="ghost" size="sm" className="rank-card-edit" onClick={() => setIsEditing(true)}>Edit name</Button>
-          )}
-        </div>
-
-        {isEditing ? (
-          <form className="profile-edit-form" onSubmit={(e) => { e.preventDefault(); handleSave() }}>
-            <label className="field-label" htmlFor="profile-name">Name</label>
-            <input
-              id="profile-name"
-              type="text"
-              className="input"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Your name"
-              autoFocus
+      <div className="profile-columns">
+      <div className="profile-col profile-col--a">
+        <div className="p-rank">
+        {/* Rank card: the one hero surface on Profile */}
+        <section className="rank-card" aria-label="Rank">
+          <div className="rank-card-top">
+            <Medallion
+              key={displayedRank.rank.id}
+              mark={displayedRank.rank.mark}
+              medal={displayedRank.rank.medal}
+              size={64}
+              flip={justRankedUp}
+              title={`${displayedRank.rank.name} rank`}
             />
-            <div className="profile-edit-actions">
-              <Button variant="secondary" onClick={() => { setName(chosenName(userProfile)); setIsEditing(false) }}>Cancel</Button>
-              <Button variant="primary" type="submit">Save</Button>
+            <div className="rank-card-id">
+              <h3 className="rank-card-rank">{displayedRank.rank.name}</h3>
+              <p className="rank-card-xp"><span className="num">{Math.round(displayedRank.totalXp).toLocaleString('en-US')}</span> XP</p>
             </div>
-          </form>
-        ) : (
-          <p className="rank-card-who">
-            {shownName}, {userProfile.role === 'creator' ? 'creator' : userProfile.role === 'tester' ? 'beta tester' : 'member'} since {new Date(userProfile.memberSince).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
-          </p>
-        )}
-
-        <div className="rank-card-progress">
-          <div
-            className="profile-xp-bar-track"
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(displayedRank.progressRatio * 100)}
-            aria-label={displayedRank.nextRank ? `Progress to ${displayedRank.nextRank.name}` : 'Top rank reached'}
-          >
-            <div className="profile-xp-bar-fill" style={{ transform: `scaleX(${displayedRank.nextRank ? displayedRank.progressRatio : 1})` }} />
-          </div>
-          <div className="rank-card-meta">
-            <span>
-              {xpWeekDelta.thisWeek > 0
-                ? <>+{Math.round(xpWeekDelta.thisWeek).toLocaleString('en-US')} XP this week</>
-                : 'No XP yet this week'}
-            </span>
-            <span className="rank-card-next">
-              {displayedRank.nextRank
-                ? <>{Math.max(0, Math.round(displayedRank.xpForNextRank! - displayedRank.xpIntoRank)).toLocaleString('en-US')} XP to {displayedRank.nextRank.name}</>
-                : 'Top rank'}
-            </span>
-          </div>
-          {topMultiplierHabit && (
-            <p className="rank-card-multiplier">
-              <span className="num">{topMultiplierHabit.state.totalMultiplier.toFixed(2)}×</span> XP on {topMultiplierHabit.habitName}, {topMultiplierHabit.state.streak}-day streak
-            </p>
-          )}
-        </div>
-      </section>
-
-      {/* Achievements: engraved discs */}
-      <section className="profile-section" aria-labelledby="achievements-title">
-        <div className="section-head">
-          <h3 className="section-title" id="achievements-title">Achievements</h3>
-          <span className="section-caption">{achievements.filter(a => a.achieved).length} of {achievements.length}</span>
-        </div>
-        <ul className="achievements-grid">
-          {achievements.map((a: Achievement) => (
-            <li key={a.id} className={`achievement${a.achieved ? '' : ' achievement--locked'}`}>
-              <Medallion mark={a.mark} medal={`var(--rank-${a.medal})`} size={52} locked={!a.achieved} />
-              <span className="achievement-name">{a.name}</span>
-              <span className="achievement-desc">{a.description}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* Training: one target ring, the rest as numerals */}
-      <section className="training-card" aria-label="Training">
-        <TargetRing value={weeklyGoal.count} goal={weeklyGoal.goal} />
-        <dl className="training-stats">
-          <div>
-            <dt>This week</dt>
-            <dd><span className="num">{weeklyGoal.count}</span> of {weeklyGoal.goal}</dd>
-          </div>
-          <div>
-            <dt>Workouts</dt>
-            <dd><span className="num">{workoutLogs.length}</span></dd>
-          </div>
-          <div>
-            <dt>Per week</dt>
-            <dd><span className="num">{avgPerWeek}</span></dd>
-          </div>
-          <div>
-            <dt>Volume, 7 days</dt>
-            <dd>
-              <span className="num">{(volumeDelta.thisWeek / 1000).toFixed(1)}</span> t
-              {volumeDelta.lastWeek > 0 && (
-                <span className="delta">
-                  {volumeDelta.thisWeek >= volumeDelta.lastWeek ? '▲' : '▼'}
-                  {Math.abs(Math.round(((volumeDelta.thisWeek - volumeDelta.lastWeek) / volumeDelta.lastWeek) * 100))}%
-                </span>
-              )}
-            </dd>
-          </div>
-        </dl>
-      </section>
-
-      {/* Gym Progress — dense grid */}
-      <div className="profile-section">
-        <div className="profile-cards-grid">
-          {recentPRs.length > 0 && (
-            <div className="goals-card">
-              <div className="goals-card-title">Recent PRs <span className="goals-card-subtitle">Last 30 days</span></div>
-              {recentPRs.map(pr => (
-                <div key={pr.name} className="goals-pr-row">
-                  <span className="goals-pr-name">{pr.name}</span>
-                  <span className="goals-pr-value">
-                    {pr.weight} kg
-                    {pr.isNew ? <span className="goals-pr-badge new">New</span> : <span className="goals-pr-badge">+{pr.delta} kg</span>}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {strengthTrend.length > 0 && (
-            <div className="goals-card">
-              <div className="goals-card-title">Strength trend <span className="goals-card-subtitle">Best set, this month against last</span></div>
-              {strengthTrend.map(t => {
-                const delta = t.thisMonth - t.lastMonth
-                const pct = t.lastMonth > 0 ? Math.round((delta / t.lastMonth) * 100) : null
-                return (
-                  <div key={t.name} className="goals-trend-row">
-                    <span className="goals-trend-name">{t.name}</span>
-                    <div className="goals-trend-right">
-                      {t.lastMonth > 0 && <span className="goals-trend-prev">from {t.lastMonth} kg</span>}
-                      <span className="goals-trend-curr">{t.thisMonth > 0 ? `${t.thisMonth} kg` : '—'}</span>
-                      {pct !== null && delta !== 0 && (
-                        <span className={`goals-trend-pct ${delta > 0 ? 'positive' : 'negative'}`}>
-                          {delta > 0 ? '+' : ''}{pct}%
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          )}
-
-          {recentPRs.length === 0 && strengthTrend.length === 0 && (
-            <p className="goals-empty">
-              {workoutLogs.length === 0
-                ? 'Personal records appear here once you log the same exercise twice.'
-                : 'No new personal records in the last 30 days.'}
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* Progress charts */}
-      <div className="profile-section">
-        <h3 className="section-title">Progress</h3>
-
-        <div className="chart-cards-row">
-        <div className="chart-card">
-          <div className="chart-header-row">
-            <div>
-              <h4 className="chart-title">Habits</h4>
-              <p className="chart-subtitle">
-                {calPeriod === 'week' && 'This week'}
-                {calPeriod === 'month' && `${new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`}
-                {calPeriod === 'year' && 'Share done per day'}
-                {habitStreak > 0 && <span className="habit-cal-streak"> {habitStreak}-day streak</span>}
-              </p>
-            </div>
-            <div className="chart-period-toggle">
-              {(['year', 'month', 'week'] as const).map(p => (
-                <button key={p} className={`period-btn${calPeriod === p ? ' active' : ''}`} onClick={() => { setCalPeriod(p); setSelectedDate(null) }}>
-                  {p === 'year' ? '12 weeks' : p.charAt(0).toUpperCase() + p.slice(1)}
-                </button>
-              ))}
-            </div>
+            {!isEditing && (
+              <Button variant="ghost" size="sm" className="rank-card-edit" onClick={() => setIsEditing(true)}>Edit name</Button>
+            )}
           </div>
 
-          {calPeriod === 'year' && (
-            <div className="habit-heatmap">
-              <div className="habit-heatmap-grid">
-                {['Mon', '', 'Wed', '', 'Fri', '', 'Sun'].map((label, row) => (
-                  <div key={`row-${row}`} className="habit-heatmap-row">
-                    <span className="habit-heatmap-ylabel">{label}</span>
-                    {Array.from({ length: 12 }, (_, col) => {
-                      const day = calendarData[col * 7 + row]
-                      return (
-                        <button
-                          key={day.date}
-                          type="button"
-                          className={['heatmap-day', `habit-cal-day--${ratioClass(day.ratio)}`, day.isFuture ? 'future' : '', day.isToday ? 'today' : '', selectedDate === day.date ? 'selected' : ''].filter(Boolean).join(' ')}
-                          title={day.isFuture ? undefined : day.due > 0 ? `${day.done} of ${day.due} habits done` : 'No habits scheduled'}
-                          aria-label={new Date(day.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + (day.due > 0 ? `, ${day.done} of ${day.due} habits done` : '')}
-                          disabled={day.due === 0}
-                          onClick={() => setSelectedDate(selectedDate === day.date ? null : day.date)}
-                        />
-                      )
-                    })}
-                  </div>
-                ))}
-                <div className="habit-heatmap-row habit-heatmap-months" aria-hidden>
-                  <span className="habit-heatmap-ylabel" />
-                  {Array.from({ length: 12 }, (_, col) => {
-                    const first = calendarData[col * 7]
-                    const prev = col > 0 ? calendarData[(col - 1) * 7] : null
-                    return <span key={col} className="habit-heatmap-xlabel">{!prev || prev.month !== first.month ? first.monthLabel : ''}</span>
-                  })}
-                </div>
-              </div>
-              <div className="heatmap-legend" aria-hidden>
-                <span>None</span>
-                {['0', '1', '2', '3', '4'].map(r => <span key={r} className={`heatmap-day habit-cal-day--${r}`} />)}
-                <span>All done</span>
-              </div>
-            </div>
-          )}
-
-          {calPeriod === 'week' && (
-            <div className="week-cal-row">
-              {calendarData.slice(-7).map((day) => {
-                const d = new Date(day.date + 'T12:00:00')
-                const isSelected = selectedDate === day.date
-                return (
-                  <div
-                    key={day.date}
-                    className={['week-cal-cell', `habit-cal-day--${ratioClass(day.ratio)}`, day.isToday ? 'today' : '', isSelected ? 'selected' : ''].filter(Boolean).join(' ')}
-                    onClick={() => { if (day.due > 0) setSelectedDate(isSelected ? null : day.date) }}
-                  >
-                    <span className="week-cal-day">{d.toLocaleDateString('en-US', { weekday: 'short' })}</span>
-                    <span className="week-cal-num">{d.getDate()}</span>
-                    {day.due > 0 && <span className="week-cal-dot" />}
-                  </div>
-                )
-              })}
-            </div>
-          )}
-
-          {calPeriod === 'month' && (
-            <div>
-              <div className="month-cal-header">
-                {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(d => <span key={d}>{d}</span>)}
-              </div>
-              <div className="month-cal-grid">
-                {monthCalendarData.map((cell, i) =>
-                  cell ? (
-                    <div
-                      key={cell.date}
-                      className={['month-cal-cell', `habit-cal-day--${ratioClass(cell.ratio)}`, cell.isFuture ? 'future' : '', cell.isToday ? 'today' : '', selectedDate === cell.date ? 'selected' : ''].filter(Boolean).join(' ')}
-                      onClick={() => { if (cell.due > 0) setSelectedDate(selectedDate === cell.date ? null : cell.date) }}
-                    >
-                      <span>{cell.dayNum}</span>
-                      {cell.due > 0 && <span className="month-cal-cell-ratio">{cell.done}/{cell.due}</span>}
-                    </div>
-                  ) : (
-                    <div key={`pad-${i}`} className="month-cal-cell empty" />
-                  )
-                )}
-              </div>
-            </div>
-          )}
-
-          {selectedDate && (() => {
-            const dueHabits = getHabitsDueOn(habits, selectedDate)
-            if (dueHabits.length === 0) return null
-            const dayXp = getXpInRange(habits, habitCompletions, workoutLogs, runLogs, selectedDate, selectedDate, todayISO(), userProfile.xpStartDate)
-            return (
-              <div className="calendar-day-detail">
-                <div className="day-detail-header">
-                  <span className="day-detail-date">
-                    {new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
-                    {dayXp > 0 && <span className="day-detail-xp"> · +{Math.round(dayXp)} XP</span>}
-                  </span>
-                  <Button variant="icon" size="sm" onClick={() => setSelectedDate(null)} aria-label="Close"><X aria-hidden /></Button>
-                </div>
-                <div className="habit-day-detail-list">
-                  {dueHabits.map(habit => {
-                    const status = getHabitStatus(habitCompletions, habit.id, selectedDate)
-                    return (
-                      <button
-                        key={habit.id}
-                        className={`habit-day-detail-row habit-day-detail-row--${status}`}
-                        onClick={() => onSetHabitStatus(habit.id, selectedDate, nextHabitStatus(status))}
-                      >
-                        <span className="habit-day-detail-glyph" aria-label={status === 'done' ? 'Done' : status === 'failed' ? 'Missed' : 'Not marked'}>
-                          {status === 'done' ? <Check aria-hidden /> : status === 'failed' ? <X aria-hidden /> : <Minus aria-hidden />}
-                        </span>
-                        <span className="habit-day-detail-name">{habit.name}</span>
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-            )
-          })()}
-        </div>
-
-        <div className="chart-card">
-          <div className="chart-header-row">
-            <div>
-              <h4 className="chart-title">Volume trend</h4>
-              <p className="chart-subtitle">
-                {chartPeriod === 'week' && 'Tonnes lifted per day, last 7 days'}
-                {chartPeriod === 'month' && 'Tonnes lifted per week, last 8 weeks'}
-                {chartPeriod === 'year' && 'Tonnes lifted per month, last 12 months'}
-              </p>
-            </div>
-            <div className="chart-period-toggle">
-              {(['week', 'month', 'year'] as const).map(p => (
-                <button key={p} className={`period-btn${chartPeriod === p ? ' active' : ''}`} onClick={() => setChartPeriod(p)}>
-                  {p.charAt(0).toUpperCase() + p.slice(1)}
-                </button>
-              ))}
-            </div>
-          </div>
-          <ResponsiveContainer width="100%" height={180}>
-            <BarChart data={volumeData} margin={{ top: 4, left: 0, right: 4, bottom: 0 }}>
-              <XAxis dataKey="week" stroke={chart.axis} fontSize={11} tickLine={false} axisLine={false} interval={chartPeriod === 'week' ? 0 : 'preserveStartEnd'} minTickGap={8} height={20} />
-              <YAxis stroke={chart.axis} fontSize={11} tickLine={false} axisLine={false} width={28} />
-              <Tooltip
-                contentStyle={tooltipStyle(chart)}
-                cursor={{ fill: chart.grid }}
-                formatter={(v) => [`${v} t`, 'Volume']}
+          {isEditing ? (
+            <form className="profile-edit-form" onSubmit={(e) => { e.preventDefault(); handleSave() }}>
+              <label className="field-label" htmlFor="profile-name">Name</label>
+              <input
+                id="profile-name"
+                type="text"
+                className="input"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your name"
+                autoFocus
               />
-              <Bar dataKey="volume" radius={[3, 3, 0, 0]} maxBarSize={28} isAnimationActive={false}>
-                {volumeData.map((_, i) => (
-                  <Cell key={i} fill={i === volumeData.length - 1 ? chart.accent : chart.track} />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+              <div className="profile-edit-actions">
+                <Button variant="secondary" onClick={() => { setName(chosenName(userProfile)); setIsEditing(false) }}>Cancel</Button>
+                <Button variant="primary" type="submit">Save</Button>
+              </div>
+            </form>
+          ) : (
+            <p className="rank-card-who">
+              {shownName}, {userProfile.role === 'creator' ? 'creator' : userProfile.role === 'tester' ? 'beta tester' : 'member'} since {new Date(userProfile.memberSince).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+            </p>
+          )}
+
+          <div className="rank-card-progress">
+            <div
+              className="profile-xp-bar-track"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(displayedRank.progressRatio * 100)}
+              aria-label={displayedRank.nextRank ? `Progress to ${displayedRank.nextRank.name}` : 'Top rank reached'}
+            >
+              <div className="profile-xp-bar-fill" style={{ transform: `scaleX(${displayedRank.nextRank ? displayedRank.progressRatio : 1})` }} />
+            </div>
+            <div className="rank-card-meta">
+              <span>
+                {xpWeekDelta.thisWeek > 0
+                  ? <>+{Math.round(xpWeekDelta.thisWeek).toLocaleString('en-US')} XP this week</>
+                  : 'No XP yet this week'}
+              </span>
+              <span className="rank-card-next">
+                {displayedRank.nextRank
+                  ? <>{Math.max(0, Math.round(displayedRank.xpForNextRank! - displayedRank.xpIntoRank)).toLocaleString('en-US')} XP to {displayedRank.nextRank.name}</>
+                  : 'Top rank'}
+              </span>
+            </div>
+            {topMultiplierHabit && (
+              <p className="rank-card-multiplier">
+                <span className="num">{topMultiplierHabit.state.totalMultiplier.toFixed(2)}×</span> XP on {topMultiplierHabit.habitName}, {topMultiplierHabit.state.streak}-day streak
+              </p>
+            )}
+          </div>
+        </section>
+
+        </div>
+        <div className="p-ach">
+        {/* Achievements: engraved discs */}
+        <section className="profile-section" aria-labelledby="achievements-title">
+          <div className="section-head">
+            <h3 className="section-title" id="achievements-title">Achievements</h3>
+            <span className="section-caption">{achievements.filter(a => a.achieved).length} of {achievements.length}</span>
+          </div>
+          <ul className="achievements-grid">
+            {achievements.map((a: Achievement) => (
+              <li key={a.id} className={`achievement${a.achieved ? '' : ' achievement--locked'}`}>
+                <Medallion mark={a.mark} medal={`var(--rank-${a.medal})`} size={52} locked={!a.achieved} />
+                <span className="achievement-name">{a.name}</span>
+                <span className="achievement-desc">{a.description}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        </div>
+        <div className="p-life">
+        {/* Lifetime Stats */}
+        <div className="profile-section">
+          <h3 className="section-title">Lifetime stats</h3>
+          <div className="stats-list stats-list--grid">
+            <div className="stat-item">
+              <div className="stat-item-label">Total workouts</div>
+              <div className="stat-item-value">{workoutLogs.length}</div>
+            </div>
+            <div className="stat-item">
+              <div className="stat-item-label">Total volume</div>
+              <div className="stat-item-value">{(totalVolume / 1000).toFixed(1)} tons</div>
+            </div>
+            <div className="stat-item">
+              <div className="stat-item-label">Time spent</div>
+              <div className="stat-item-value">{totalHours} hours</div>
+            </div>
+            <div className="stat-item">
+              <div className="stat-item-label">Favorite exercise</div>
+              <div className="stat-item-value">{favoriteExercise}</div>
+            </div>
+          </div>
+        </div>
+
+        </div>
+        <div className="p-settings">
+        {/* Data & Settings */}
+        <div className="profile-section">
+          <h3 className="section-title">Data and settings</h3>
+          <div className="action-list">
+            <button className="action-item" onClick={onManageHabits}>
+              <span>Manage habits</span>
+              <ChevronRight className="action-arrow" aria-hidden />
+            </button>
+            <button
+              className="action-item"
+              onClick={async () => {
+                if (await showConfirm({ title: 'Export data', message: 'Your workouts and profile will be downloaded as a JSON file.', confirmLabel: 'Export' })) {
+                  const data = { workouts: workoutLogs, profile: userProfile, exportedAt: new Date().toISOString() }
+                  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+                  const url = URL.createObjectURL(blob)
+                  const a = document.createElement('a')
+                  a.href = url
+                  a.download = `dreamshape-backup-${new Date().toISOString().split('T')[0]}.json`
+                  a.click()
+                  URL.revokeObjectURL(url)
+                }
+              }}
+            >
+              <span>Export data</span>
+              <ChevronRight className="action-arrow" aria-hidden />
+            </button>
+            <button
+              className="action-item"
+              onClick={async () => {
+                if (await showConfirm({
+                  title: 'Reset XP Progress?',
+                  message: 'Your rank and XP go back to Wooden and start accumulating from today. Your habit and workout history is not deleted or changed.',
+                  confirmLabel: 'Reset',
+                  danger: true,
+                })) {
+                  onUpdateProfile({ ...userProfile, xpStartDate: todayISO(), peakXp: 0 })
+                }
+              }}
+            >
+              <span>Reset XP progress</span>
+              <ChevronRight className="action-arrow" aria-hidden />
+            </button>
+            <button className="action-item action-item-danger" onClick={onSignOut}>
+              <span>Sign out</span>
+            </button>
+          </div>
         </div>
         </div>
       </div>
-
-      {/* Body Weight */}
-      {weightEntries.length > 0 && latestWeight && firstWeight && (
-        <div className="profile-section">
-          <h3 className="section-title">Body weight</h3>
-          <div className="weight-profile-card">
-            <div className="weight-profile-top">
-              <div className="weight-profile-latest">
-                <span className="weight-profile-value">{latestWeight.weight} kg</span>
-                <span className="weight-profile-date">
-                  {new Date(latestWeight.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                </span>
-              </div>
-              {firstWeight.date !== latestWeight.date && (
-                <div className="weight-profile-delta">
-                  {latestWeight.weight < firstWeight.weight ? '▼ ' : latestWeight.weight > firstWeight.weight ? '▲ ' : ''}{Math.abs(latestWeight.weight - firstWeight.weight).toFixed(1)} kg
-                  {' '}since {new Date(firstWeight.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                </div>
-              )}
+      <div className="profile-col profile-col--b">
+        <div className="p-training">
+        {/* Training: one target ring, the rest as numerals */}
+        <section className="training-card" aria-label="Training">
+          <TargetRing value={weeklyGoal.count} goal={weeklyGoal.goal} />
+          <dl className="training-stats">
+            <div>
+              <dt>This week</dt>
+              <dd><span className="num">{weeklyGoal.count}</span> of {weeklyGoal.goal}</dd>
             </div>
-            {weightSparkline && (
-              <svg className="weight-sparkline-svg" viewBox="0 0 120 40" preserveAspectRatio="none">
-                <polyline points={weightSparkline} fill="none" stroke={chart.accent} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+            <div>
+              <dt>Workouts</dt>
+              <dd><span className="num">{workoutLogs.length}</span></dd>
+            </div>
+            <div>
+              <dt>Per week</dt>
+              <dd><span className="num">{avgPerWeek}</span></dd>
+            </div>
+            <div>
+              <dt>Volume, 7 days</dt>
+              <dd>
+                <span className="num">{(volumeDelta.thisWeek / 1000).toFixed(1)}</span> t
+                {volumeDelta.lastWeek > 0 && (
+                  <span className="delta">
+                    {volumeDelta.thisWeek >= volumeDelta.lastWeek ? '▲' : '▼'}
+                    {Math.abs(Math.round(((volumeDelta.thisWeek - volumeDelta.lastWeek) / volumeDelta.lastWeek) * 100))}%
+                  </span>
+                )}
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        </div>
+        <div className="p-gym">
+        {/* Gym Progress — dense grid */}
+        <div className="profile-section">
+          <div className="profile-cards-grid">
+            {recentPRs.length > 0 && (
+              <div className="goals-card">
+                <div className="goals-card-title">Recent PRs <span className="goals-card-subtitle">Last 30 days</span></div>
+                {recentPRs.map(pr => (
+                  <div key={pr.name} className="goals-pr-row">
+                    <span className="goals-pr-name">{pr.name}</span>
+                    <span className="goals-pr-value">
+                      {pr.weight} kg
+                      {pr.isNew ? <span className="goals-pr-badge new">New</span> : <span className="goals-pr-badge">+{pr.delta} kg</span>}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {strengthTrend.length > 0 && (
+              <div className="goals-card">
+                <div className="goals-card-title">Strength trend <span className="goals-card-subtitle">Best set, this month against last</span></div>
+                {strengthTrend.map(t => {
+                  const delta = t.thisMonth - t.lastMonth
+                  const pct = t.lastMonth > 0 ? Math.round((delta / t.lastMonth) * 100) : null
+                  return (
+                    <div key={t.name} className="goals-trend-row">
+                      <span className="goals-trend-name">{t.name}</span>
+                      <div className="goals-trend-right">
+                        {t.lastMonth > 0 && <span className="goals-trend-prev">from {t.lastMonth} kg</span>}
+                        <span className="goals-trend-curr">{t.thisMonth > 0 ? `${t.thisMonth} kg` : '—'}</span>
+                        {pct !== null && delta !== 0 && (
+                          <span className={`goals-trend-pct ${delta > 0 ? 'positive' : 'negative'}`}>
+                            {delta > 0 ? '+' : ''}{pct}%
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+
+            {recentPRs.length === 0 && strengthTrend.length === 0 && (
+              <p className="goals-empty">
+                {workoutLogs.length === 0
+                  ? 'Personal records appear here once you log the same exercise twice.'
+                  : 'No new personal records in the last 30 days.'}
+              </p>
             )}
           </div>
         </div>
-      )}
 
-      {/* Lifetime Stats */}
-      <div className="profile-section">
-        <h3 className="section-title">Lifetime stats</h3>
-        <div className="stats-list stats-list--grid">
-          <div className="stat-item">
-            <div className="stat-item-label">Total workouts</div>
-            <div className="stat-item-value">{workoutLogs.length}</div>
+        </div>
+        <div className="p-progress">
+        {/* Progress charts */}
+        <div className="profile-section">
+          <h3 className="section-title">Progress</h3>
+
+          <div className="chart-cards-row">
+          <div className="chart-card">
+            <div className="chart-header-row">
+              <div>
+                <h4 className="chart-title">Habits</h4>
+                <p className="chart-subtitle">
+                  {calPeriod === 'week' && 'This week'}
+                  {calPeriod === 'month' && `${new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`}
+                  {calPeriod === 'year' && 'Share done per day'}
+                  {habitStreak > 0 && <span className="habit-cal-streak"> {habitStreak}-day streak</span>}
+                </p>
+              </div>
+              <div className="chart-period-toggle">
+                {(['year', 'month', 'week'] as const).map(p => (
+                  <button key={p} className={`period-btn${calPeriod === p ? ' active' : ''}`} onClick={() => { setCalPeriod(p); setSelectedDate(null) }}>
+                    {p === 'year' ? '12 weeks' : p.charAt(0).toUpperCase() + p.slice(1)}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {calPeriod === 'year' && (
+              <div className="habit-heatmap">
+                <div className="habit-heatmap-grid">
+                  {['Mon', '', 'Wed', '', 'Fri', '', 'Sun'].map((label, row) => (
+                    <div key={`row-${row}`} className="habit-heatmap-row">
+                      <span className="habit-heatmap-ylabel">{label}</span>
+                      {Array.from({ length: 12 }, (_, col) => {
+                        const day = calendarData[col * 7 + row]
+                        return (
+                          <button
+                            key={day.date}
+                            type="button"
+                            className={['heatmap-day', `habit-cal-day--${ratioClass(day.ratio)}`, day.isFuture ? 'future' : '', day.isToday ? 'today' : '', selectedDate === day.date ? 'selected' : ''].filter(Boolean).join(' ')}
+                            title={day.isFuture ? undefined : day.due > 0 ? `${day.done} of ${day.due} habits done` : 'No habits scheduled'}
+                            aria-label={new Date(day.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + (day.due > 0 ? `, ${day.done} of ${day.due} habits done` : '')}
+                            disabled={day.due === 0}
+                            onClick={() => setSelectedDate(selectedDate === day.date ? null : day.date)}
+                          />
+                        )
+                      })}
+                    </div>
+                  ))}
+                  <div className="habit-heatmap-row habit-heatmap-months" aria-hidden>
+                    <span className="habit-heatmap-ylabel" />
+                    {Array.from({ length: 12 }, (_, col) => {
+                      const first = calendarData[col * 7]
+                      const prev = col > 0 ? calendarData[(col - 1) * 7] : null
+                      return <span key={col} className="habit-heatmap-xlabel">{!prev || prev.month !== first.month ? first.monthLabel : ''}</span>
+                    })}
+                  </div>
+                </div>
+                <div className="heatmap-legend" aria-hidden>
+                  <span>None</span>
+                  {['0', '1', '2', '3', '4'].map(r => <span key={r} className={`heatmap-day habit-cal-day--${r}`} />)}
+                  <span>All done</span>
+                </div>
+              </div>
+            )}
+
+            {calPeriod === 'week' && (
+              <div className="week-cal-row">
+                {calendarData.slice(-7).map((day) => {
+                  const d = new Date(day.date + 'T12:00:00')
+                  const isSelected = selectedDate === day.date
+                  return (
+                    <div
+                      key={day.date}
+                      className={['week-cal-cell', `habit-cal-day--${ratioClass(day.ratio)}`, day.isToday ? 'today' : '', isSelected ? 'selected' : ''].filter(Boolean).join(' ')}
+                      onClick={() => { if (day.due > 0) setSelectedDate(isSelected ? null : day.date) }}
+                    >
+                      <span className="week-cal-day">{d.toLocaleDateString('en-US', { weekday: 'short' })}</span>
+                      <span className="week-cal-num">{d.getDate()}</span>
+                      {day.due > 0 && <span className="week-cal-dot" />}
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+
+            {calPeriod === 'month' && (
+              <div>
+                <div className="month-cal-header">
+                  {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(d => <span key={d}>{d}</span>)}
+                </div>
+                <div className="month-cal-grid">
+                  {monthCalendarData.map((cell, i) =>
+                    cell ? (
+                      <div
+                        key={cell.date}
+                        className={['month-cal-cell', `habit-cal-day--${ratioClass(cell.ratio)}`, cell.isFuture ? 'future' : '', cell.isToday ? 'today' : '', selectedDate === cell.date ? 'selected' : ''].filter(Boolean).join(' ')}
+                        onClick={() => { if (cell.due > 0) setSelectedDate(selectedDate === cell.date ? null : cell.date) }}
+                      >
+                        <span>{cell.dayNum}</span>
+                        {cell.due > 0 && <span className="month-cal-cell-ratio">{cell.done}/{cell.due}</span>}
+                      </div>
+                    ) : (
+                      <div key={`pad-${i}`} className="month-cal-cell empty" />
+                    )
+                  )}
+                </div>
+              </div>
+            )}
+
+            {selectedDate && (() => {
+              const dueHabits = getHabitsDueOn(habits, selectedDate)
+              if (dueHabits.length === 0) return null
+              const dayXp = getXpInRange(habits, habitCompletions, workoutLogs, runLogs, selectedDate, selectedDate, todayISO(), userProfile.xpStartDate)
+              return (
+                <div className="calendar-day-detail">
+                  <div className="day-detail-header">
+                    <span className="day-detail-date">
+                      {new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+                      {dayXp > 0 && <span className="day-detail-xp"> · +{Math.round(dayXp)} XP</span>}
+                    </span>
+                    <Button variant="icon" size="sm" onClick={() => setSelectedDate(null)} aria-label="Close"><X aria-hidden /></Button>
+                  </div>
+                  <div className="habit-day-detail-list">
+                    {dueHabits.map(habit => {
+                      const status = getHabitStatus(habitCompletions, habit.id, selectedDate)
+                      return (
+                        <button
+                          key={habit.id}
+                          className={`habit-day-detail-row habit-day-detail-row--${status}`}
+                          onClick={() => onSetHabitStatus(habit.id, selectedDate, nextHabitStatus(status))}
+                        >
+                          <span className="habit-day-detail-glyph" aria-label={status === 'done' ? 'Done' : status === 'failed' ? 'Missed' : 'Not marked'}>
+                            {status === 'done' ? <Check aria-hidden /> : status === 'failed' ? <X aria-hidden /> : <Minus aria-hidden />}
+                          </span>
+                          <span className="habit-day-detail-name">{habit.name}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )
+            })()}
           </div>
-          <div className="stat-item">
-            <div className="stat-item-label">Total volume</div>
-            <div className="stat-item-value">{(totalVolume / 1000).toFixed(1)} tons</div>
+
+          <div className="chart-card">
+            <div className="chart-header-row">
+              <div>
+                <h4 className="chart-title">Volume trend</h4>
+                <p className="chart-subtitle">
+                  {chartPeriod === 'week' && 'Tonnes lifted per day, last 7 days'}
+                  {chartPeriod === 'month' && 'Tonnes lifted per week, last 8 weeks'}
+                  {chartPeriod === 'year' && 'Tonnes lifted per month, last 12 months'}
+                </p>
+              </div>
+              <div className="chart-period-toggle">
+                {(['week', 'month', 'year'] as const).map(p => (
+                  <button key={p} className={`period-btn${chartPeriod === p ? ' active' : ''}`} onClick={() => setChartPeriod(p)}>
+                    {p.charAt(0).toUpperCase() + p.slice(1)}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <ResponsiveContainer width="100%" height={180}>
+              <BarChart data={volumeData} margin={{ top: 4, left: 0, right: 4, bottom: 0 }}>
+                <XAxis dataKey="week" stroke={chart.axis} fontSize={11} tickLine={false} axisLine={false} interval={chartPeriod === 'week' ? 0 : 'preserveStartEnd'} minTickGap={8} height={20} />
+                <YAxis stroke={chart.axis} fontSize={11} tickLine={false} axisLine={false} width={28} />
+                <Tooltip
+                  contentStyle={tooltipStyle(chart)}
+                  cursor={{ fill: chart.grid }}
+                  formatter={(v) => [`${v} t`, 'Volume']}
+                />
+                <Bar dataKey="volume" radius={[3, 3, 0, 0]} maxBarSize={28} isAnimationActive={false}>
+                  {volumeData.map((_, i) => (
+                    <Cell key={i} fill={i === volumeData.length - 1 ? chart.accent : chart.track} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
           </div>
-          <div className="stat-item">
-            <div className="stat-item-label">Time spent</div>
-            <div className="stat-item-value">{totalHours} hours</div>
           </div>
-          <div className="stat-item">
-            <div className="stat-item-label">Favorite exercise</div>
-            <div className="stat-item-value">{favoriteExercise}</div>
+        </div>
+
+        </div>
+        <div className="p-weight">
+        {/* Body Weight */}
+        {weightEntries.length > 0 && latestWeight && firstWeight && (
+          <div className="profile-section">
+            <h3 className="section-title">Body weight</h3>
+            <div className="weight-profile-card">
+              <div className="weight-profile-top">
+                <div className="weight-profile-latest">
+                  <span className="weight-profile-value">{latestWeight.weight} kg</span>
+                  <span className="weight-profile-date">
+                    {new Date(latestWeight.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                  </span>
+                </div>
+                {firstWeight.date !== latestWeight.date && (
+                  <div className="weight-profile-delta">
+                    {latestWeight.weight < firstWeight.weight ? '▼ ' : latestWeight.weight > firstWeight.weight ? '▲ ' : ''}{Math.abs(latestWeight.weight - firstWeight.weight).toFixed(1)} kg
+                    {' '}since {new Date(firstWeight.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                  </div>
+                )}
+              </div>
+              {weightSparkline && (
+                <svg className="weight-sparkline-svg" viewBox="0 0 120 40" preserveAspectRatio="none">
+                  <polyline points={weightSparkline} fill="none" stroke={chart.accent} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              )}
+            </div>
           </div>
+        )}
+
         </div>
       </div>
-
-      {/* Data & Settings */}
-      <div className="profile-section">
-        <h3 className="section-title">Data and settings</h3>
-        <div className="action-list">
-          <button className="action-item" onClick={onManageHabits}>
-            <span>Manage habits</span>
-            <ChevronRight className="action-arrow" aria-hidden />
-          </button>
-          <button
-            className="action-item"
-            onClick={async () => {
-              if (await showConfirm({ title: 'Export data', message: 'Your workouts and profile will be downloaded as a JSON file.', confirmLabel: 'Export' })) {
-                const data = { workouts: workoutLogs, profile: userProfile, exportedAt: new Date().toISOString() }
-                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
-                const url = URL.createObjectURL(blob)
-                const a = document.createElement('a')
-                a.href = url
-                a.download = `dreamshape-backup-${new Date().toISOString().split('T')[0]}.json`
-                a.click()
-                URL.revokeObjectURL(url)
-              }
-            }}
-          >
-            <span>Export data</span>
-            <ChevronRight className="action-arrow" aria-hidden />
-          </button>
-          <button
-            className="action-item"
-            onClick={async () => {
-              if (await showConfirm({
-                title: 'Reset XP Progress?',
-                message: 'Your rank and XP go back to Wooden and start accumulating from today. Your habit and workout history is not deleted or changed.',
-                confirmLabel: 'Reset',
-                danger: true,
-              })) {
-                onUpdateProfile({ ...userProfile, xpStartDate: todayISO(), peakXp: 0 })
-              }
-            }}
-          >
-            <span>Reset XP progress</span>
-            <ChevronRight className="action-arrow" aria-hidden />
-          </button>
-          <button className="action-item action-item-danger" onClick={onSignOut}>
-            <span>Sign out</span>
-          </button>
-        </div>
       </div>
     </div>
     {confirmDialogProps && <ConfirmDialog {...confirmDialogProps} />}

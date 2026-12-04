@@ -249,12 +249,6 @@
 
 .weight-tracker-card-left { display: flex; flex-direction: column; gap: 2px; }
 
-.weight-tracker-card-label {
-  font-size: var(--text-caption);
-  font-weight: var(--font-semibold);
-  color: var(--text-3);
-}
-
 .weight-tracker-card-value {
   font-size: var(--text-title);
   font-weight: var(--font-semibold);
@@ -264,11 +258,6 @@
 .weight-tracker-card-sub {
   font-size: var(--text-caption);
   color: var(--text-3);
-}
-
-.weight-tracker-card-arrow {
-  color: var(--text-3);
-  font-size: 20px;
 }
 
 /* ===== 1RM STATS ROW ===== */
