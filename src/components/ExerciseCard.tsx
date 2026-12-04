@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from 'react'
 import Button from './ui/Button'
-import { MoreVertical, X } from 'lucide-react'
+import { Check, MoreVertical, X } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
+import { spring } from '../lib/motion'
 import type { ExerciseLog } from '../types'
 
 interface ExerciseCardProps {
@@ -162,6 +164,8 @@ export default function ExerciseCard({
 
   return (
     <div className="workout-exercise">
+      {/* M6: one gold sheen across the card on a new PR */}
+      {prFlashSetId && <span key={prFlashSetId} className="pr-sheen" aria-hidden />}
       <div className="exercise-header">
         <div className="exercise-header-left">
           <select
@@ -515,8 +519,10 @@ export default function ExerciseCard({
               <button
                 className={`check-btn ${set.completed ? 'completed' : ''}`}
                 onClick={(e) => { e.stopPropagation(); handleToggleSet(setIndex) }}
+                aria-label={set.completed ? `Set ${setIndex + 1} done, tap to undo` : `Mark set ${setIndex + 1} done`}
+                aria-pressed={set.completed}
               >
-                {set.completed ? '✓' : ''}
+                {set.completed && <Check strokeWidth={3} aria-hidden />}
               </button>
 
               {exercise.sets.length > 1 && (
@@ -529,9 +535,21 @@ export default function ExerciseCard({
               )}
             </div>
 
-            {prFlashSetId === set.id && (
-              <div className="pr-flash">New PR</div>
-            )}
+            <AnimatePresence>
+              {prFlashSetId === set.id && (
+                <motion.span
+                  key="pr"
+                  className="pr-chip"
+                  role="status"
+                  initial={{ opacity: 0, scale: 0.6 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, transition: { duration: 0.2 } }}
+                  transition={spring.reward}
+                >
+                  New PR
+                </motion.span>
+              )}
+            </AnimatePresence>
 
             {/* Inline Rest Timer */}
             {activeRestTimer &&

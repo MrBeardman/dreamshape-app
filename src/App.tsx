@@ -2,6 +2,7 @@ import { AnimatePresence } from 'motion/react'
 import Sheet from './components/ui/Sheet'
 import PageView from './components/ui/PageView'
 import Toast from './components/ui/Toast'
+import { getTotalXp } from './lib/xp'
 import { useState, useEffect } from 'react'
 import { getSessionUser, signOut, forgetUser } from './lib/auth'
 import { onUnauthorized } from './lib/api'
@@ -835,6 +836,7 @@ function App() {
                         onJustFinish={handleJustFinish}
                         onCancel={() => setShowFinishModal(false)}
                         onCompleteLinkedHabit={(habitId) => setHabitStatus(habitId, todayISO(), 'done')}
+                        xpBefore={getTotalXp(habits, habitCompletions, workoutLogs, runLogs, todayISO(), userProfile.xpStartDate).totalXp}
                       />
                     )
                   })()}

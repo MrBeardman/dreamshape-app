@@ -402,10 +402,15 @@
   grid-template-columns: 40px 1fr 40px 24px;
 }
 
-.workout-view .set-row.completed {
-  background: color-mix(in srgb, var(--positive) 8%, transparent);
-  outline: 1px solid color-mix(in srgb, var(--positive) 22%, transparent);
+/* M5: a completed set takes the gold tint over 160ms; no bounce (tens per session) */
+.workout-view .set-row {
+  transition: background-color 160ms var(--ease-out), outline-color 160ms var(--ease-out);
+  outline: 1px solid transparent;
   outline-offset: -1px;
+}
+.workout-view .set-row.completed {
+  background: var(--gold-soft);
+  outline-color: color-mix(in srgb, var(--gold) 28%, transparent);
 }
 
 .workout-view .set-row.completed .set-input {
@@ -526,6 +531,36 @@
   border-color: var(--gold);
   color: var(--gold-ink);
 }
+.check-btn svg { width: 16px; height: 16px; transition: scale 160ms var(--ease-out); }
+@starting-style {
+  .check-btn.completed svg { scale: 0.9; }
+}
+
+/* ===== Finish reward line (M7) ===== */
+.finish-reward {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  margin-bottom: 20px;
+  border-radius: var(--radius-lg);
+  background: var(--grad-hero), var(--bg-2);
+  border: 1px solid var(--line-strong);
+}
+.finish-reward-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.finish-reward-line { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.finish-reward-xp {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: var(--font-semibold);
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+}
+.finish-reward-rank { font-size: var(--text-caption); color: var(--text-2); }
+.finish-reward-bar { height: 6px; border-radius: var(--radius-full); background: var(--bg-3); overflow: hidden; }
+.finish-reward-fill { display: block; height: 100%; background: var(--grad-gold); transform-origin: left center; }
 
 /* Remove-set button — aligned in col 5 */
 .remove-set-btn {
@@ -857,30 +892,46 @@
   .rest-settings-bar { margin-left: 20px; margin-right: 20px; }
 }
 
-/* ===== PR FLASH ===== */
-.pr-flash {
+/* ===== PR (M6): one gold sheen across the card, plus a chip that springs in ===== */
+.workout-view .workout-exercise { position: relative; }
+.pr-sheen {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: var(--gold, var(--gold));
-  color: var(--gold-ink);
-  padding: 4px 14px;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+.pr-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 40%, rgba(247, 215, 116, 0.35) 50%, transparent 60%) no-repeat;
+  background-size: 250% 100%;
+  background-position: 150% 0;
+  animation: prSheen 900ms var(--ease-in-out) 1 forwards;
+}
+@keyframes prSheen {
+  to { background-position: -50% 0; }
+}
+.pr-chip {
+  position: absolute;
+  top: 0;
+  right: 56px;
+  translate: 0 -55%;
+  z-index: 2;
+  padding: 3px 10px;
   border-radius: var(--radius-full);
+  background: var(--grad-gold);
+  box-shadow: var(--gold-edge);
+  color: var(--gold-ink);
   font-size: var(--text-caption);
   font-weight: var(--font-semibold);
-  pointer-events: none;
-  z-index: 10;
   white-space: nowrap;
-  animation: prFlash 2.5s ease forwards;
+  pointer-events: none;
 }
-
-@keyframes prFlash {
-  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
-  15%  { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
-  30%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  75%  { opacity: 1; }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.95); }
+@media (prefers-reduced-motion: reduce) {
+  .pr-sheen { display: none; }
 }
 
 /* ===== CREATE EXERCISE INLINE ===== */

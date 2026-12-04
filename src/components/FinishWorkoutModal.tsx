@@ -3,6 +3,11 @@ import Button from './ui/Button'
 import type { Exercise, ExerciseLog, WorkoutLog, Habit, HabitCompletion } from '../types'
 import { getHabitStatus, isHabitDueOnDate, todayISO } from '../lib/habits'
 import Sheet from './ui/Sheet'
+import CountUp from './ui/CountUp'
+import Medallion from './ui/Medallion'
+import { motion } from 'motion/react'
+import { getRankForXp, getWorkoutXp } from '../lib/xp'
+import { ease } from '../lib/motion'
 
 interface FinishWorkoutModalProps {
   originalTemplateName: string | null
@@ -25,6 +30,8 @@ interface FinishWorkoutModalProps {
   onJustFinish: () => void
   onCancel: () => void
   onCompleteLinkedHabit?: (habitId: string) => void
+  /** Total XP before this workout, for the reward line (rank, bar). */
+  xpBefore?: number
 }
 
 function formatDuration(seconds: number): string {
@@ -53,6 +60,7 @@ export default function FinishWorkoutModal({
   onJustFinish,
   onCancel,
   onCompleteLinkedHabit,
+  xpBefore,
 }: FinishWorkoutModalProps) {
   // Detect if a habit is linked to this workout's template and still pending today
   const linkedHabit = useMemo(() => {
@@ -90,6 +98,15 @@ export default function FinishWorkoutModal({
         .reduce((s2, set) => s2 + set.weight * set.reps, 0),
     0
   )
+
+  // XP this workout adds: finish XP plus any PR bonus, measured against history
+  const xpGain = useMemo(() => {
+    const draft: WorkoutLog = { id: 'draft', templateName: originalTemplateName ?? 'Workout', date: new Date().toISOString(), exercises: exerciseLogs, duration }
+    return getWorkoutXp([...workoutLogs, draft]).totalXp - getWorkoutXp(workoutLogs).totalXp
+  }, [workoutLogs, exerciseLogs, duration, originalTemplateName])
+  const rankBefore = xpBefore != null ? getRankForXp(xpBefore) : null
+  const rankAfter = xpBefore != null ? getRankForXp(xpBefore + xpGain) : null
+  const rankedUp = !!rankBefore && !!rankAfter && rankAfter.rankIndex > rankBefore.rankIndex
 
   // Progressive overload suggestions — double progression: only recommend adding weight
   // once ALL working sets at the current weight have hit the rep target for TWO
@@ -212,28 +229,60 @@ export default function FinishWorkoutModal({
         {/* Workout Summary */}
         <div className="workout-summary-stats">
           <div className="summary-stat">
-            <span className="summary-stat-value">{formatDuration(duration)}</span>
+            <span className="summary-stat-value"><CountUp value={duration} format={v => formatDuration(Math.round(v))} /></span>
             <span className="summary-stat-label">Duration</span>
           </div>
           <div className="summary-stat">
-            <span className="summary-stat-value">{exerciseLogs.length}</span>
+            <span className="summary-stat-value"><CountUp value={exerciseLogs.length} delay={0.06} /></span>
             <span className="summary-stat-label">Exercises</span>
           </div>
           <div className="summary-stat">
-            <span className="summary-stat-value">{completedSets}</span>
+            <span className="summary-stat-value"><CountUp value={completedSets} delay={0.12} /></span>
             <span className="summary-stat-label">Sets</span>
           </div>
           {totalVolume > 0 && (
             <div className="summary-stat">
               <span className="summary-stat-value">
-                {totalVolume >= 1000
-                  ? `${(totalVolume / 1000).toFixed(1)}t`
-                  : `${totalVolume}kg`}
+                <CountUp
+                  value={totalVolume}
+                  delay={0.18}
+                  format={v => (totalVolume >= 1000 ? `${(v / 1000).toFixed(1)} t` : `${Math.round(v)} kg`)}
+                />
               </span>
               <span className="summary-stat-label">Volume</span>
             </div>
           )}
         </div>
+
+        {/* Reward line (M7): XP counts up, the bar fills from where it was, the medallion flips on a new rank */}
+        {rankBefore && rankAfter && xpGain > 0 && (
+          <div className="finish-reward">
+            <Medallion
+              key={rankAfter.rank.id}
+              mark={rankAfter.rank.mark}
+              medal={rankAfter.rank.medal}
+              size={52}
+              flip={rankedUp}
+              title={`${rankAfter.rank.name} rank`}
+            />
+            <div className="finish-reward-main">
+              <p className="finish-reward-line">
+                <span className="finish-reward-xp">+<CountUp value={xpGain} delay={0.24} /> XP</span>
+                {rankedUp ? <span className="finish-reward-rank">New rank: {rankAfter.rank.name}</span> : <span className="finish-reward-rank">{rankAfter.rank.name}</span>}
+              </p>
+              {rankAfter.nextRank && (
+                <div className="finish-reward-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(rankAfter.progressRatio * 100)} aria-label={`Progress to ${rankAfter.nextRank.name}`}>
+                  <motion.span
+                    className="finish-reward-fill"
+                    initial={{ scaleX: rankedUp ? 0 : rankBefore.progressRatio }}
+                    animate={{ scaleX: rankAfter.progressRatio }}
+                    transition={{ duration: 0.7, delay: 0.3, ease: ease.out }}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Changes summary — only when template was modified */}
         {isFromTemplate && hasChanges && (
