@@ -173,6 +173,10 @@
   color: var(--text-1);
 }
 .habit-log-checkbox input[type="checkbox"] {
+  /* the global input reset (appearance: none) left this box invisible */
+  -webkit-appearance: auto;
+  appearance: auto;
+  margin: 0;
   width: 16px;
   height: 16px;
   accent-color: var(--positive);

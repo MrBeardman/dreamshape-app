@@ -80,6 +80,9 @@ function App() {
   const [authLoading, setAuthLoading] = useState(true)
   const [syncService, setSyncService] = useState<SyncService | null>(null)
   const [isSyncing, setIsSyncing] = useState(false)
+  // First sign-in on this device: nothing cached yet, so hold Home until the first load lands
+  // instead of flashing the empty state ("No habits due today") and a nameless greeting.
+  const [awaitingFirstSync, setAwaitingFirstSync] = useState(false)
   const [lastSyncTime, setLastSyncTime] = useState<Date | null>(null)
 
   const [userProfile, setUserProfile] = useState<UserProfile>(() => {
@@ -186,10 +189,13 @@ function App() {
       console.error('Initial sync failed:', error)
     } finally {
       setIsSyncing(false)
+      setAwaitingFirstSync(false)
     }
   }
 
   const startSession = (authUser: AuthUser) => {
+    const nothingCached = !userProfile.name && templates.length === 0 && workoutLogs.length === 0 && habits.length === 0
+    setAwaitingFirstSync(nothingCached)
     setUser(authUser)
     const sync = new SyncService(authUser.id)
     setSyncService(sync)
@@ -766,7 +772,7 @@ function App() {
   return (
     <>
     <div className={`app${workoutMinimized && activeWorkout ? ' has-minimized-bar' : ''}`}>
-      {authLoading ? (
+      {authLoading || (user && awaitingFirstSync) ? (
         <div className="loading-screen">
           <h1 className="loading-logo"><Wordmark /></h1>
           <p className="loading-text">Loading...</p>
