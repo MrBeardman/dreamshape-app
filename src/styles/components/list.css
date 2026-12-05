@@ -121,7 +121,7 @@ button.ds-list-row:active, a.ds-list-row:active { background: var(--bg-2); }
   font-size: var(--text-caption);
   font-weight: var(--font-semibold);
   white-space: nowrap;
-  transition: color var(--duration-fast) var(--ease-out);
+  transition: color var(--duration-base) var(--ease-out);
 }
 .seg-btn.active { color: var(--text-1); }
 @media (hover: hover) and (pointer: fine) {
