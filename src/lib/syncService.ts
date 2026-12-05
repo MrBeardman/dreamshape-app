@@ -1,3 +1,4 @@
+import { DEFAULT_EXERCISES } from '../data/defaultExercises'
 import { api } from './api'
 import type { WorkoutTemplate, WorkoutLog, UserProfile, WeightEntry, RunLog, Habit, HabitCompletion, HabitCompletionStatus } from '../types'
 
@@ -36,10 +37,15 @@ export class SyncService {
       const localWeightEntries = this.getLocalWeightEntries()
       const localRunLogs = this.getLocalRunLogs()
 
-      if (localProfile) await this.updateProfile(localProfile)
+      // A fresh device only holds the built-in defaults: an unnamed profile and the
+      // stock exercise list. Uploading those (one request per exercise) held a new
+      // login on the loading screen for seconds and could overwrite the real
+      // profile with a blank one. Only data the user actually made is migrated.
+      const builtIn = new Set(DEFAULT_EXERCISES.map(e => e.name))
+      if (localProfile?.name) await this.updateProfile(localProfile)
       for (const template of localTemplates) await this.createTemplate(template)
       for (const workout of localWorkouts) await this.createWorkout(workout)
-      for (const exercise of localExercises) await this.createCustomExercise(exercise)
+      for (const exercise of localExercises) if (!builtIn.has(exercise.name)) await this.createCustomExercise(exercise)
       for (const entry of localWeightEntries) await this.upsertWeightEntry(entry)
       for (const run of localRunLogs) await this.createRunLog(run)
 
