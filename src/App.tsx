@@ -3,7 +3,7 @@ import Sheet from './components/ui/Sheet'
 import PageView, { STILL, type PageMove } from './components/ui/PageView'
 import Toast from './components/ui/Toast'
 import { getTotalXp } from './lib/xp'
-import { useState, useEffect, useLayoutEffect, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef, startTransition } from 'react'
 import { getSessionUser, signOut, forgetUser } from './lib/auth'
 import { onUnauthorized } from './lib/api'
 import { SyncService } from './lib/syncService'
@@ -32,6 +32,7 @@ import { useConfirm } from './hooks/useConfirm'
 import { useWorkoutTimer } from './hooks/useWorkoutTimer'
 import Button from './components/ui/Button'
 import Wordmark from './components/ui/Wordmark'
+import HomeSkeleton from './components/HomeSkeleton'
 import { requestNotificationPermission, scheduleRestNotification, cancelRestNotification } from './lib/notifications'
 
 type View = 'dashboard' | 'exercises' | 'start' | 'history' | 'profile'
@@ -104,6 +105,10 @@ function App() {
   const [isManagingHabits, setIsManagingHabits] = useState(false)
   const [selectedTemplate, setSelectedTemplate] = useState<WorkoutTemplate | null>(null)
   const [currentView, setCurrentView] = useState<View>('dashboard')
+  // The nav answers at once (pill glides on the tap); the page itself renders as a
+  // transition, so a heavy tab (Profile) is built without freezing the old tab's
+  // exit or the pill mid-glide.
+  const [navView, setNavView] = useState<View>('dashboard')
   // Tab switches move along the nav's axis and start the new tab at the top;
   // the old tab is offset by the scroll jump so it fades out where it was.
   const [pageMove, setPageMove] = useState<PageMove>(STILL)
@@ -111,9 +116,12 @@ function App() {
   const navigate = (view: View) => {
     const sc = pageScroller()
     if (view === currentView) { sc?.scrollTo({ top: 0, behavior: 'smooth' }); return }
-    setPageMove({ dir: Math.sign(TAB_ORDER.indexOf(view) - TAB_ORDER.indexOf(currentView)), dy: -(sc?.scrollTop ?? 0) })
-    resetScroll.current = true
-    setCurrentView(view)
+    setNavView(view)
+    startTransition(() => {
+      setPageMove({ dir: Math.sign(TAB_ORDER.indexOf(view) - TAB_ORDER.indexOf(currentView)), dy: -(sc?.scrollTop ?? 0) })
+      resetScroll.current = true
+      setCurrentView(view)
+    })
   }
   useLayoutEffect(() => {
     if (!resetScroll.current) return
@@ -799,7 +807,7 @@ function App() {
   return (
     <>
     <div className={`app${workoutMinimized && activeWorkout ? ' has-minimized-bar' : ''}`}>
-      {authLoading || (user && awaitingFirstSync) ? (
+      {authLoading ? (
         <div className="loading-screen">
           <h1 className="loading-logo"><Wordmark /></h1>
           <p className="loading-text">Loading...</p>
@@ -809,7 +817,7 @@ function App() {
       ) : (
         <>
           {!activeWorkout && !selectedWorkout && !isCreating && !isManagingHabits && (
-            <SidebarNav currentView={currentView} onNavigate={navigate} userName={displayName(userProfile, user?.email)} userProfile={userProfile} />
+            <SidebarNav currentView={navView} onNavigate={navigate} userName={displayName(userProfile, user?.email)} userProfile={userProfile} />
           )}
 
           <div className="desktop-main">
@@ -817,7 +825,12 @@ function App() {
               {user && <SyncIndicator isSyncing={isSyncing} lastSyncTime={lastSyncTime} />}
 
               <AnimatePresence mode="popLayout" initial={false}>
-              {activeWorkout && !showResumePrompt && !workoutMinimized ? (
+              {awaitingFirstSync ? (
+                // New device, nothing cached: hold Home's shape until the first sync lands, then crossfade.
+                <PageView key="boot" kind="fade">
+                  <HomeSkeleton />
+                </PageView>
+              ) : activeWorkout && !showResumePrompt && !workoutMinimized ? (
                 <PageView key="workout" kind="fade">
                   <WorkoutView
                     activeWorkout={activeWorkout}
@@ -968,7 +981,7 @@ function App() {
                   )}
 
                   </AnimatePresence>
-                  <BottomNav currentView={currentView} onNavigate={navigate} />
+                  <BottomNav currentView={navView} onNavigate={navigate} />
                 </PageView>
               ) : isCreating ? (
                 <PageView key="create" kind="push">

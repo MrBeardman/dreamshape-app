@@ -11,6 +11,8 @@ export const ease = {
   drawer: [0.32, 0.72, 0, 1],
   /** Something moving on screen from A to B. */
   inOut: [0.77, 0, 0.175, 1],
+  /** Light sweeps (gold wash, shimmer): easeInOutCubic, soft at both ends so a colour band never flashes. */
+  sweep: [0.65, 0, 0.35, 1],
 } as const
 
 /** Seconds. Mirrors --duration-* in variables.css. */

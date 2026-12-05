@@ -35,3 +35,78 @@
 @media (prefers-reduced-motion: reduce) {
   .skel::after { animation: none; }
 }
+
+/* ----- Stagger containers: direct children fade + rise in, 45ms apart -----
+   Use on any list or column of sections. Runs on insertion only, so a row
+   that arrives later (data landed, item added) eases in too. `backwards`
+   fill: the start state holds through the delay, nothing lingers after.
+   --stagger-base offsets a nested list behind its parent section. */
+:is(.stagger, .ds-list) > * {
+  animation: revealIn var(--duration-reveal) var(--ease-out) backwards;
+  animation-delay: calc(var(--stagger-base, 0ms) + var(--i, 0) * var(--stagger));
+}
+:is(.stagger, .ds-list) > :nth-child(1) { --i: 0; }
+:is(.stagger, .ds-list) > :nth-child(2) { --i: 1; }
+:is(.stagger, .ds-list) > :nth-child(3) { --i: 2; }
+:is(.stagger, .ds-list) > :nth-child(4) { --i: 3; }
+:is(.stagger, .ds-list) > :nth-child(5) { --i: 4; }
+:is(.stagger, .ds-list) > :nth-child(6) { --i: 5; }
+:is(.stagger, .ds-list) > :nth-child(7) { --i: 6; }
+:is(.stagger, .ds-list) > :nth-child(8) { --i: 7; }
+:is(.stagger, .ds-list) > :nth-child(9) { --i: 8; }
+:is(.stagger, .ds-list) > :nth-child(n+10) { --i: 9; }
+/* Lists nested in a section start a beat after it */
+.ds-list { --stagger-base: 60ms; }
+/* An element placed by hand in the order: style="--i: 3" */
+.reveal {
+  animation: revealIn var(--duration-reveal) var(--ease-out) backwards;
+  animation-delay: calc(var(--stagger-base, 0ms) + var(--i, 0) * var(--stagger));
+}
+
+/* ----- Odometer digits (ui/Odometer.tsx) ----- */
+.odo { display: inline-flex; height: 1.2em; line-height: 1.2em; vertical-align: -0.25em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.odo-col {
+  display: inline-block;
+  height: 1.2em;
+  line-height: 1.2em;
+  overflow: hidden;
+  /* soft top/bottom edges, so a rolling digit dissolves rather than being cut */
+  mask-image: linear-gradient(transparent 0, #000 8%, #000 92%, transparent 100%);
+}
+.odo-strip {
+  display: block;
+  text-align: center;
+  transition: transform var(--duration-spring) var(--ease-spring);
+}
+.odo-sym { display: inline-block; height: 1.2em; line-height: 1.2em; }
+
+/* ----- Crossfading text (ui/CrossfadeText.tsx) ----- */
+.xfade { display: inline-grid; }
+.xfade > .xfade-item { grid-area: 1 / 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.stagger, .ds-list) > *, .reveal { animation-name: fadeIn; }
+  .odo-strip { transition: none; }
+}
+
+/* Boot skeleton (HomeSkeleton) */
+.boot-skel .today-habit-hit { cursor: default; }
+.boot-skel-rows { display: flex; flex-direction: column; gap: 8px; }
+.boot-skel .home-section-head { margin-bottom: var(--space-3); }
+
+/* The boot screens fade in rather than pop: the wordmark only after 200ms, so a
+   fast session check shows nothing at all. */
+.loading-screen > * { animation: fadeIn 300ms var(--ease-out) 200ms backwards; }
+.boot-skel { animation: fadeIn 240ms var(--ease-out) backwards; }
+
+/* Profile sections enter in reading order (same order as the mobile column) */
+.p-rank { --i: 0; } .p-ach { --i: 1; } .p-training { --i: 2; } .p-gym { --i: 3; }
+.p-progress { --i: 4; } .p-weight { --i: 5; } .p-life { --i: 6; } .p-settings { --i: 7; }
+
+/* Habit heatmap: cells fade in along the diagonal, top-left first */
+.habit-heatmap-grid .heatmap-day {
+  animation: cellIn 380ms var(--ease-out) backwards;
+  animation-delay: calc(260ms + var(--d, 0) * 22ms);
+}
+@keyframes cellIn { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .habit-heatmap-grid .heatmap-day { animation-name: fadeIn; } }

@@ -517,7 +517,6 @@
   border-radius: 3px;
   background: var(--grad-gold);
   transform-origin: left center;
-  transition: transform 800ms var(--ease-out);
 }
 
 .rank-card-meta {
@@ -597,7 +596,7 @@
   place-items: center;
 }
 .target-ring svg { position: absolute; inset: 0; }
-.target-ring-fill { transition: stroke-dashoffset 800ms var(--ease-out); }
+
 .target-ring-value .num { font-size: 1.5rem; color: var(--text-1); }
 .target-ring-goal { font-size: var(--text-caption); color: var(--text-3); }
 

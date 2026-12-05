@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion, type PanInfo } from 'motion/react'
 import { ease, spring } from '../lib/motion'
+import CrossfadeText from './ui/CrossfadeText'
 import Button from './ui/Button'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import type { WorkoutLog } from '../types'
@@ -88,7 +89,7 @@ export default function WorkoutCalendarView({ workoutLogs, onOpenWorkout, onDele
       <div className="calendar-month-nav">
         <Button variant="icon" onClick={() => changeMonth(-1)} aria-label="Previous month"><ChevronLeft aria-hidden /></Button>
         <span className="calendar-month-label">
-          {monthAnchor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+          <CrossfadeText text={monthAnchor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })} />
         </span>
         <Button variant="icon" onClick={() => changeMonth(1)} disabled={monthOffset >= 0} aria-label="Next month">
           <ChevronRight aria-hidden />
@@ -151,7 +152,7 @@ export default function WorkoutCalendarView({ workoutLogs, onOpenWorkout, onDele
         </p>
       )}
 
-      <AnimatePresence initial={false}>
+      <AnimatePresence initial={false} mode="wait">
       {selectedWorkout && (() => {
         const w = selectedWorkout
         const vol = w.exercises.reduce((sum, ex) => sum + ex.sets.reduce((s, set) => s + set.weight * set.reps, 0), 0)

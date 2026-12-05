@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from 'react'
 import Button from './ui/Button'
-import { Check, MoreVertical, X } from 'lucide-react'
+import { MoreVertical, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { spring } from '../lib/motion'
+import { dur, ease, spring } from '../lib/motion'
 import type { ExerciseLog } from '../types'
 
 interface ExerciseCardProps {
@@ -152,9 +152,13 @@ export default function ExerciseCard({
     onUpdateSet(exerciseIndex, setIndex, 'weight', -exercise.sets[setIndex].weight)
   }
 
+  // The tilted gold wash across a set row when it is ticked (same as Home's habit rows)
+  const [wash, setWash] = useState<{ id: string; n: number } | null>(null)
+
   const handleToggleSet = (setIndex: number) => {
     const set = exercise.sets[setIndex]
     const value = isTimeMode ? set.reps : set.weight
+    if (!set.completed) setWash({ id: set.id, n: Date.now() })
     if (!set.completed && value > 0 && pr > 0 && value > pr) {
       setPrFlashSetId(set.id)
       setTimeout(() => setPrFlashSetId(null), 2500)
@@ -462,6 +466,20 @@ export default function ExerciseCard({
         return (
           <div key={set.id} style={{ position: 'relative' }}>
             <div className={`set-row ${set.completed ? 'completed' : ''} ${isTimeMode ? 'time-mode' : ''}`}>
+              <span className="set-row-washclip" aria-hidden>
+                <AnimatePresence>
+                  {wash?.id === set.id && (
+                    <motion.span
+                      key={wash.n}
+                      className="today-habit-wash"
+                      initial={{ x: '-110%', opacity: 0 }}
+                      animate={{ x: '230%', opacity: [0, 1, 1, 0] }}
+                      transition={{ duration: 0.8, ease: ease.sweep, opacity: { duration: 0.8, times: [0, 0.15, 0.6, 1] } }}
+                      onAnimationComplete={() => setWash(w => (w?.n === wash.n ? null : w))}
+                    />
+                  )}
+                </AnimatePresence>
+              </span>
               <button
                 className={`set-number-badge ${setType}`}
                 onClick={(e) => { e.stopPropagation(); onToggleSetType(exerciseIndex, setIndex) }}
@@ -516,14 +534,32 @@ export default function ExerciseCard({
                 </>
               )}
 
-              <button
+              <motion.button
                 className={`check-btn ${set.completed ? 'completed' : ''}`}
                 onClick={(e) => { e.stopPropagation(); handleToggleSet(setIndex) }}
                 aria-label={set.completed ? `Set ${setIndex + 1} done, tap to undo` : `Mark set ${setIndex + 1} done`}
                 aria-pressed={set.completed}
+                initial={false}
+                // Same pop as a habit tick: dips, then springs from rest with ~12% overshoot
+                animate={set.completed ? { scale: [0.8, 1] } : { scale: [0.95, 1] }}
+                transition={set.completed ? spring.pop : spring.soft}
               >
-                {set.completed && <Check strokeWidth={3} aria-hidden />}
-              </button>
+                <motion.span
+                  className="check-btn-fill"
+                  aria-hidden
+                  initial={false}
+                  animate={{ opacity: set.completed ? 1 : 0, scale: set.completed ? 1 : 0.6 }}
+                  transition={set.completed ? spring.pop : { duration: dur.base, ease: ease.out }}
+                />
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <motion.path
+                    d="M3.5 8.5l3 3 6-7"
+                    initial={false}
+                    animate={{ pathLength: set.completed ? 1 : 0, opacity: set.completed ? 1 : 0 }}
+                    transition={set.completed ? { duration: 0.3, ease: ease.out, delay: 0.08 } : { duration: dur.fast, ease: ease.out }}
+                  />
+                </svg>
+              </motion.button>
 
               {exercise.sets.length > 1 && (
                 <button

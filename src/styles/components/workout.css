@@ -389,6 +389,7 @@
 }
 
 .workout-view .set-row {
+  position: relative;
   display: grid;
   grid-template-columns: 40px 1fr 1fr 40px 24px;
   gap: 6px;
@@ -514,7 +515,7 @@
   color: var(--text-3);
   font-size: 1rem;
   cursor: pointer;
-  transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base), opacity var(--transition-base), transform var(--transition-base);
+  transition: border-color var(--transition-base), color var(--transition-base);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -526,15 +527,15 @@
   color: var(--gold);
 }
 
+.check-btn { position: relative; }
 .check-btn.completed {
-  background: var(--gold);
   border-color: var(--gold);
   color: var(--gold-ink);
 }
-.check-btn svg { width: 16px; height: 16px; transition: scale 160ms var(--ease-out); }
-@starting-style {
-  .check-btn.completed svg { scale: 0.9; }
-}
+/* Gold fill is a layer that pops in (ExerciseCard), so the colour never hard-swaps */
+.check-btn-fill { position: absolute; inset: -1px; border-radius: inherit; background: var(--gold); }
+.check-btn svg { position: relative; width: 16px; height: 16px; }
+.set-row-washclip { position: absolute; inset: 0; overflow: hidden; pointer-events: none; border-radius: inherit; }
 
 /* ===== Finish reward line (M7) ===== */
 .finish-reward {

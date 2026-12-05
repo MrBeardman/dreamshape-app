@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
+import CountUp from './ui/CountUp'
+import SwapFade from './ui/SwapFade'
 import type { WorkoutLog, WeightEntry, RunLog } from '../types'
 import WeightTrackerSheet from './WeightTrackerSheet'
 import RunsView from './RunsView'
@@ -54,7 +56,7 @@ export default function WorkoutsView({
   }
 
   return (
-    <div className="workouts-view">
+    <div className="workouts-view stagger">
       <AnimatePresence>
       {showWeightTracker && (
         <WeightTrackerSheet
@@ -83,27 +85,28 @@ export default function WorkoutsView({
         ]}
       />
 
+      <SwapFade k={tab}>
       {tab === 'runs' ? (
         <RunsView runLogs={runLogs} onDeleteRun={onDeleteRun} />
       ) : (
-        <div className="history-layout">
+        <div className="history-layout stagger" style={{ '--stagger-base': '90ms' } as CSSProperties}>
           {workoutLogs.length > 0 && (
             <dl className="history-stats">
               <div>
-                <dd className="history-stat-num">{workoutLogs.length}</dd>
+                <dd className="history-stat-num"><CountUp value={workoutLogs.length} delay={0.1} /></dd>
                 <dt>Workouts</dt>
               </div>
               <div>
                 <dd className="history-stat-num">
-                  {workoutLogs.filter(w => {
+                  <CountUp delay={0.14} value={workoutLogs.filter(w => {
                     const weekAgo = new Date(); weekAgo.setDate(weekAgo.getDate() - 7)
                     return new Date(w.date) >= weekAgo
-                  }).length}
+                  }).length} />
                 </dd>
                 <dt>Last 7 days</dt>
               </div>
               <div>
-                <dd className="history-stat-num">{Math.round(workoutLogs.reduce((sum, w) => sum + w.duration, 0) / 3600)}<span className="history-stat-unit">h</span></dd>
+                <dd className="history-stat-num"><CountUp delay={0.18} value={Math.round(workoutLogs.reduce((sum, w) => sum + w.duration, 0) / 3600)} /><span className="history-stat-unit">h</span></dd>
                 <dt>Trained</dt>
               </div>
             </dl>
@@ -125,7 +128,7 @@ export default function WorkoutsView({
             )}
           </div>
 
-          <div className="history-side">
+          <div className="history-side stagger">
             {recent.length > 0 && (
               <section aria-labelledby="history-recent-title">
                 <h3 className="history-section-title" id="history-recent-title">Recent</h3>
@@ -173,6 +176,7 @@ export default function WorkoutsView({
           </div>
         </div>
       )}
+      </SwapFade>
 
       <AnimatePresence>{confirmDialogProps && <ConfirmDialog key="confirm" {...confirmDialogProps} />}</AnimatePresence>
     </div>

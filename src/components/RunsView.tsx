@@ -1,4 +1,6 @@
 import type { RunLog } from '../types'
+import { motion } from 'motion/react'
+import { dur, ease, spring } from '../lib/motion'
 import Button from './ui/Button'
 import { Trash2 } from 'lucide-react'
 import { List, ListRow } from './ui/List'
@@ -48,9 +50,22 @@ function PaceTrend({ runs }: { runs: RunLog[] }) {
       </div>
       <div className="runs-trend-plot">
       <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="runs-trend-svg" aria-hidden>
-        <polyline points={pts.map(p => p.join(',')).join(' ')} fill="none" stroke="var(--steel)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        {/* Pace traces in left to right; the best run's dot pops when the line reaches it */}
+        <motion.polyline
+          points={pts.map(p => p.join(',')).join(' ')} fill="none" stroke="var(--steel)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"
+          initial={{ pathLength: 0, opacity: 0 }}
+          animate={{ pathLength: 1, opacity: 1 }}
+          transition={{ pathLength: { duration: dur.chart, ease: ease.out, delay: 0.15 }, opacity: { duration: 0.15, delay: 0.15 } }}
+        />
       </svg>
-      <span className="runs-trend-dot" style={{ left: `${(pts[best][0] / w) * 100}%`, top: `${(pts[best][1] / h) * 100}%` }} aria-hidden />
+      <motion.span
+        className="runs-trend-dot"
+        style={{ left: `${(pts[best][0] / w) * 100}%`, top: `${(pts[best][1] / h) * 100}%` }}
+        initial={{ opacity: 0, scale: 0.4 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ ...spring.pop, delay: 0.15 + dur.chart * 0.6 * (best / (pts.length - 1)) }}
+        aria-hidden
+      />
       </div>
     </div>
   )
@@ -60,7 +75,7 @@ export default function RunsView({ runLogs, onDeleteRun }: RunsViewProps) {
   const sorted = [...runLogs].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
 
   return (
-    <div className="runs-view">
+    <div className="runs-view stagger">
       {sorted.length === 0 ? (
         <div className="runs-empty">
           <p>No runs yet. Log one from Home and it shows up here with its pace.</p>

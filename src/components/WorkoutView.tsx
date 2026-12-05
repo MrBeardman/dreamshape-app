@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, type CSSProperties } from 'react'
 import Button from './ui/Button'
 import { Minus, X } from 'lucide-react'
 import type { ActiveWorkout, WorkoutLog } from '../types'
@@ -237,7 +237,7 @@ export default function WorkoutView({
       </div>
 
 
-      <div className="workout-exercises">
+      <div className="workout-exercises stagger" style={{ '--stagger-base': '90ms' } as CSSProperties}>
           {activeWorkout.exercises.length === 0 && (
             <div className="empty-workout-state">
               <p>No exercises yet. Add your first exercise below!</p>

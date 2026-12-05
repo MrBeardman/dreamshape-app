@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import Button from './ui/Button'
 import { Check, ChevronLeft, Pencil, Trash2, X } from 'lucide-react'
 import type { WorkoutLog } from '../types'
@@ -52,7 +52,7 @@ export default function WorkoutDetailView({ workout, onBack, onDelete, onUpdateD
   }
 
   return (
-    <div className="workout-detail-view">
+    <div className="workout-detail-view stagger">
       <div className="workout-detail-header">
         <Button variant="ghost" className="view-back" icon={<ChevronLeft aria-hidden />} onClick={onBack}>History</Button>
         <h2>{workout.templateName}</h2>
@@ -106,7 +106,7 @@ export default function WorkoutDetailView({ workout, onBack, onDelete, onUpdateD
         </div>
       </div>
 
-      <div className="workout-exercises">
+      <div className="workout-exercises stagger" style={{ '--stagger-base': '90ms' } as CSSProperties}>
         {workout.exercises.map((exerciseLog) => (
           <div key={exerciseLog.exerciseId} className="workout-exercise">
             <h3 className="exercise-title">{exerciseLog.exerciseName}</h3>

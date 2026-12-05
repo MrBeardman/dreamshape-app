@@ -192,7 +192,7 @@ export default function HabitManagementView({ habits, habitCompletions, template
 
   if (editing !== null) {
     return (
-      <div className="create-view">
+      <div className="create-view stagger">
         <div className="create-header habit-editor-header">
           <div>
             <Button variant="ghost" className="view-back" icon={<ChevronLeft aria-hidden />} onClick={() => setEditing(null)}>Habits</Button>
@@ -287,7 +287,7 @@ export default function HabitManagementView({ habits, habitCompletions, template
   }
 
   return (
-    <div className="create-view">
+    <div className="create-view stagger">
       <div className="create-header">
         <Button variant="ghost" className="view-back" icon={<ChevronLeft aria-hidden />} onClick={onBack}>Home</Button>
         <div className="create-header-row">

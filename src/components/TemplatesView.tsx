@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import type { WorkoutTemplate, WorkoutLog } from '../types'
 import { typicalDurationMinutes } from '../lib/exerciseStats'
 import Button from './ui/Button'
@@ -21,7 +22,7 @@ export default function TemplatesView({
   onStartWorkout,
 }: TemplatesViewProps) {
   return (
-    <div className="main-view">
+    <div className="main-view stagger">
       <div className="quick-start">
         <div>
           <h2>Templates</h2>
@@ -34,7 +35,7 @@ export default function TemplatesView({
         </Button>
       </div>
 
-      <div className="templates-list">
+      <div className="templates-list stagger" style={{ '--stagger-base': '90ms' } as CSSProperties}>
         {templates.map(template => {
           const minutes = typicalDurationMinutes(workoutLogs, template.name)
           return (

@@ -193,7 +193,7 @@ export default function CreateTemplateView({
   }
 
   return (
-    <div className="create-view">
+    <div className="create-view stagger">
       <div className="create-header">
         <Button variant="ghost" className="view-back" icon={<ChevronLeft aria-hidden />} onClick={onCancel}>
           Templates

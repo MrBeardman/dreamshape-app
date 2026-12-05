@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, type CSSProperties } from 'react'
 import Button from './ui/Button'
 import Segmented from './ui/Segmented'
 import { ChevronRight, X, Check, Minus } from 'lucide-react'
@@ -13,7 +13,10 @@ import { getAchievements, type Achievement } from '../lib/achievements'
 import { localDateKey } from '../lib/date'
 import { chosenName, displayName } from '../lib/profile'
 import { useChartTheme, tooltipStyle } from '../lib/chartTheme'
-import { AnimatePresence } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
+import CountUp from './ui/CountUp'
+import SwapFade from './ui/SwapFade'
+import { dur, ease, spring, staggerDelay } from '../lib/motion'
 
 interface ProfileViewProps {
   userProfile: UserProfile
@@ -170,6 +173,9 @@ export default function ProfileView({
   }
 
   // ─── Weight helpers ───────────────────────────────────────────────────────────
+
+  const [chartReady, setChartReady] = useState(false)
+  useEffect(() => { const id = window.setTimeout(() => setChartReady(true), 280); return () => window.clearTimeout(id) }, [])
 
   const sortedWeightEntries = useMemo(() =>
     [...weightEntries].sort((a, b) => a.date.localeCompare(b.date)), [weightEntries])
@@ -382,7 +388,7 @@ export default function ProfileView({
 
       <div className="profile-columns">
       <div className="profile-col profile-col--a">
-        <div className="p-rank">
+        <div className="p-rank reveal">
         {/* Rank card: the one hero surface on Profile */}
         <section className="rank-card" aria-label="Rank">
           <div className="rank-card-top">
@@ -396,7 +402,7 @@ export default function ProfileView({
             />
             <div className="rank-card-id">
               <h3 className="rank-card-rank">{displayedRank.rank.name}</h3>
-              <p className="rank-card-xp"><span className="num">{Math.round(displayedRank.totalXp).toLocaleString('en-US')}</span> XP</p>
+              <p className="rank-card-xp"><CountUp value={Math.round(displayedRank.totalXp)} format={fmtInt} delay={0.15} /> XP</p>
             </div>
             {!isEditing && (
               <Button variant="ghost" size="sm" className="rank-card-edit" onClick={() => setIsEditing(true)}>Edit name</Button>
@@ -435,7 +441,12 @@ export default function ProfileView({
               aria-valuenow={Math.round(displayedRank.progressRatio * 100)}
               aria-label={displayedRank.nextRank ? `Progress to ${displayedRank.nextRank.name}` : 'Top rank reached'}
             >
-              <div className="profile-xp-bar-fill" style={{ transform: `scaleX(${displayedRank.nextRank ? displayedRank.progressRatio : 1})` }} />
+              <motion.div
+                className="profile-xp-bar-fill"
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: displayedRank.nextRank ? displayedRank.progressRatio : 1 }}
+                transition={{ ...spring.soft, duration: 0.9, delay: 0.2 }}
+              />
             </div>
             <div className="rank-card-meta">
               <span>
@@ -445,7 +456,7 @@ export default function ProfileView({
               </span>
               <span className="rank-card-next">
                 {displayedRank.nextRank
-                  ? <>{Math.max(0, Math.round(displayedRank.xpForNextRank! - displayedRank.xpIntoRank)).toLocaleString('en-US')} XP to {displayedRank.nextRank.name}</>
+                  ? <><CountUp value={Math.max(0, Math.round(displayedRank.xpForNextRank! - displayedRank.xpIntoRank))} format={fmtInt} delay={0.25} /> XP to {displayedRank.nextRank.name}</>
                   : 'Top rank'}
               </span>
             </div>
@@ -458,7 +469,7 @@ export default function ProfileView({
         </section>
 
         </div>
-        <div className="p-ach">
+        <div className="p-ach reveal">
         {/* Achievements: engraved discs */}
         <section className="profile-section" aria-labelledby="achievements-title">
           <div className="section-head">
@@ -477,22 +488,22 @@ export default function ProfileView({
         </section>
 
         </div>
-        <div className="p-life">
+        <div className="p-life reveal">
         {/* Lifetime Stats */}
         <div className="profile-section">
           <h3 className="section-title">Lifetime stats</h3>
           <div className="stats-list stats-list--grid">
             <div className="stat-item">
               <div className="stat-item-label">Total workouts</div>
-              <div className="stat-item-value">{workoutLogs.length}</div>
+              <div className="stat-item-value"><CountUp value={workoutLogs.length} /></div>
             </div>
             <div className="stat-item">
               <div className="stat-item-label">Total volume</div>
-              <div className="stat-item-value">{(totalVolume / 1000).toFixed(1)} tons</div>
+              <div className="stat-item-value"><CountUp value={totalVolume / 1000} format={v => v.toFixed(1)} /> tons</div>
             </div>
             <div className="stat-item">
               <div className="stat-item-label">Time spent</div>
-              <div className="stat-item-value">{totalHours} hours</div>
+              <div className="stat-item-value"><CountUp value={Number(totalHours)} /> hours</div>
             </div>
             <div className="stat-item">
               <div className="stat-item-label">Favorite exercise</div>
@@ -502,7 +513,7 @@ export default function ProfileView({
         </div>
 
         </div>
-        <div className="p-settings">
+        <div className="p-settings reveal">
         {/* Data & Settings */}
         <div className="profile-section">
           <h3 className="section-title">Data and settings</h3>
@@ -553,27 +564,27 @@ export default function ProfileView({
         </div>
       </div>
       <div className="profile-col profile-col--b">
-        <div className="p-training">
+        <div className="p-training reveal">
         {/* Training: one target ring, the rest as numerals */}
         <section className="training-card" aria-label="Training">
           <TargetRing value={weeklyGoal.count} goal={weeklyGoal.goal} />
           <dl className="training-stats">
             <div>
               <dt>This week</dt>
-              <dd><span className="num">{weeklyGoal.count}</span> of {weeklyGoal.goal}</dd>
+              <dd><CountUp value={weeklyGoal.count} /> of {weeklyGoal.goal}</dd>
             </div>
             <div>
               <dt>Workouts</dt>
-              <dd><span className="num">{workoutLogs.length}</span></dd>
+              <dd><CountUp value={workoutLogs.length} delay={0.04} /></dd>
             </div>
             <div>
               <dt>Per week</dt>
-              <dd><span className="num">{avgPerWeek}</span></dd>
+              <dd><CountUp value={Number(avgPerWeek)} format={v => String(avgPerWeek).includes('.') ? v.toFixed(1) : String(Math.round(v))} delay={0.08} /></dd>
             </div>
             <div>
               <dt>7-day volume</dt>
               <dd>
-                <span className="num">{(volumeDelta.thisWeek / 1000).toFixed(1)}</span> t
+                <CountUp value={volumeDelta.thisWeek / 1000} format={v => v.toFixed(1)} delay={0.12} /> t
                 {volumeDelta.lastWeek > 0 && (
                   <span className="delta">
                     {volumeDelta.thisWeek >= volumeDelta.lastWeek ? '▲' : '▼'}
@@ -586,11 +597,11 @@ export default function ProfileView({
         </section>
 
         </div>
-        <div className="p-gym">
+        <div className="p-gym reveal">
         {/* Gym Progress — dense grid */}
         <div className="profile-section">
-          <div className="profile-cards-grid">
-            <div className="goals-card">
+          <div className="profile-cards-grid stagger">
+            <div className="goals-card stagger" style={{ '--stagger-base': '120ms' } as CSSProperties}>
                 <div className="goals-card-title">Recent PRs <span className="goals-card-subtitle">Last 30 days</span></div>
                 {recentPRs.length === 0 && (
                   <p className="goals-empty-row">
@@ -611,7 +622,7 @@ export default function ProfileView({
             </div>
 
             {strengthTrend.length > 0 && (
-              <div className="goals-card">
+              <div className="goals-card stagger" style={{ '--stagger-base': '120ms' } as CSSProperties}>
                 <div className="goals-card-title">Strength trend <span className="goals-card-subtitle">Best set, this month against last</span></div>
                 {strengthTrend.map(t => {
                   const delta = t.thisMonth - t.lastMonth
@@ -638,7 +649,7 @@ export default function ProfileView({
         </div>
 
         </div>
-        <div className="p-progress">
+        <div className="p-progress reveal">
         {/* Progress charts */}
         <div className="profile-section">
           <h3 className="section-title">Progress</h3>
@@ -665,6 +676,7 @@ export default function ProfileView({
               />
             </div>
 
+            <SwapFade k={calPeriod}>
             {calPeriod === 'year' && (
               <div className="habit-heatmap">
                 <div className="habit-heatmap-grid">
@@ -677,6 +689,7 @@ export default function ProfileView({
                           <button
                             key={day.date}
                             type="button"
+                            style={{ '--d': col + row } as CSSProperties}
                             className={['heatmap-day', `habit-cal-day--${ratioClass(day.ratio)}`, day.isFuture ? 'future' : '', day.isToday ? 'today' : '', selectedDate === day.date ? 'selected' : ''].filter(Boolean).join(' ')}
                             title={day.isFuture ? undefined : day.due > 0 ? `${day.done} of ${day.due} habits done` : 'No habits scheduled'}
                             aria-label={new Date(day.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + (day.due > 0 ? `, ${day.done} of ${day.due} habits done` : '')}
@@ -747,6 +760,7 @@ export default function ProfileView({
                 </div>
               </div>
             )}
+            </SwapFade>
 
             {selectedDate && (() => {
               const dueHabits = getHabitsDueOn(habits, selectedDate)
@@ -802,6 +816,9 @@ export default function ProfileView({
                 options={[{ value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'year', label: 'Year' }]}
               />
             </div>
+            {/* The chart mounts once the page transition is done (Recharts is the heaviest
+                part of Profile); its 180px is held so nothing moves when it lands. */}
+            {!chartReady ? <div style={{ height: 180 }} aria-hidden /> : (
             <ResponsiveContainer width="100%" height={180}>
               <BarChart data={volumeData} margin={{ top: 4, left: 0, right: 4, bottom: 0 }}>
                 <XAxis dataKey="week" stroke={chart.axis} fontSize={11} tickLine={false} axisLine={false} interval={chartPeriod === 'week' ? 0 : 'preserveStartEnd'} minTickGap={8} height={20} />
@@ -811,19 +828,20 @@ export default function ProfileView({
                   cursor={{ fill: chart.grid }}
                   formatter={(v) => [`${v} t`, 'Volume']}
                 />
-                <Bar dataKey="volume" radius={[3, 3, 0, 0]} maxBarSize={28} isAnimationActive={false}>
+                <Bar dataKey="volume" radius={[3, 3, 0, 0]} maxBarSize={28} isAnimationActive={false} shape={(props: unknown) => <GrowBar {...(props as GrowBarProps)} k={chartPeriod} />}>
                   {volumeData.map((_, i) => (
                     <Cell key={i} fill={i === volumeData.length - 1 ? chart.accent : chart.track} />
                   ))}
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
+            )}
           </div>
           </div>
         </div>
 
         </div>
-        <div className="p-weight">
+        <div className="p-weight reveal">
         {/* Body Weight */}
         {weightEntries.length > 0 && latestWeight && firstWeight && (
           <div className="profile-section">
@@ -845,7 +863,12 @@ export default function ProfileView({
               </div>
               {weightSparkline && (
                 <svg className="weight-sparkline-svg" viewBox="0 0 120 40" preserveAspectRatio="none">
-                  <polyline points={weightSparkline} fill="none" stroke={chart.accent} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  <motion.polyline
+                    points={weightSparkline} fill="none" stroke={chart.accent} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"
+                    initial={{ pathLength: 0, opacity: 0 }}
+                    animate={{ pathLength: 1, opacity: 1 }}
+                    transition={{ pathLength: { duration: dur.chart, ease: ease.out, delay: 0.3 }, opacity: { duration: 0.15, delay: 0.3 } }}
+                  />
                 </svg>
               )}
             </div>
@@ -861,6 +884,28 @@ export default function ProfileView({
   )
 }
 
+const fmtInt = (v: number) => Math.round(v).toLocaleString('en-US')
+
+interface GrowBarProps { x: number; y: number; width: number; height: number; fill: string; index: number; k: string }
+
+/** Volume bar: grows up from the baseline, each one 40ms after the last; regrows when the range changes. */
+function GrowBar({ x, y, width, height, fill, index, k }: GrowBarProps) {
+  if (!height || height <= 0) return null
+  const r = Math.min(3, width / 2, height)
+  const d = `M${x},${y + height}V${y + r}Q${x},${y} ${x + r},${y}H${x + width - r}Q${x + width},${y} ${x + width},${y + r}V${y + height}Z`
+  return (
+    <motion.path
+      key={`${k}-${index}`}
+      d={d}
+      fill={fill}
+      style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}
+      initial={{ scaleY: 0 }}
+      animate={{ scaleY: 1 }}
+      transition={{ ...spring.soft, duration: 0.6, delay: 0.2 + staggerDelay(index) }}
+    />
+  )
+}
+
 /** The one ring on Profile: this week's workouts against the weekly target. */
 function TargetRing({ value, goal }: { value: number; goal: number }) {
   const size = 72
@@ -872,16 +917,19 @@ function TargetRing({ value, goal }: { value: number; goal: number }) {
     <div className="target-ring" role="img" aria-label={`${value} of ${goal} workouts this week`}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--bg-3)" strokeWidth={stroke} />
-        <circle
+        {/* Fills from empty on the from-rest spring; retargets if the count changes */}
+        <motion.circle
           className="target-ring-fill"
           cx={size / 2} cy={size / 2} r={r} fill="none"
           stroke="var(--gold)" strokeWidth={stroke} strokeLinecap="round"
-          strokeDasharray={c} strokeDashoffset={c * (1 - ratio)}
+          strokeDasharray={c}
+          initial={{ strokeDashoffset: c, opacity: 0 }}
+          animate={{ strokeDashoffset: c * (1 - ratio), opacity: ratio === 0 ? 0 : 1 }}
+          transition={{ strokeDashoffset: { ...spring.pop, duration: 0.9, delay: 0.25 }, opacity: { duration: 0.15, delay: 0.25 } }}
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
-          opacity={ratio === 0 ? 0 : 1}
         />
       </svg>
-      <span className="target-ring-value"><span className="num">{value}</span><span className="target-ring-goal">/{goal}</span></span>
+      <span className="target-ring-value"><CountUp value={value} delay={0.25} /><span className="target-ring-goal">/{goal}</span></span>
     </div>
   )
 }

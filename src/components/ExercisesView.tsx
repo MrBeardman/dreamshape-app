@@ -74,7 +74,7 @@ export default function ExercisesView({ exerciseDatabase, workoutLogs, onAddToDa
   }
 
   return (
-    <div className="exercises-view">
+    <div className="exercises-view stagger">
       <div className="exercises-header">
         <h2 className="view-title">Exercises</h2>
         <Button variant="secondary" size="sm" icon={<Plus aria-hidden />} onClick={() => setShowAdd(true)}>
