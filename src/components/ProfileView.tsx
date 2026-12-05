@@ -571,7 +571,7 @@ export default function ProfileView({
               <dd><span className="num">{avgPerWeek}</span></dd>
             </div>
             <div>
-              <dt>Volume, 7 days</dt>
+              <dt>7-day volume</dt>
               <dd>
                 <span className="num">{(volumeDelta.thisWeek / 1000).toFixed(1)}</span> t
                 {volumeDelta.lastWeek > 0 && (
@@ -590,9 +590,15 @@ export default function ProfileView({
         {/* Gym Progress — dense grid */}
         <div className="profile-section">
           <div className="profile-cards-grid">
-            {recentPRs.length > 0 && (
-              <div className="goals-card">
+            <div className="goals-card">
                 <div className="goals-card-title">Recent PRs <span className="goals-card-subtitle">Last 30 days</span></div>
+                {recentPRs.length === 0 && (
+                  <p className="goals-empty-row">
+                    {workoutLogs.length === 0
+                      ? 'Records appear once you log the same exercise twice.'
+                      : 'No new records this month. Beat a best set to add one.'}
+                  </p>
+                )}
                 {recentPRs.map(pr => (
                   <div key={pr.name} className="goals-pr-row">
                     <span className="goals-pr-name">{pr.name}</span>
@@ -602,8 +608,7 @@ export default function ProfileView({
                     </span>
                   </div>
                 ))}
-              </div>
-            )}
+            </div>
 
             {strengthTrend.length > 0 && (
               <div className="goals-card">
@@ -629,13 +634,6 @@ export default function ProfileView({
               </div>
             )}
 
-            {recentPRs.length === 0 && strengthTrend.length === 0 && (
-              <p className="goals-empty">
-                {workoutLogs.length === 0
-                  ? 'Personal records appear here once you log the same exercise twice.'
-                  : 'No new personal records in the last 30 days.'}
-              </p>
-            )}
           </div>
         </div>
 

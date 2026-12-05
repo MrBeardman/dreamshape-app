@@ -312,7 +312,7 @@
   font-weight: var(--font-medium);
   color: var(--text-1);
   max-width: 34ch;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 .today-habits {
@@ -462,7 +462,7 @@
 
 /* Muscle coverage: one segmented recency bar */
 .coverage-summary { font-size: var(--text-body); color: var(--text-2); margin-bottom: var(--space-4); text-wrap: pretty; }
-.coverage-bar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.coverage-bar { display: grid; grid-template-columns: repeat(6, minmax(max-content, 1fr)); gap: 4px 8px; } /* a long label ("Shoulders") widens its column instead of running into the next */
 .coverage-seg { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .coverage-fill { display: block; height: 8px; border-radius: 4px; background: var(--bg-3); }
 .coverage-fill--fresh { background: var(--grad-gold); }
