@@ -81,7 +81,7 @@
     font-size: var(--text-caption);
     font-weight: var(--font-medium);
     cursor: pointer;
-    transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base), opacity var(--transition-base), transform var(--transition-base);
+    transition: background-color var(--transition-base), color var(--transition-base);
     text-align: left;
     width: 100%;
   }
@@ -93,15 +93,22 @@
 
   .sidebar-nav-item { position: relative; }
 
-  /* Active: a quiet fill plus a 2px gold bar on the leading edge */
+  /* Active: a quiet fill plus a 2px gold bar on the leading edge. Drawn by
+     .sidebar-pill (SidebarNav), one element that glides between items. */
   .sidebar-nav-item.active {
-    background: var(--bg-3);
     color: var(--text-1);
     font-weight: var(--font-medium);
   }
-
-  .sidebar-nav-item.active::before {
-    content: '';
+  .sidebar-nav-item.active:hover { background: none; }
+  .sidebar-nav-item > :not(.sidebar-pill) { position: relative; z-index: 1; }
+  .sidebar-pill {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-md);
+    background: var(--bg-3);
+    z-index: 0;
+  }
+  .sidebar-pill-edge {
     position: absolute;
     left: 0;
     top: 8px;

@@ -56,7 +56,7 @@
   stroke-width: 1.75;
 }
 
-.ds-btn:active:not(:disabled) { transform: scale(0.97); }
+/* Press scale comes from lib/press.ts (one spring release for every pressable). */
 
 .ds-btn:focus-visible {
   outline: 2px solid var(--gold);

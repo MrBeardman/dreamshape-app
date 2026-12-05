@@ -88,7 +88,7 @@
   transition: color var(--duration-fast) var(--ease-out), transform var(--duration-press) var(--ease-out);
 }
 
-.nav-item:active .nav-icon { transform: scale(0.9); }
+
 
 /* Start: same tab anatomy, icon inside a gold disc. No glow, no overlap. */
 .nav-start-disc {

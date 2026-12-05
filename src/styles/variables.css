@@ -154,6 +154,23 @@
   --transition-fast: 120ms var(--ease-out);
   --transition-base: 180ms var(--ease-out);
   --transition-slow: 280ms var(--ease-out);
+
+  /* Springs as CSS easings, sampled step responses that start from rest (zero velocity).
+     --ease-spring: damping ratio 0.55, ~12% overshoot; mirrors spring.pop in lib/motion.ts.
+       For things that travel or pop: checkbox, set tick, knobs, rings. Pair with --duration-spring.
+     --ease-spring-soft: damping 0.7, ~5% overshoot, for press release.
+     Crossfades, colour washes and theme changes use --ease-out or a no-bounce spring, never these. */
+  --ease-spring: linear(0, 0.031, 0.111, 0.224, 0.355, 0.49, 0.622, 0.744, 0.85, 0.938, 1.008, 1.06, 1.096, 1.117, 1.126, 1.125, 1.117, 1.104, 1.088, 1.071, 1.054, 1.038, 1.024, 1.012, 1.002, 0.995, 0.989, 0.986, 0.984, 0.984, 0.985, 0.986, 1);
+  --ease-spring-soft: linear(0, 0.035, 0.121, 0.236, 0.363, 0.49, 0.609, 0.715, 0.805, 0.878, 0.935, 0.978, 1.008, 1.028, 1.04, 1.045, 1.046, 1.043, 1.039, 1.033, 1.027, 1.021, 1.016, 1.012, 1.008, 1.005, 1.002, 1, 0.999, 0.998, 0.998, 0.998, 1);
+  --duration-spring: 600ms;
+  --duration-spring-soft: 420ms;
+
+  /* Entrances (ui/Reveal.tsx): every section fades and rises this far, this many ms apart. */
+  --duration-reveal: 340ms;
+  --reveal-rise: 10px;
+  --stagger: 45ms;
+  --press-scale: 0.97;
+  --press-scale-row: 0.985;
 }
 
 /* Reduced motion keeps short opacity/colour changes (they help comprehension)
@@ -165,6 +182,12 @@
     --duration-base: 150ms;
     --duration-modal: 150ms;
     --duration-delight: 150ms;
+    --duration-spring: 150ms;
+    --duration-spring-soft: 150ms;
+    --duration-reveal: 150ms;
+    --reveal-rise: 0px;
+    --press-scale: 1;
+    --press-scale-row: 1;
   }
 }
 

@@ -1,0 +1,37 @@
+/* ==========================================
+   MOTION LAYER (pass 4)
+   Tokens: variables.css (--ease-*, --duration-*, --stagger, --reveal-rise).
+   Primitives: ui/Reveal.tsx (entrances), ui/Skeleton.tsx (loading),
+   lib/press.ts (press scale), lib/motion.ts (springs for Motion).
+   Only transform and opacity animate. Reduced motion keeps fades.
+   ========================================== */
+
+/* ----- Skeletons: hold the space, slow sheen (transform only) ----- */
+.skel {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--bg-2);
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+.skel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--text-1) 6%, transparent) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: skelSheen 1.5s var(--ease-in-out) infinite;
+}
+@keyframes skelSheen { to { transform: translateX(100%); } }
+
+/* Entrance used by CSS-only pieces (same timing as Reveal) */
+@keyframes revealIn {
+  from { opacity: 0; transform: translateY(var(--reveal-rise)); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .skel::after { animation: none; }
+}

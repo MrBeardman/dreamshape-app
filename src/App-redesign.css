@@ -30,6 +30,7 @@
 
 /* Button system last, so view styles can't restyle it */
 @import './styles/components/button.css';
+@import './styles/components/motion.css';
 
 /* ===== GLOBAL RESETS & GLOBALS ===== */
 *, *::before, *::after {

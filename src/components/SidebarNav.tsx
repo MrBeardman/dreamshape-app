@@ -1,4 +1,6 @@
+import { motion } from 'motion/react'
 import type { UserProfile } from '../types'
+import { spring } from '../lib/motion'
 import Wordmark from './ui/Wordmark'
 import Medallion from './ui/Medallion'
 import { getRankForXp } from '../lib/xp'
@@ -10,6 +12,15 @@ interface SidebarNavProps {
   onNavigate: (view: View) => void
   userName: string
   userProfile?: UserProfile
+}
+
+/** Active fill + gold edge: one shared element that glides between items (layoutId + spring). */
+function SidebarPill() {
+  return (
+    <motion.span className="sidebar-pill" layoutId="sidebar-pill" transition={spring.nav} aria-hidden>
+      <span className="sidebar-pill-edge" />
+    </motion.span>
+  )
 }
 
 export default function SidebarNav({ currentView, onNavigate, userName, userProfile }: SidebarNavProps) {
@@ -25,6 +36,7 @@ export default function SidebarNav({ currentView, onNavigate, userName, userProf
 
       <div className="sidebar-nav-items">
         <button className={`sidebar-nav-item ${currentView === 'dashboard' ? 'active' : ''}`} onClick={() => onNavigate('dashboard')}>
+          {currentView === 'dashboard' && <SidebarPill />}
           <svg className="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
           </svg>
@@ -32,6 +44,7 @@ export default function SidebarNav({ currentView, onNavigate, userName, userProf
         </button>
 
         <button className={`sidebar-nav-item ${currentView === 'exercises' ? 'active' : ''}`} onClick={() => onNavigate('exercises')}>
+          {currentView === 'exercises' && <SidebarPill />}
           <svg className="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M6.5 6.5h11"/>
             <path d="M6.5 17.5h11"/>
@@ -46,6 +59,7 @@ export default function SidebarNav({ currentView, onNavigate, userName, userProf
         </button>
 
         <button className={`sidebar-nav-item ${currentView === 'start' ? 'active' : ''}`} onClick={() => onNavigate('start')}>
+          {currentView === 'start' && <SidebarPill />}
           <svg className="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
             <polyline points="17 21 17 13 7 13 7 21"/>
@@ -55,6 +69,7 @@ export default function SidebarNav({ currentView, onNavigate, userName, userProf
         </button>
 
         <button className={`sidebar-nav-item ${currentView === 'history' ? 'active' : ''}`} onClick={() => onNavigate('history')}>
+          {currentView === 'history' && <SidebarPill />}
           <svg className="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="12" cy="12" r="10"/>
             <polyline points="12 6 12 12 16 14"/>
@@ -63,6 +78,7 @@ export default function SidebarNav({ currentView, onNavigate, userName, userProf
         </button>
 
         <button className={`sidebar-nav-item ${currentView === 'profile' ? 'active' : ''}`} onClick={() => onNavigate('profile')}>
+          {currentView === 'profile' && <SidebarPill />}
           <svg className="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
             <circle cx="12" cy="7" r="4"/>

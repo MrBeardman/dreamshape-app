@@ -222,7 +222,7 @@
   transition: border-color var(--duration-fast) var(--ease-out), transform var(--duration-press) var(--ease-out);
 }
 .run-stats-widget:hover { border-color: var(--line-hover); }
-.run-stats-widget:active { transform: scale(0.99); }
+
 
 /* ==========================================
    FORM HELPERS (shared)

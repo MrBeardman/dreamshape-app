@@ -1,4 +1,5 @@
 import { motion } from 'motion/react'
+import { spring } from '../lib/motion'
 
 type View = 'dashboard' | 'exercises' | 'start' | 'history' | 'profile'
 
@@ -7,9 +8,9 @@ interface BottomNavProps {
   onNavigate: (view: View) => void
 }
 
-// Frequent, tens-of-taps/day UI: kept fast and stiff rather than bouncy —
-// a springy overshoot here would read as sluggish on repeat use.
-const pillTransition = { type: 'spring', stiffness: 520, damping: 36, mass: 0.7 } as const
+
+// Tens of taps a day: spring.nav is quick with only a hint of give.
+const pillTransition = spring.nav
 
 function NavPill() {
   return <motion.div className="nav-pill" layoutId="nav-pill" transition={pillTransition} />

@@ -1,9 +1,9 @@
 import { AnimatePresence } from 'motion/react'
 import Sheet from './components/ui/Sheet'
-import PageView from './components/ui/PageView'
+import PageView, { STILL, type PageMove } from './components/ui/PageView'
 import Toast from './components/ui/Toast'
 import { getTotalXp } from './lib/xp'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { getSessionUser, signOut, forgetUser } from './lib/auth'
 import { onUnauthorized } from './lib/api'
 import { SyncService } from './lib/syncService'
@@ -33,6 +33,16 @@ import { useWorkoutTimer } from './hooks/useWorkoutTimer'
 import Button from './components/ui/Button'
 import Wordmark from './components/ui/Wordmark'
 import { requestNotificationPermission, scheduleRestNotification, cancelRestNotification } from './lib/notifications'
+
+type View = 'dashboard' | 'exercises' | 'start' | 'history' | 'profile'
+const TAB_ORDER: View[] = ['dashboard', 'exercises', 'start', 'history', 'profile']
+
+/** The element that scrolls the page: the content column on desktop, the window on mobile. */
+function pageScroller(): Element | null {
+  return window.matchMedia('(min-width: 1024px)').matches
+    ? document.querySelector('.desktop-content')
+    : document.scrollingElement
+}
 
 const STORAGE_KEY = 'dreamshape_templates'
 const WORKOUTS_KEY = 'dreamshape_workouts'
@@ -93,7 +103,24 @@ function App() {
   const [isCreating, setIsCreating] = useState(false)
   const [isManagingHabits, setIsManagingHabits] = useState(false)
   const [selectedTemplate, setSelectedTemplate] = useState<WorkoutTemplate | null>(null)
-  const [currentView, setCurrentView] = useState<'dashboard' | 'exercises' | 'start' | 'history' | 'profile'>('dashboard')
+  const [currentView, setCurrentView] = useState<View>('dashboard')
+  // Tab switches move along the nav's axis and start the new tab at the top;
+  // the old tab is offset by the scroll jump so it fades out where it was.
+  const [pageMove, setPageMove] = useState<PageMove>(STILL)
+  const resetScroll = useRef(false)
+  const navigate = (view: View) => {
+    const sc = pageScroller()
+    if (view === currentView) { sc?.scrollTo({ top: 0, behavior: 'smooth' }); return }
+    setPageMove({ dir: Math.sign(TAB_ORDER.indexOf(view) - TAB_ORDER.indexOf(currentView)), dy: -(sc?.scrollTop ?? 0) })
+    resetScroll.current = true
+    setCurrentView(view)
+  }
+  useLayoutEffect(() => {
+    if (!resetScroll.current) return
+    resetScroll.current = false
+    const sc = pageScroller()
+    if (sc) sc.scrollTop = 0
+  }, [currentView])
   const [selectedWorkout, setSelectedWorkout] = useState<WorkoutLog | null>(null)
 
   const [activeWorkout, setActiveWorkout] = useState<ActiveWorkout | null>(() => {
@@ -782,7 +809,7 @@ function App() {
       ) : (
         <>
           {!activeWorkout && !selectedWorkout && !isCreating && !isManagingHabits && (
-            <SidebarNav currentView={currentView} onNavigate={setCurrentView} userName={displayName(userProfile, user?.email)} userProfile={userProfile} />
+            <SidebarNav currentView={currentView} onNavigate={navigate} userName={displayName(userProfile, user?.email)} userProfile={userProfile} />
           )}
 
           <div className="desktop-main">
@@ -859,9 +886,9 @@ function App() {
                 </PageView>
               ) : !isCreating && !isManagingHabits ? (
                 <PageView key="tabs" kind="fade">
-                  <AnimatePresence mode="popLayout" initial={false}>
+                  <AnimatePresence mode="popLayout" initial={false} custom={pageMove}>
                   {currentView === 'dashboard' && (
-                    <PageView key="dashboard" kind="tab">
+                    <PageView key="dashboard" kind="tab" move={pageMove}>
                     <DashboardView
                       templates={templates}
                       workoutLogs={workoutLogs}
@@ -873,8 +900,8 @@ function App() {
                       onStartWorkout={startWorkout}
                       onStartEmptyWorkout={startEmptyWorkout}
                       onAddRun={addRunLog}
-                      onViewAllTemplates={() => setCurrentView('start')}
-                      onViewHistory={() => setCurrentView('history')}
+                      onViewAllTemplates={() => navigate('start')}
+                      onViewHistory={() => navigate('history')}
                       onCycleHabitStatus={(habitId) => cycleHabitStatus(habitId)}
                       onManageHabits={() => setIsManagingHabits(true)}
                     />
@@ -882,7 +909,7 @@ function App() {
                   )}
 
                   {currentView === 'exercises' && (
-                    <PageView key="exercises" kind="tab">
+                    <PageView key="exercises" kind="tab" move={pageMove}>
                     <ExercisesView
                       exerciseDatabase={exerciseDatabase}
                       workoutLogs={workoutLogs}
@@ -894,7 +921,7 @@ function App() {
                   )}
 
                   {currentView === 'history' && (
-                    <PageView key="history" kind="tab">
+                    <PageView key="history" kind="tab" move={pageMove}>
                     <WorkoutsView
                       workoutLogs={workoutLogs}
                       weightEntries={weightEntries}
@@ -910,7 +937,7 @@ function App() {
                   )}
 
                   {currentView === 'start' && (
-                    <PageView key="start" kind="tab">
+                    <PageView key="start" kind="tab" move={pageMove}>
                     <TemplatesView
                       templates={templates}
                       workoutLogs={workoutLogs}
@@ -923,7 +950,7 @@ function App() {
                   )}
 
                   {currentView === 'profile' && (
-                    <PageView key="profile" kind="tab">
+                    <PageView key="profile" kind="tab" move={pageMove}>
                     <ProfileView
                       userProfile={userProfile}
                       workoutLogs={workoutLogs}
@@ -941,7 +968,7 @@ function App() {
                   )}
 
                   </AnimatePresence>
-                  <BottomNav currentView={currentView} onNavigate={setCurrentView} />
+                  <BottomNav currentView={currentView} onNavigate={navigate} />
                 </PageView>
               ) : isCreating ? (
                 <PageView key="create" kind="push">
