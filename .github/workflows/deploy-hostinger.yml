@@ -1,0 +1,58 @@
+# Deploys hostinger-migration to Hostinger with the Hostinger CLI.
+#
+# Why not Hostinger's own GitHub connection: it only holds one GitHub account at a time, and this
+# repo lives on a personal account while other sites use a company account. Pushing the code from
+# here needs no connection at all, only an API token.
+#
+# One-time setup: hPanel > Account > API > create a token, then add it to this repo under
+# Settings > Secrets and variables > Actions as HOSTINGER_API_TOKEN.
+#
+# Hostinger runs the build (the stored build script is build:host: build, then prisma migrate
+# deploy), so a failing migration fails the deploy and the live version keeps running.
+name: Deploy to Hostinger
+
+on:
+  push:
+    branches: [hostinger-migration]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-hostinger
+  cancel-in-progress: false
+
+env:
+  HOSTINGER_DOMAIN: deepskyblue-parrot-808935.hostingersite.com
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check token
+        env:
+          HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
+        run: |
+          if [ -z "$HOSTINGER_API_TOKEN" ]; then
+            echo "::error::Add the HOSTINGER_API_TOKEN repository secret (hPanel > Account > API)."
+            exit 1
+          fi
+
+      - name: Install Hostinger CLI
+        run: |
+          curl -fsSL https://github.com/hostinger/api-cli/releases/latest/download/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          echo "/usr/local/bin" >> "$GITHUB_PATH"
+
+      - name: Deploy
+        env:
+          HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
+        run: |
+          hostinger up . \
+            --domain "$HOSTINGER_DOMAIN" \
+            --yes --no-input --format json \
+            --type nodejs --app-type express \
+            --entry-file dist-server/index.js \
+            --node-version 22 --package-manager npm | tee deploy.json
+          if grep -q '"error"' deploy.json; then exit 1; fi
