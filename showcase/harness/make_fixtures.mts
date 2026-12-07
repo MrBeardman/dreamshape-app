@@ -4,6 +4,7 @@
 import { writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 const { getTotalXp, getWorkoutXp } = await import(new URL('../../src/lib/xp.ts', import.meta.url).href)
+const { makeEntry, recipeEntries } = await import(new URL('../../src/lib/nutrition.ts', import.meta.url).href)
 
 const out = process.argv[2] ?? 'fixtures.json'
 const TARGET_LO = Number(process.env.XP_LO ?? 9925)   // finishing a workout with one PR (+80) crosses 10,000
@@ -181,7 +182,60 @@ for (let hd = 5; hd < 200; hd++) {
 }
 if (!best) { console.error('could not hit XP target'); process.exit(1) }
 
-const profile = { name: 'Alex', memberSince: daysAgo(150).toISOString(), role: 'member', peakXp: Math.floor(best.xp) }
+// ─── nutrition (Dec 2026): saved foods, three meals, 3 weeks of logs; today has dinner still open ─────────
+// Per-100 values are common generic figures, good enough for demo data.
+type F = [string, string | undefined, 'g' | 'ml', number, number, number, number, number, number, number, [string, number][]?]
+const foodDefs: F[] = [
+  ['Rolled oats', undefined, 'g', 379, 13.2, 67.7, 6.5, 1.1, 1, 10.1, [['1 bowl', 80]]],
+  ['Greek yogurt 2%', undefined, 'g', 73, 10, 3.9, 2, 1.3, 3.6, 0, [['1 cup', 170]]],
+  ['Blueberries', undefined, 'g', 57, 0.7, 14.5, 0.3, 0, 10, 2.4],
+  ['Banana', undefined, 'g', 89, 1.1, 22.8, 0.3, 0.1, 12.2, 2.6, [['1 banana', 120]]],
+  ['Whey protein', 'Vanilla', 'g', 380, 78, 8, 6, 3, 5, 0, [['1 scoop', 30]]],
+  ['Egg', undefined, 'g', 143, 12.6, 0.7, 9.5, 3.1, 0.4, 0, [['1 egg', 55]]],
+  ['Wholegrain bread', undefined, 'g', 247, 13, 41, 3.4, 0.7, 6, 7, [['1 slice', 40]]],
+  ['Chicken breast', undefined, 'g', 165, 31, 0, 3.6, 1, 0, 0],
+  ['Basmati rice, cooked', undefined, 'g', 130, 2.7, 28, 0.3, 0.1, 0, 0.4],
+  ['Broccoli', undefined, 'g', 34, 2.8, 6.6, 0.4, 0, 1.7, 2.6],
+  ['Olive oil', undefined, 'g', 884, 0, 0, 100, 14, 0, 0, [['1 tbsp', 13]]],
+  ['Salmon fillet', undefined, 'g', 208, 20, 0, 13, 3.1, 0, 0],
+  ['Sweet potato', undefined, 'g', 86, 1.6, 20, 0.1, 0, 4.2, 3],
+  ['Skimmed milk', undefined, 'ml', 35, 3.4, 5, 0.1, 0.1, 5, 0, [['1 glass', 250]]],
+  ['Almonds', undefined, 'g', 579, 21, 22, 50, 3.8, 4.4, 12.5, [['1 handful', 30]]],
+  ['Cottage cheese', undefined, 'g', 98, 11, 3.4, 4.3, 1.7, 2.7, 0],
+  ['Apple', undefined, 'g', 52, 0.3, 14, 0.2, 0, 10, 2.4, [['1 apple', 180]]],
+]
+const foods = foodDefs.map(([name, brand, unit, kcal, p, c, f, sf, su, fi, portions]) => ({
+  id: uuid(), name, ...(brand ? { brand } : {}), unit, caloriesPer100: kcal, proteinPer100: p, carbsPer100: c, fatPer100: f,
+  satFatPer100: sf, sugarPer100: su, fiberPer100: fi, ...(portions ? { portions: portions.map(([n, g]) => ({ name: n, grams: g })) } : {}),
+}))
+const food = (n: string) => foods.find(x => x.name === n)!
+const recipe = (name: string, items: [string, number][], notes?: string) =>
+  ({ id: uuid(), name, items: items.map(([n, g]) => ({ foodId: food(n).id, grams: g })), ...(notes ? { notes } : {}) })
+const recipes = [
+  recipe('Overnight oats', [['Rolled oats', 80], ['Greek yogurt 2%', 150], ['Blueberries', 80], ['Whey protein', 30]], 'Mix the night before.'),
+  recipe('Chicken rice bowl', [['Chicken breast', 200], ['Basmati rice, cooked', 250], ['Broccoli', 150], ['Olive oil', 10]]),
+  recipe('Salmon and sweet potato', [['Salmon fillet', 180], ['Sweet potato', 300], ['Broccoli', 120]]),
+]
+const meal = (n: string) => recipes.find(r => r.name === n)!
+const nutritionGoals = { calories: 2600, protein: 175, carbs: 280, fat: 75, satFat: 20, fiber: 35 }
+let nseed = 4242
+const nr = () => { nseed = (nseed * 1103515245 + 12345) & 0x7fffffff; return nseed / 0x7fffffff }
+const nutritionLogs: { id: string; date: string; entries: unknown[] }[] = []
+for (let n = 0; n <= 21; n++) {
+  const d = daysAgo(n)
+  const e: unknown[] = []
+  const add = (x: unknown[]) => e.push(...x)
+  add(nr() < 0.7 ? recipeEntries(meal('Overnight oats'), foods, 'breakfast') : [makeEntry(food('Egg'), 165, 'breakfast'), makeEntry(food('Wholegrain bread'), 80, 'breakfast')])
+  add(recipeEntries(meal('Chicken rice bowl'), foods, 'lunch', nr() < 0.5 ? 1 : 1.2))
+  add([makeEntry(food('Apple'), 180, 'snacks'), makeEntry(food('Almonds'), 30, 'snacks')])
+  if (n > 0) {
+    add(nr() < 0.5 ? recipeEntries(meal('Salmon and sweet potato'), foods, 'dinner') : [makeEntry(food('Cottage cheese'), 250, 'dinner'), makeEntry(food('Wholegrain bread'), 80, 'dinner'), makeEntry(food('Skimmed milk'), 250, 'dinner')])
+    if (nr() < 0.4) add([makeEntry(food('Whey protein'), 30, 'snacks'), makeEntry(food('Banana'), 120, 'snacks')])
+  }
+  nutritionLogs.push({ id: uuid(), date: key(d), entries: e })
+}
+
+const profile = { name: 'Alex', memberSince: daysAgo(150).toISOString(), role: 'member', peakXp: Math.floor(best.xp), nutritionGoals }
 const user = { id: 'a1e0a1e0-0000-4000-8000-000000000001', email: 'alex@example.com', createdAt: daysAgo(150).toISOString(), role: 'member' }
 const data = {
   profile,
@@ -192,6 +246,9 @@ const data = {
   runLogs: runs,
   habits: best.habits,
   habitCompletions: best.completions,
+  foods,
+  recipes,
+  nutritionLogs,
 }
 writeFileSync(out, JSON.stringify({ user, data }, null, 1))
 const w = getWorkoutXp(workouts)

@@ -1,5 +1,5 @@
 # Showcase clips with mocked data.  python record.py [clip ...]   (default: all)
-import json, os, sys, time, uuid
+import json, os, re, sys, time, uuid
 import harness
 from playwright.sync_api import sync_playwright
 
@@ -13,6 +13,7 @@ OVERLAY = r"""
   if (document.documentElement) document.documentElement.style.background = '#0B0C0E';  // no white frame while the stylesheet loads
   const css = `
   .sync-indicator{display:none!important}
+  .wordmark{visibility:hidden!important}  /* the website case runs without the app name (Honza, Dec 6 2026) */
   #ds-demo-cursor{position:fixed;left:0;top:0;width:22px;height:22px;margin:-3px 0 0 -3px;z-index:2147483647;pointer-events:none;
     transition:transform 80ms ease-out;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
   .ds-demo-touch{position:fixed;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%%;z-index:2147483647;pointer-events:none;
@@ -124,9 +125,15 @@ def smooth_scroll(c, dy, ms=900):
     })""", [dy, ms])
 
 
-def nav(c, i):
+NAV_LABELS = {"food": ("Food", "Nutrition")}  # mobile label, desktop label when they differ
+
+
+def nav(c, name):
+    """A nav item by its label (positions shift when a tab is added)."""
     sel = ".bottom-nav .nav-item" if c.kind == "m" else ".sidebar-nav-item"
-    return c.pg.locator(sel).nth(i)
+    m, d = NAV_LABELS.get(name.lower(), (name, name))
+    label = m if c.kind == "m" else d
+    return c.pg.locator(sel).filter(has_text=re.compile(r"^\s*" + re.escape(label) + r"\s*$")).first
 
 
 # ─── clips ──────────────────────────────────────────────────────────────────
@@ -170,8 +177,8 @@ def clip3_nav(b):
     ready(c)
     c.rec.start()
     c.wait(700)
-    c.tap(nav(c, 1), after=1100)                     # Exercises
-    c.tap(nav(c, 3), after=1100)                     # History
+    c.tap(nav(c, "Exercises"), after=1100)                     # Exercises
+    c.tap(nav(c, "History"), after=1100)                     # History
     c.tap(c.pg.get_by_role("tab", name="Runs"), after=1300)
     c.tap(c.pg.get_by_role("tab", name="Workouts"), after=1000)
     grid = c.pg.locator(".month-cal-grid")
@@ -263,12 +270,14 @@ def clip6_desktop(b):
     ready(c)
     c.rec.start()
     c.wait(900)
-    c.tap(nav(c, 1), after=1100)                     # Exercises table
+    c.tap(nav(c, "Exercises"), after=1100)                     # Exercises table
     c.move_to(c.pg.locator(".exercises-view h2, .view-title").first)
     smooth_scroll(c, 520, 1100); c.wait(700)
-    c.tap(nav(c, 3), after=1100)                     # History
+    c.tap(nav(c, "Food"), after=1300)                  # Nutrition
+    smooth_scroll(c, 420, 1000); c.wait(600)
+    c.tap(nav(c, "History"), after=1100)                     # History
     c.tap(c.pg.locator(".month-cal-cell.active").last, after=1400)
-    c.tap(nav(c, 4), after=1200)                     # Profile
+    c.tap(nav(c, "Profile"), after=1200)                     # Profile
     c.move_to(c.pg.locator(".rank-card").first)
     smooth_scroll(c, 640, 1600); c.wait(1000)
     return c.finish()
@@ -308,18 +317,38 @@ def clip_tabs_check(b, kind="m"):
     ready(c)
     c.rec.start()
     c.wait(500)
-    for i in (1, 2, 3, 4):
-        c.tap(nav(c, i), after=1300)
+    for name in ("Exercises", "Food", "History", "Profile"):
+        c.tap(nav(c, name), after=1300)
     smooth_scroll(c, 500, 600); c.wait(300)
-    c.tap(nav(c, 0), after=1400)                     # from a scrolled Profile back to Home
+    c.tap(nav(c, "Home"), after=1400)                     # from a scrolled Profile back to Home
     if kind == "m":
-        c.tap(nav(c, 3), after=900)
+        c.tap(nav(c, "History"), after=900)
         c.tap(c.pg.get_by_role("tab", name="Runs").or_(c.pg.get_by_role("radio", name="Runs")).first, after=1400)
     return c.finish()
 
 
+def clip9_food(b):
+    """Food log: today's totals, add the saved dinner meal in two taps, the totals update."""
+    c = Clip(b, "09-food-log-mobile", "m")
+    ready(c)
+    c.tap(nav(c, "Food"), after=1200)
+    c.pg.evaluate("window.scrollTo(0, 0)")
+    c.wait(500)
+    c.rec.start()
+    c.wait(1100)
+    dinner = c.pg.locator(".nut-slot", has=c.pg.locator(".nut-slot-title", has_text="Dinner"))
+    dinner.scroll_into_view_if_needed(); c.wait(700)
+    c.tap(dinner.get_by_role("button", name="Add"), after=1100)
+    sheet = c.pg.locator(".ds-sheet")
+    c.tap(sheet.get_by_text("Meals", exact=True).first, after=800)
+    c.tap(sheet.locator(".ds-list-row", has_text="Salmon and sweet potato").first, after=1300)
+    c.tap(sheet.get_by_role("button", name="Add", exact=True).last, after=1300)
+    smooth_scroll(c, -2000, 900); c.wait(1800)        # back up: the day's totals now include dinner
+    return c.finish()
+
+
 CLIPS = {"qa-m": lambda b: clip_tabs_check(b, "m"), "qa-d": lambda b: clip_tabs_check(b, "d"), "tick": clip_tick, "cold": clip_cold, "1": clip1_login, "2": clip2_habits, "3": clip3_nav, "4a": clip4_sheet_mobile, "4b": clip4_dialog_desktop,
-         "5": clip5_workout, "6": clip6_desktop}
+         "5": clip5_workout, "6": clip6_desktop, "9": clip9_food}
 
 if __name__ == "__main__":
     want = sys.argv[1:] or list(CLIPS)
