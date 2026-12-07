@@ -101,10 +101,85 @@ export interface UserProfile {
   role?: 'creator' | 'tester' | 'member'
   peakXp?: number // monotonic high-water mark; never decreases, even if computed XP drops from a retroactive edit
   xpStartDate?: string // YYYY-MM-DD; if set, only habit/workout/run events on or after this date count toward XP ("reset progress")
+  nutritionGoals?: NutritionGoals
 }
 
 export interface WeightEntry {
   id: string
   date: string   // YYYY-MM-DD
   weight: number // kg
+}
+
+// ─── Nutrition ────────────────────────────────────────────────────────────────
+
+export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snacks'
+
+// Daily targets. satFat is a ceiling, fiber a floor; the rest are targets.
+export interface NutritionGoals {
+  calories: number
+  protein: number
+  carbs: number
+  fat: number
+  satFat: number
+  fiber: number
+}
+
+export interface FoodPortion {
+  name: string   // e.g. "1 scoop", "1 egg"
+  grams: number  // grams (or ml, for liquids) in one portion
+}
+
+// A saved food/ingredient. All nutrients are per 100 g (or per 100 ml when unit === 'ml').
+export interface Food {
+  id: string
+  name: string
+  brand?: string
+  unit: 'g' | 'ml'
+  caloriesPer100: number
+  proteinPer100: number
+  carbsPer100: number
+  fatPer100: number
+  satFatPer100: number
+  sugarPer100: number
+  fiberPer100: number
+  portions?: FoodPortion[]
+}
+
+export interface RecipeItem {
+  foodId: string
+  grams: number
+}
+
+// A named set of ingredients (e.g. "Overnight oats") that can be logged in one tap.
+export interface Recipe {
+  id: string
+  name: string
+  items: RecipeItem[]
+  notes?: string
+}
+
+// One logged line. Macros are a snapshot taken at log time, so later edits to a
+// food never rewrite history. Logging a recipe expands into one entry per
+// ingredient, all tagged with recipeName.
+export interface LogEntry {
+  id: string
+  foodId?: string
+  foodName: string
+  brand?: string
+  grams: number
+  slot: MealSlot
+  calories: number
+  protein: number
+  carbs: number
+  fat: number
+  satFat: number
+  sugar: number
+  fiber: number
+  recipeName?: string
+}
+
+export interface NutritionLog {
+  id: string
+  date: string // YYYY-MM-DD
+  entries: LogEntry[]
 }

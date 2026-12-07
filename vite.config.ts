@@ -3,9 +3,6 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
-  optimizeDeps: {
-    include: ['@zxing/browser', '@zxing/library'],
-  },
   build: {
     commonjsOptions: {
       include: [/node_modules/],

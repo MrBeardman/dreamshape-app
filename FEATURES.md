@@ -4,6 +4,15 @@ All shipped features, newest first.
 
 ---
 
+## ✅ Nutrition restored, library-based (2026-12-07)
+- Nutrition tab is back (Log / Foods / Meals). Removed in db488e6, restored without search or barcode scanning.
+- Foods are saved by you (per 100 g/ml incl. saturated fat + fiber, named portions). Meals are named sets of foods; logging a meal adds one entry per ingredient.
+- Log entries snapshot macros at log time, so editing a food never rewrites history.
+- Daily targets (kcal, protein, carbs, fat, sat-fat max, fiber min) edited on the Log tab; stored in `profiles.nutrition_goals`.
+- Supabase: `foods`, `recipes`, `nutrition_logs` (see supabase_migrations.sql, run it before using).
+- MCP tools: list/create/update/delete_food, list/create/update/delete_meal, log_food, log_meal, get_nutrition_day, list_nutrition_days, delete_nutrition_entry, get/set_nutrition_goals.
+- Dropped: Open Food Facts + USDA search, barcode scanner, @zxing deps.
+
 ## ✅ Habits & Tasks view + Home redesign (2026-02-28)
 
 ### Habits & Tasks (`HabitsView.tsx`)

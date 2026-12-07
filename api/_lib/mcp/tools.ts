@@ -2,6 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
 import { createAdminClient, getUserId } from "../supabase/admin.js";
+import { registerNutritionTools } from "./nutrition-tools.js";
 
 type ToolResult = { content: { type: "text"; text: string }[]; isError?: boolean };
 
@@ -58,6 +59,7 @@ function withIds<T extends { id?: string }>(items: T[]): (Omit<T, "id"> & { id: 
 
 export function registerMcpTools(server: McpServer) {
   const supabase = createAdminClient();
+  registerNutritionTools(server);
 
   // ─── Profile ──────────────────────────────────────────────────────────────
   server.registerTool(

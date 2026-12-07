@@ -35,8 +35,9 @@ Personal fitness PWA — workout tracking, nutrition logging, and daily habit tr
 
 ### Nutrition Tracking
 - Daily calorie and macro logging (breakfast / lunch / dinner / snacks)
-- Open Food Facts integration — search by name or scan a barcode
-- Custom food library with named portions (e.g. "1 slice = 30 g")
+- Your own food library (per-100 g nutrients, named portions like "1 scoop = 30 g")
+- Meals: named sets of ingredients (e.g. yogurt + muesli + protein powder) logged in one tap
+- Also drivable from Claude via the MCP tools (`list_foods`, `create_food`, `log_food`, `log_meal`, `get_nutrition_day`, ...)
 - Dashboard widget showing today's calories and macro bars
 - Nutrition goals set in Profile
 
@@ -88,7 +89,7 @@ src/
 ├── lib/
 │   ├── supabase.ts             — Supabase client
 │   ├── syncService.ts          — Supabase CRUD class
-│   ├── openFoodFacts.ts        — Food search & barcode lookup (OFF API v2)
+│   ├── nutrition.ts            — Macro maths for foods, meals and log entries
 │   ├── exerciseStats.ts        — Progressive overload history helper
 │   └── notifications.ts        — Rest timer push notifications
 ├── hooks/
@@ -105,7 +106,9 @@ src/
 │   ├── WorkoutView.tsx         — Active workout screen
 │   ├── TemplatesView.tsx       — Templates (Start tab)
 │   ├── CreateTemplateView.tsx  — Create / edit template
-│   ├── FoodSearchSheet.tsx     — Food search bottom sheet
+│   ├── AddEntrySheet.tsx       — Pick a saved food or meal to log
+│   ├── FoodsPanel.tsx          — Food library + create/edit form
+│   ├── RecipesPanel.tsx        — Meals (ingredient sets) builder
 │   ├── BarcodeScanner.tsx      — Camera barcode scanner
 │   ├── ExerciseProgressSheet.tsx — Progressive overload chart
 │   ├── ExerciseCard.tsx        — Sortable exercise card with sets

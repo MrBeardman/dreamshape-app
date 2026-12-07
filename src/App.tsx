@@ -5,7 +5,8 @@ import SyncIndicator from './components/SyncIndicator'
 import AuthView from './components/AuthView'
 import type { User } from '@supabase/supabase-js'
 import './App-redesign.css'
-import type { WorkoutTemplate, WorkoutLog, ActiveWorkout, Exercise, ExerciseLog, UserProfile, WeightEntry, RunLog, Habit, HabitCompletion, HabitCompletionStatus } from './types'
+import type { WorkoutTemplate, WorkoutLog, ActiveWorkout, Exercise, ExerciseLog, UserProfile, WeightEntry, RunLog, Habit, HabitCompletion, HabitCompletionStatus, Food, Recipe, NutritionLog, LogEntry, NutritionGoals } from './types'
+import { normalizeLog } from './lib/nutrition'
 import { nextHabitStatus, getHabitStatus, todayISO } from './lib/habits'
 import { DEFAULT_EXERCISES } from './data/defaultExercises'
 import WorkoutView from './components/WorkoutView'
@@ -22,6 +23,7 @@ import ProfileView from './components/ProfileView'
 import ExercisesView from './components/ExercisesView'
 import ExerciseProgressSheet from './components/ExerciseProgressSheet'
 import HabitManagementView from './components/HabitManagementView'
+import NutritionView from './components/NutritionView'
 import { useConfirm } from './hooks/useConfirm'
 import { useWorkoutTimer } from './hooks/useWorkoutTimer'
 import { requestNotificationPermission, scheduleRestNotification, cancelRestNotification } from './lib/notifications'
@@ -35,6 +37,9 @@ const WEIGHT_KEY = 'dreamshape_weight'
 const RUNS_KEY = 'dreamshape_runs'
 const HABITS_KEY = 'dreamshape_habits'
 const HABIT_COMPLETIONS_KEY = 'dreamshape_habit_completions'
+const FOODS_KEY = 'dreamshape_foods'
+const RECIPES_KEY = 'dreamshape_recipes'
+const NUTRITION_LOGS_KEY = 'dreamshape_nutrition_logs'
 
 function App() {
   const [templates, setTemplates] = useState<WorkoutTemplate[]>(() => {
@@ -68,6 +73,18 @@ function App() {
     try { return JSON.parse(localStorage.getItem(HABIT_COMPLETIONS_KEY) || '[]') } catch { return [] }
   })
 
+  const [foods, setFoods] = useState<Food[]>(() => {
+    try { return JSON.parse(localStorage.getItem(FOODS_KEY) || '[]') } catch { return [] }
+  })
+
+  const [recipes, setRecipes] = useState<Recipe[]>(() => {
+    try { return JSON.parse(localStorage.getItem(RECIPES_KEY) || '[]') } catch { return [] }
+  })
+
+  const [nutritionLogs, setNutritionLogs] = useState<NutritionLog[]>(() => {
+    try { return (JSON.parse(localStorage.getItem(NUTRITION_LOGS_KEY) || '[]') as unknown[]).map(normalizeLog) } catch { return [] }
+  })
+
   const [user, setUser] = useState<User | null>(null)
   const [authLoading, setAuthLoading] = useState(true)
   const [syncService, setSyncService] = useState<SyncService | null>(null)
@@ -82,7 +99,7 @@ function App() {
   const [isCreating, setIsCreating] = useState(false)
   const [isManagingHabits, setIsManagingHabits] = useState(false)
   const [selectedTemplate, setSelectedTemplate] = useState<WorkoutTemplate | null>(null)
-  const [currentView, setCurrentView] = useState<'dashboard' | 'exercises' | 'start' | 'history' | 'profile'>('dashboard')
+  const [currentView, setCurrentView] = useState<'dashboard' | 'exercises' | 'start' | 'nutrition' | 'history' | 'profile'>('dashboard')
   const [selectedWorkout, setSelectedWorkout] = useState<WorkoutLog | null>(null)
 
   const [activeWorkout, setActiveWorkout] = useState<ActiveWorkout | null>(() => {
@@ -111,6 +128,9 @@ function App() {
   useEffect(() => { localStorage.setItem(RUNS_KEY, JSON.stringify(runLogs)) }, [runLogs])
   useEffect(() => { localStorage.setItem(HABITS_KEY, JSON.stringify(habits)) }, [habits])
   useEffect(() => { localStorage.setItem(HABIT_COMPLETIONS_KEY, JSON.stringify(habitCompletions)) }, [habitCompletions])
+  useEffect(() => { localStorage.setItem(FOODS_KEY, JSON.stringify(foods)) }, [foods])
+  useEffect(() => { localStorage.setItem(RECIPES_KEY, JSON.stringify(recipes)) }, [recipes])
+  useEffect(() => { localStorage.setItem(NUTRITION_LOGS_KEY, JSON.stringify(nutritionLogs)) }, [nutritionLogs])
 
   useEffect(() => {
     if (activeWorkout) localStorage.setItem(ACTIVE_WORKOUT_KEY, JSON.stringify(activeWorkout))
@@ -172,6 +192,10 @@ function App() {
 
       setHabitCompletions(data.habitCompletions)
       localStorage.setItem(HABIT_COMPLETIONS_KEY, JSON.stringify(data.habitCompletions))
+
+      setFoods(data.foods)
+      setRecipes(data.recipes)
+      setNutritionLogs(data.nutritionLogs)
 
       setLastSyncTime(new Date())
     } catch (error) {
@@ -732,6 +756,70 @@ function App() {
   }
 
   // ============================================
+  // NUTRITION
+  // ============================================
+
+  const syncNutrition = async (label: string, op: () => Promise<void>) => {
+    if (!syncService) return
+    setIsSyncing(true)
+    try { await op(); setLastSyncTime(new Date()) }
+    catch (error) { console.error(`Failed to sync ${label}:`, error) }
+    finally { setIsSyncing(false) }
+  }
+
+  const saveFood = (food: Food) => {
+    setFoods(prev => prev.some(f => f.id === food.id) ? prev.map(f => f.id === food.id ? food : f) : [...prev, food].sort((a, b) => a.name.localeCompare(b.name)))
+    syncNutrition('food', () => syncService!.upsertFood(food))
+  }
+
+  const deleteFood = async (foodId: string) => {
+    const used = recipes.filter(r => r.items.some(i => i.foodId === foodId))
+    const message = used.length > 0
+      ? `This food is used in: ${used.map(r => r.name).join(', ')}. It will be removed from those meals. Past log entries are kept.`
+      : 'Past log entries are kept.'
+    if (!(await showConfirm({ title: 'Delete Food?', message, confirmLabel: 'Delete', danger: true }))) return
+    setFoods(prev => prev.filter(f => f.id !== foodId))
+    for (const r of used) saveRecipe({ ...r, items: r.items.filter(i => i.foodId !== foodId) })
+    syncNutrition('food delete', () => syncService!.deleteFood(foodId))
+  }
+
+  const saveRecipe = (recipe: Recipe) => {
+    setRecipes(prev => prev.some(r => r.id === recipe.id) ? prev.map(r => r.id === recipe.id ? recipe : r) : [...prev, recipe].sort((a, b) => a.name.localeCompare(b.name)))
+    syncNutrition('meal', () => syncService!.upsertRecipe(recipe))
+  }
+
+  const deleteRecipe = async (recipeId: string) => {
+    if (!(await showConfirm({ title: 'Delete Meal?', message: 'Past log entries are kept.', confirmLabel: 'Delete', danger: true }))) return
+    setRecipes(prev => prev.filter(r => r.id !== recipeId))
+    syncNutrition('meal delete', () => syncService!.deleteRecipe(recipeId))
+  }
+
+  const addLogEntries = (date: string, entries: LogEntry[]) => {
+    const existing = nutritionLogs.find(l => l.date === date)
+    const log: NutritionLog = existing
+      ? { ...existing, entries: [...existing.entries, ...entries] }
+      : { id: crypto.randomUUID(), date, entries }
+    setNutritionLogs(prev => existing ? prev.map(l => l.date === date ? log : l) : [...prev, log])
+    syncNutrition('nutrition log', () => syncService!.upsertNutritionLog(log))
+  }
+
+  const deleteLogEntry = (date: string, entryId: string) => {
+    const existing = nutritionLogs.find(l => l.date === date)
+    if (!existing) return
+    const entries = existing.entries.filter(e => e.id !== entryId)
+    if (entries.length === 0) {
+      setNutritionLogs(prev => prev.filter(l => l.date !== date))
+      syncNutrition('nutrition log delete', () => syncService!.deleteNutritionLog(existing.id))
+    } else {
+      const log = { ...existing, entries }
+      setNutritionLogs(prev => prev.map(l => l.date === date ? log : l))
+      syncNutrition('nutrition log', () => syncService!.upsertNutritionLog(log))
+    }
+  }
+
+  const saveNutritionGoals = (goals: NutritionGoals) => handleUpdateProfile({ ...userProfile, nutritionGoals: goals })
+
+  // ============================================
   // RENDER
   // ============================================
 
@@ -843,6 +931,22 @@ function App() {
                       workoutLogs={workoutLogs}
                       onAddToDatabase={addExerciseToDatabase}
                       onDeleteFromDatabase={deleteExerciseFromDatabase}
+                    />
+                  )}
+
+                  {currentView === 'nutrition' && (
+                    <NutritionView
+                      foods={foods}
+                      recipes={recipes}
+                      nutritionLogs={nutritionLogs}
+                      goals={userProfile.nutritionGoals}
+                      onAddEntries={addLogEntries}
+                      onDeleteEntry={deleteLogEntry}
+                      onSaveFood={saveFood}
+                      onDeleteFood={deleteFood}
+                      onSaveRecipe={saveRecipe}
+                      onDeleteRecipe={deleteRecipe}
+                      onSaveGoals={saveNutritionGoals}
                     />
                   )}
 

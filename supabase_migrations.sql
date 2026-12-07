@@ -110,3 +110,58 @@ alter table profiles add column if not exists peak_xp numeric default 0;
 -- a reset can't be used to cheaply re-beat an old real PR). Null means "count
 -- everything," the original behavior.
 alter table profiles add column if not exists xp_start_date text;
+
+-- ============================================
+-- Nutrition: foods, meals (recipes), daily logs, goals
+-- Additive and idempotent; safe to re-run.
+-- ============================================
+
+-- Saved foods/ingredients. All nutrients are per 100 g (or per 100 ml when unit = 'ml').
+create table if not exists foods (
+  id               uuid primary key,
+  user_id          uuid references auth.users(id) on delete cascade not null,
+  name             text not null,
+  brand            text,
+  unit             text not null default 'g' check (unit in ('g', 'ml')),
+  calories_per_100 numeric not null default 0,
+  protein_per_100  numeric not null default 0,
+  carbs_per_100    numeric not null default 0,
+  fat_per_100      numeric not null default 0,
+  sat_fat_per_100  numeric not null default 0,
+  sugar_per_100    numeric not null default 0,
+  fiber_per_100    numeric not null default 0,
+  portions         jsonb,            -- [{ name: '1 scoop', grams: 30 }]
+  created_at       timestamp with time zone default now()
+);
+alter table foods enable row level security;
+drop policy if exists "Users can manage their own foods" on foods;
+create policy "Users can manage their own foods" on foods for all using (auth.uid() = user_id);
+
+-- Meals: named sets of ingredients, e.g. "Overnight oats".
+create table if not exists recipes (
+  id         uuid primary key,
+  user_id    uuid references auth.users(id) on delete cascade not null,
+  name       text not null,
+  items      jsonb not null default '[]',   -- [{ foodId, grams }]
+  notes      text,
+  created_at timestamp with time zone default now()
+);
+alter table recipes enable row level security;
+drop policy if exists "Users can manage their own recipes" on recipes;
+create policy "Users can manage their own recipes" on recipes for all using (auth.uid() = user_id);
+
+-- Daily log: one row per date, entries are macro snapshots taken at log time.
+-- This table may already exist from the original nutrition feature; same shape.
+create table if not exists nutrition_logs (
+  id         uuid primary key,
+  user_id    uuid references auth.users(id) on delete cascade not null,
+  date       text not null,
+  entries    jsonb not null default '[]',
+  created_at timestamp with time zone default now()
+);
+alter table nutrition_logs enable row level security;
+drop policy if exists "Users can manage their own nutrition logs" on nutrition_logs;
+create policy "Users can manage their own nutrition logs" on nutrition_logs for all using (auth.uid() = user_id);
+
+-- Daily targets: { calories, protein, carbs, fat, satFat, fiber }
+alter table profiles add column if not exists nutrition_goals jsonb;

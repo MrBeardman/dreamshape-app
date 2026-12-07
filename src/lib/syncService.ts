@@ -1,5 +1,6 @@
 import { supabase } from './supabase'
-import type { WorkoutTemplate, WorkoutLog, UserProfile, WeightEntry, RunLog, Habit, HabitCompletion, HabitCompletionStatus } from '../types'
+import type { WorkoutTemplate, WorkoutLog, UserProfile, WeightEntry, RunLog, Habit, HabitCompletion, HabitCompletionStatus, Food, Recipe, NutritionLog } from '../types'
+import { normalizeLog } from './nutrition'
 
 export class SyncService {
   private userId: string
@@ -58,9 +59,12 @@ export class SyncService {
     runLogs: RunLog[]
     habits: Habit[]
     habitCompletions: HabitCompletion[]
+    foods: Food[]
+    recipes: Recipe[]
+    nutritionLogs: NutritionLog[]
   }> {
     try {
-      const [profileRes, templatesRes, workoutsRes, exercisesRes, weightRes, runsRes, habitsRes, habitCompletionsRes] =
+      const [profileRes, templatesRes, workoutsRes, exercisesRes, weightRes, runsRes, habitsRes, habitCompletionsRes, foodsRes, recipesRes, nutritionRes] =
         await Promise.all([
           supabase.from('profiles').select('*').eq('id', this.userId).single(),
           supabase.from('templates').select('*').eq('user_id', this.userId).order('created_at', { ascending: false }),
@@ -70,6 +74,9 @@ export class SyncService {
           supabase.from('run_logs').select('*').eq('user_id', this.userId).order('date', { ascending: false }),
           supabase.from('habits').select('*').eq('user_id', this.userId).order('sort_order', { ascending: true }),
           supabase.from('habit_completions').select('*').eq('user_id', this.userId),
+          supabase.from('foods').select('*').eq('user_id', this.userId).order('name'),
+          supabase.from('recipes').select('*').eq('user_id', this.userId).order('name'),
+          supabase.from('nutrition_logs').select('*').eq('user_id', this.userId).order('date', { ascending: false }),
         ])
 
       const profile: UserProfile | null = profileRes.data
@@ -79,6 +86,7 @@ export class SyncService {
             role: profileRes.data.role ?? undefined,
             peakXp: profileRes.data.peak_xp ?? undefined,
             xpStartDate: profileRes.data.xp_start_date ?? undefined,
+            nutritionGoals: profileRes.data.nutrition_goals ?? undefined,
           }
         : null
 
@@ -142,7 +150,38 @@ export class SyncService {
         status: c.status,
       }))
 
-      return { profile, templates, workouts, exercises, weightEntries, runLogs, habits, habitCompletions }
+      const foods: Food[] = (foodsRes.data || []).map(f => ({
+        id: f.id,
+        name: f.name,
+        brand: f.brand ?? undefined,
+        unit: f.unit ?? 'g',
+        caloriesPer100: Number(f.calories_per_100),
+        proteinPer100: Number(f.protein_per_100),
+        carbsPer100: Number(f.carbs_per_100),
+        fatPer100: Number(f.fat_per_100),
+        satFatPer100: Number(f.sat_fat_per_100),
+        sugarPer100: Number(f.sugar_per_100),
+        fiberPer100: Number(f.fiber_per_100),
+        portions: f.portions ?? undefined,
+      }))
+
+      const recipes: Recipe[] = (recipesRes.data || []).map(r => ({
+        id: r.id,
+        name: r.name,
+        items: r.items ?? [],
+        notes: r.notes ?? undefined,
+      }))
+
+      // One row per day is the rule, but older data may have duplicates; first one wins.
+      const seenDates = new Set<string>()
+      const nutritionLogs: NutritionLog[] = []
+      for (const row of nutritionRes.data || []) {
+        if (seenDates.has(row.date)) continue
+        seenDates.add(row.date)
+        nutritionLogs.push(normalizeLog(row))
+      }
+
+      return { profile, templates, workouts, exercises, weightEntries, runLogs, habits, habitCompletions, foods, recipes, nutritionLogs }
     } catch (error) {
       console.error('Failed to load data:', error)
       return {
@@ -154,6 +193,9 @@ export class SyncService {
         runLogs: this.getLocalRunLogs(),
         habits: this.getLocalHabits(),
         habitCompletions: this.getLocalHabitCompletions(),
+        foods: JSON.parse(localStorage.getItem('dreamshape_foods') || '[]'),
+        recipes: JSON.parse(localStorage.getItem('dreamshape_recipes') || '[]'),
+        nutritionLogs: JSON.parse(localStorage.getItem('dreamshape_nutrition_logs') || '[]'),
       }
     }
   }
@@ -165,7 +207,7 @@ export class SyncService {
     try {
       await supabase
         .from('profiles')
-        .update({ name: profile.name, role: profile.role ?? null, peak_xp: profile.peakXp ?? 0, xp_start_date: profile.xpStartDate ?? null })
+        .update({ name: profile.name, role: profile.role ?? null, peak_xp: profile.peakXp ?? 0, xp_start_date: profile.xpStartDate ?? null, nutrition_goals: profile.nutritionGoals ?? null })
         .eq('id', this.userId)
       localStorage.setItem('dreamshape_profile', JSON.stringify(profile))
     } catch (error) {
@@ -415,6 +457,63 @@ export class SyncService {
       date,
       status,
     }, { onConflict: 'id' })
+    if (error) throw error
+  }
+  // ============================================
+  // NUTRITION: FOODS, RECIPES, DAILY LOGS
+  // ============================================
+  async upsertFood(food: Food): Promise<void> {
+    const { error } = await supabase.from('foods').upsert({
+      id: food.id,
+      user_id: this.userId,
+      name: food.name,
+      brand: food.brand ?? null,
+      unit: food.unit,
+      calories_per_100: food.caloriesPer100,
+      protein_per_100: food.proteinPer100,
+      carbs_per_100: food.carbsPer100,
+      fat_per_100: food.fatPer100,
+      sat_fat_per_100: food.satFatPer100,
+      sugar_per_100: food.sugarPer100,
+      fiber_per_100: food.fiberPer100,
+      portions: food.portions ?? null,
+    }, { onConflict: 'id' })
+    if (error) throw error
+  }
+
+  async deleteFood(foodId: string): Promise<void> {
+    const { error } = await supabase.from('foods').delete().eq('id', foodId).eq('user_id', this.userId)
+    if (error) throw error
+  }
+
+  async upsertRecipe(recipe: Recipe): Promise<void> {
+    const { error } = await supabase.from('recipes').upsert({
+      id: recipe.id,
+      user_id: this.userId,
+      name: recipe.name,
+      items: recipe.items,
+      notes: recipe.notes ?? null,
+    }, { onConflict: 'id' })
+    if (error) throw error
+  }
+
+  async deleteRecipe(recipeId: string): Promise<void> {
+    const { error } = await supabase.from('recipes').delete().eq('id', recipeId).eq('user_id', this.userId)
+    if (error) throw error
+  }
+
+  async upsertNutritionLog(log: NutritionLog): Promise<void> {
+    const { error } = await supabase.from('nutrition_logs').upsert({
+      id: log.id,
+      user_id: this.userId,
+      date: log.date,
+      entries: log.entries,
+    }, { onConflict: 'id' })
+    if (error) throw error
+  }
+
+  async deleteNutritionLog(logId: string): Promise<void> {
+    const { error } = await supabase.from('nutrition_logs').delete().eq('id', logId).eq('user_id', this.userId)
     if (error) throw error
   }
 }
