@@ -22,6 +22,7 @@
 @import './styles/components/medallion.css';
 @import './styles/components/sheet.css';
 @import './styles/components/list.css';
+@import './styles/components/nutrition.css';
 
 /* View Styles */
 @import './styles/views/templates.css';

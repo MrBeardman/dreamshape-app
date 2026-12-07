@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 import { spring } from '../lib/motion'
 
-type View = 'dashboard' | 'exercises' | 'start' | 'history' | 'profile'
+type View = 'dashboard' | 'exercises' | 'start' | 'nutrition' | 'history' | 'profile'
 
 interface BottomNavProps {
   currentView: View
@@ -58,6 +58,18 @@ export default function BottomNav({ currentView, onNavigate }: BottomNavProps) {
           </svg>
         </span>
         <span className="nav-label">Start</span>
+      </button>
+
+      <button
+        className={`nav-item ${currentView === 'nutrition' ? 'active' : ''}`}
+        onClick={() => onNavigate('nutrition')}
+      >
+        {currentView === 'nutrition' && <NavPill />}
+        <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 7c-1.5-2-4-2.5-5.5-1C4.5 8 5 12 7 15.5c1.3 2.3 2.8 4.5 5 4.5s3.7-2.2 5-4.5C19 12 19.5 8 17.5 6c-1.5-1.5-4-1-5.5 1z"/>
+          <path d="M12 7c0-2 1-3.5 3-4"/>
+        </svg>
+        <span className="nav-label">Food</span>
       </button>
 
       <button

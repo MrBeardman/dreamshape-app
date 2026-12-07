@@ -23,7 +23,6 @@ Data is written to **localStorage** immediately (offline-first) and synced to th
 | Database | MySQL / MariaDB via Prisma (`prisma/schema.prisma`) |
 | Drag & Drop | @dnd-kit/core, @dnd-kit/sortable |
 | Charts | Recharts |
-| Barcode | @zxing/browser |
 | Styling | Modular plain CSS (`src/App-redesign.css` imports all) |
 | State | useState / useEffect (no global store) |
 | Deployment | Hostinger Node.js app (`dist-server/index.js`) |
@@ -44,7 +43,7 @@ src/
 │   ├── api.ts                     - fetch wrapper for /api (ApiError, 401 hook)
 │   ├── auth.ts                    - sign in / up / out, session lookup
 │   ├── syncService.ts            — SyncService class: calls the /api sync routes + local migration
-│   ├── openFoodFacts.ts          — searchFoods(query), lookupBarcode(barcode) → OFF API v2
+│   ├── nutrition.ts              — macro maths: macrosFor, sumMacros, makeEntry, recipeEntries, normalizeLog, DEFAULT_GOALS
 │   ├── exerciseStats.ts          — getExerciseHistory(workoutLogs, exerciseName)
 │   └── notifications.ts          — requestNotificationPermission, scheduleRestNotification, cancelRestNotification
 ├── hooks/
@@ -60,8 +59,7 @@ src/
 │   ├── DashboardView.tsx         — Home tab: stats, habits widget, templates, nutrition widget, history link
 │   ├── HabitsView.tsx            — Habits & Tasks tab (two sub-tabs)
 │   ├── NutritionView.tsx         — Nutrition tab: date nav, summary ring, meal sections
-│   ├── FoodSearchSheet.tsx       — Food search bottom sheet (search + my foods + barcode)
-│   ├── BarcodeScanner.tsx        — @zxing/browser camera scanner
+│   ├── NutritionView.tsx         — Nutrition tab: Log / Foods / Meals (sub-components in components/nutrition/)
 │   ├── ProfileView.tsx           — Profile tab: goals, PRs, charts (calendar + volume), stats, settings
 │   ├── WorkoutsView.tsx          — Workout history list (swipe to delete)
 │   ├── WorkoutDetailView.tsx     — Read-only logged workout detail
@@ -99,12 +97,14 @@ ExerciseLog       { exerciseId, exerciseName, sets: Set[], restDuration?, notes?
 WorkoutLog        { id, templateName, date, exercises: ExerciseLog[], duration, activityType? }
 ActiveWorkout     { templateName, originalTemplateId, exercises: ExerciseLog[], startTime, notes? }
 UserProfile       { name, memberSince, role?, nutritionGoals? }
-NutritionGoals    { calories, protein, carbs, fat, sugar }
+NutritionGoals    { calories, protein, carbs, fat, satFat (max), fiber (min) }
 FoodPortion       { name, grams }
-FoodItem          { id, name, brand?, barcode?, caloriesPer100g, proteinPer100g, carbsPer100g,
-                    fatPer100g, sugarPer100g, isCustom, portions? }
-MealEntry         { id, foodId, foodName, brand?, grams, meal, calories, protein, carbs, fat, sugar }
-NutritionLog      { id, date (YYYY-MM-DD), entries: MealEntry[] }
+Food              { id, name, brand?, unit ('g'|'ml'), caloriesPer100, proteinPer100, carbsPer100,
+                    fatPer100, satFatPer100, sugarPer100, fiberPer100, portions? }
+Recipe            { id, name, items: [{ foodId, grams }], notes? }
+LogEntry          { id, foodId, foodName, brand?, grams, slot, calories, protein, carbs, fat, satFat,
+                    sugar, fiber, recipeName? }
+NutritionLog      { id, date (YYYY-MM-DD), entries: LogEntry[] }
 Habit             { id, name, createdAt }
 HabitCompletion   { habitId, date (YYYY-MM-DD) }
 DailyTask         { id, text, date (YYYY-MM-DD), completed, createdAt }
@@ -254,9 +254,8 @@ Local state: `chartPeriod`, `calPeriod`, `selectedDate` for the charts.
 ### `NutritionView.tsx`
 Date navigation, daily summary ring (calories), macro breakdown, meal sections (breakfast/lunch/dinner/snacks), `FoodSearchSheet` bottom sheet.
 
-### `FoodSearchSheet.tsx`
-Tab 1 — Search: debounced query → `searchFoods()` (OFF API v2), barcode scan button.
-Tab 2 — My Foods: custom food library + create form with reference amount and named portions.
+### `NutritionView.tsx`
+Segmented Log / Foods / Meals. Log: day switcher, kcal + macro bars vs. targets, four meal slots, Add sheet (`nutrition/AddEntrySheet.tsx`) that picks a saved food (grams or a portion) or a saved meal (expands to one entry per ingredient). Foods (`nutrition/FoodsPanel.tsx`): label values entered for any reference amount are stored per 100 g/ml. Meals (`nutrition/MealsPanel.tsx`): named sets of food + grams.
 
 ### `WorkoutView.tsx`
 Sticky header (cancel / elapsed / finish), exercise list (dnd-kit sortable), per-exercise inline rest timer, PR badge, ⋮ menu, sets table with warmup/working types.
@@ -291,11 +290,9 @@ PR flash: "🏆 New PR!" for 2.5 s when a new all-time PR is completed.
 
 ---
 
-## openFoodFacts.ts
+## nutrition.ts
 
-- `searchFoods(query)` — GET `api/v2/search?sort_by=unique_scans_n`, page_size=25. Requires product name; missing macros default to 0.
-- `lookupBarcode(barcode)` — GET `api/v2/product/{barcode}.json`
-- `parseNutriments` — maps OFF nutriments fields to `OFFProduct`. `energy-kcal_100g` preferred; falls back to `energy_100g / 4.184` (kJ→kcal).
+Pure macro maths shared by the UI: `macrosFor(food, grams)`, `sumMacros`, `makeEntry` (snapshot of macros at log time), `recipeMacros`, `recipeEntries` (meal to entries), `normalizeLog` (reads old `meal` entries and slot entries), `DEFAULT_GOALS`.
 
 ---
 

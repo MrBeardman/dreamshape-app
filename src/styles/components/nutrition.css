@@ -1,0 +1,84 @@
+/* ==========================================
+   NUTRITION VIEW
+   Reuses ds-list, Segmented, Sheet and the exercises-view page shell.
+   ========================================== */
+
+.nutrition-view {
+  padding: 0 16px;
+  padding-top: var(--view-padding-top);
+  padding-bottom: var(--view-padding-bottom);
+  background: var(--bg-0);
+  min-height: 100dvh;
+}
+@media (min-width: 768px) {
+  .nutrition-view { padding: 2rem 2rem 6rem; }
+}
+@media (min-width: 1024px) {
+  .nutrition-view { max-width: 760px; margin: 0 auto; }
+}
+
+.nut-tabs { margin-bottom: var(--space-4); }
+
+.nut-date {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+.nut-date-center { display: flex; flex-direction: column; align-items: center; min-height: 40px; justify-content: center; }
+.nut-date-label { font-size: var(--text-heading); font-weight: var(--font-semibold); color: var(--text-1); }
+
+.nut-summary {
+  padding: var(--space-4);
+  margin-bottom: var(--space-6);
+  background: var(--grad-card);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+}
+.nut-kcal { display: flex; flex-direction: column; gap: 2px; margin-bottom: var(--space-4); }
+.nut-kcal-value {
+  font-size: var(--text-display);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-weight: var(--font-semibold);
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+}
+.nut-kcal-goal { font-size: var(--text-caption); color: var(--text-2); }
+
+.nut-bars { display: flex; flex-direction: column; gap: var(--space-3); }
+.nut-bar { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: var(--space-3); font-size: var(--text-caption); }
+.nut-bar-label { color: var(--text-2); }
+.nut-bar-track { height: 4px; border-radius: 2px; background: var(--bg-3); overflow: hidden; }
+.nut-bar-fill { height: 100%; border-radius: 2px; background: var(--gold); transition: width var(--duration-fast) var(--ease-out); }
+.nut-bar-fill.over { background: var(--negative); }
+.nut-bar-value { color: var(--text-3); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.nut-bar-value .ds-list-value { color: var(--text-1); }
+
+.nut-slot { margin-bottom: var(--space-6); }
+.nut-slot-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2); }
+.nut-slot-title { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; font-size: var(--text-heading); font-weight: var(--font-semibold); color: var(--text-1); }
+.nut-slot-kcal { font-size: var(--text-caption); font-weight: var(--font-normal); color: var(--text-3); font-variant-numeric: tabular-nums; }
+.nut-slot-empty { margin: 0; padding: var(--space-3) var(--space-1); font-size: var(--text-caption); color: var(--text-3); }
+
+.nut-panel-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+.nut-panel-head .input { flex: 1; min-width: 0; }
+
+.nut-form { display: flex; flex-direction: column; gap: var(--space-4); }
+.nut-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--space-3); }
+.nut-ref-row { display: grid; grid-template-columns: 1fr 88px; gap: var(--space-2); }
+.nut-add-row { display: flex; gap: var(--space-2); align-items: center; margin-top: var(--space-2); }
+.nut-add-row .input { flex: 1; min-width: 0; }
+.nut-add-row .input.nut-num { flex: 0 0 84px; }
+
+.nut-preview {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--bg-2);
+  border-radius: var(--radius-md);
+}
+.nut-preview-item { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.nut-preview-value { font-size: var(--text-heading); font-weight: var(--font-semibold); color: var(--text-1); font-variant-numeric: tabular-nums; }
+.nut-preview-label { font-size: var(--text-caption); color: var(--text-3); }

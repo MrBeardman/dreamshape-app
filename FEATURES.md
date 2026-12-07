@@ -44,13 +44,12 @@ All shipped features, newest first.
 
 ---
 
-## ✅ Barcode scanner (2026-01-xx)
-
-- `BarcodeScanner.tsx` — `@zxing/browser` `BrowserMultiFormatReader`, full-frame scan with wide sweep line
-- `lookupBarcode(barcode)` → Open Food Facts API v2
-- Barcode button in FoodSearchSheet opens camera, auto-closes on detection
-
----
+## ✅ Nutrition tracking (2026-12)
+- Foods are saved per 100 g/ml (kcal, protein, carbs, fat, sat. fat, sugar, fiber) with optional portions (e.g. "1 scoop")
+- Meals are sets of foods with grams (e.g. yogurt + muesli + protein powder); logging a meal adds one entry per ingredient
+- Daily log by slot (breakfast, lunch, dinner, snacks) against editable targets; entries are macro snapshots, so editing a food never rewrites history
+- No product search and no barcode scanning: foods are added by hand or through the MCP connector (`nutritionTools.ts`)
+- Storage: MySQL tables `foods`, `recipes`, `nutrition_logs`, `profiles.nutrition_goals` (migration `1_nutrition`, apply with `npm run db:deploy`)
 
 ## ✅ Nutrition tracking (2025-12-xx)
 
