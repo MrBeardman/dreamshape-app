@@ -122,7 +122,7 @@ npm run dev                 # API on :3001 (tsx watch) + Vite on :5173, /api is 
 
 - Install: `npm install` (runs `prisma generate`), build: `npm run build` (Vite build to `dist/`, server bundle to `dist-server/index.js`)
 - Entry file: `dist-server/index.js` (also `npm start`). It listens on `process.env.PORT`, host 0.0.0.0, and serves `dist/` itself.
-- Run `npm run db:deploy` once (and after schema changes) against the Hostinger database.
+- Hostinger builds use the `build:host` script (build, then `prisma migrate deploy`), so schema changes apply on deploy. Without a shell you can also run `npm run db:deploy` yourself.
 - Env vars: `DATABASE_URL`, `SESSION_SECRET`, `MCP_AUTH_TOKEN`, `MCP_AUTHORIZE_PASSPHRASE`; optional `AUTH_SIGNUP_CODE`, `MCP_USER_ID`.
 
 ### Moving the data off Supabase

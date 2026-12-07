@@ -13,6 +13,7 @@
     "build": "npm run build:client && npm run build:server",
     "build:client": "tsc -p tsconfig.json && vite build",
     "build:server": "tsc -p server/tsconfig.json && node scripts/build-server.mjs",
+    "build:host": "npm run build && npm run db:deploy",
     "typecheck": "tsc -p tsconfig.json && tsc -p server/tsconfig.json",
     "start": "node dist-server/index.js",
     "preview": "vite preview",
