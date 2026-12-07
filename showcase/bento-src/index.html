@@ -1,0 +1,241 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Instrument+Sans:wght@400..600&display=block">
+<style>
+/* DreamShape "Graphite and Gold Leaf" tokens (src/styles/variables.css), one card per app moment. */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg0:#0B0C0E;--bg1:#121317;--bg2:#1A1C21;--bg3:#23262C;--line:rgba(255,255,255,.06);--line2:rgba(255,255,255,.10);
+--t1:#F3F2EF;--t2:#A6A5A0;--t3:#85847F;--gold:#EDB92A;--ink:#1B1406;--goldsoft:rgba(237,185,42,.12);--steel:#8FA3C4;--pos:#62C192;--ember:#F08A4B;
+--ggold:linear-gradient(180deg,#F7D774 0%,#EDB92A 52%,#D69A12 100%);--edge:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.18);
+--card:linear-gradient(180deg,rgba(255,255,255,.035) 0%,rgba(255,255,255,0) 38%),#121317;
+--hero:radial-gradient(120% 90% at 0% 0%,rgba(237,185,42,.16) 0%,rgba(237,185,42,0) 55%),radial-gradient(90% 70% at 100% 100%,rgba(143,163,196,.10) 0%,rgba(143,163,196,0) 60%),linear-gradient(180deg,#17191E 0%,#101114 100%);
+--mgold:linear-gradient(135deg,#F7D774 0%,#B8860B 100%);--mplat:linear-gradient(135deg,#EEF4F6 0%,#8FB8C9 55%,#5F8798 100%);
+--disp:'Bricolage Grotesque','Instrument Sans',sans-serif}
+html,body{width:1024px;height:768px;overflow:hidden;background:var(--bg0)}
+body{font-family:'Instrument Sans',system-ui,sans-serif;color:var(--t1);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;letter-spacing:-.005em}
+.t{position:absolute;border-radius:18px;background:var(--card);border:1px solid var(--line2);overflow:hidden}
+.t.h{background:var(--hero)}
+.in{position:absolute;inset:0;padding:14px 16px}
+.row{display:flex;align-items:center}.sp{flex:1}
+.cap{font-size:10px;color:var(--t2);font-weight:500}
+.cap3{font-size:9.5px;color:var(--t3)}
+.ttl{font-size:12px;font-weight:600;color:var(--t1)}
+.disp{font-family:var(--disp);font-stretch:78%;font-weight:600;letter-spacing:-.015em}
+.rl{display:inline-flex;vertical-align:top;overflow:hidden;height:1.2em;line-height:1.2em}
+.rc{display:inline-block;height:1.2em;overflow:hidden;position:relative}
+.rc b{display:block;height:1.2em;line-height:1.2em;font-weight:inherit}
+svg{display:block}
+.chk{position:relative;width:16px;height:16px;border-radius:5px;border:1.3px solid rgba(255,255,255,.16);flex:none;display:grid;place-items:center}
+.fill{position:absolute;inset:-1.3px;border-radius:5px;background:var(--ggold);box-shadow:var(--edge)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:28px;padding:0 12px;border-radius:9px;font-size:10.5px;font-weight:600}
+.btn.g{background:var(--ggold);box-shadow:var(--edge);color:var(--ink)}
+.btn.s{border:1px solid var(--line2);color:var(--t1);height:26px}
+.wash{position:absolute;top:0;bottom:0;left:0;width:55%;background:linear-gradient(105deg,transparent 0%,rgba(237,185,42,.10) 30%,rgba(237,185,42,.30) 50%,rgba(237,185,42,.10) 70%,transparent 100%)}
+.med{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;backface-visibility:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 1px rgba(0,0,0,.28),0 1px 2px rgba(0,0,0,.4)}
+.med::before{content:'';position:absolute;inset:12%;border-radius:50%;box-shadow:inset 0 1px 0 rgba(0,0,0,.22),0 1px 0 rgba(255,255,255,.35)}
+.med span{font-family:var(--disp);font-stretch:78%;font-weight:600;color:rgba(27,20,6,.78);text-shadow:0 1px 0 rgba(255,255,255,.4)}
+</style></head><body><div id="root"></div>
+<script>
+// ---- timing helpers (bento-ui-motion-grid): pure functions of t ----
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const mix=(a,b,p)=>a+(b-a)*p;
+const expo=p=>p<=0?0:p>=1?1:(1-Math.pow(2,-10*p))/(1-Math.pow(2,-10));
+// from-rest spring, damping ~0.55, ~12% overshoot (same as spring.pop / --ease-spring in the app)
+const sprRaw=p=>1-Math.exp(-6.5*p)*(Math.cos(9.86*p)+(6.5/9.86)*Math.sin(9.86*p));const spring=p=>p<=0?0:p>=1?1:sprRaw(p)/sprRaw(1);
+const soft=p=>{const f=q=>1-Math.exp(-7*q)*(1+7*q);return p<=0?0:p>=1?1:f(p)/f(1)};
+const io=p=>{p=clamp(p);return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2}; // easeInOutCubic = ease.sweep
+const md=(k,n)=>((k%n)+n)%n;
+function st(t,P,o){const x=t-o;if(x<0)return {k:-1,l:0,pre:1};const k=Math.floor(x/P);return {k,l:x-k*P}}
+function st2(t,P,o){const x=t-o;if(x<0)return {k:0,l:99};const k=Math.floor(x/P)+1;return {k,l:x-(k-1)*P}}
+function tw(t,P,o,vals,dur,e=spring){const {k,l}=st2(t,P,o);const a=vals[md(k-1,vals.length)],b=vals[md(k,vals.length)];return mix(a,b,e(clamp(l/dur)))}
+function roll(f,to,l,dur=.6,stg=.04){const n=Math.max(f.length,to.length);f=f.padStart(n,' ');to=to.padStart(n,' ');let s='';
+for(let i=0;i<n;i++){const a=f[i],b=to[i];const p=spring(clamp((l-i*stg)/dur));const da=/\d/.test(a),db=/\d/.test(b);
+ if(da&&db){const y=mix(+a,+b,p);s+=`<span class="rc"><span style="display:block;transform:translateY(${-y*1.2}em)">${[0,1,2,3,4,5,6,7,8,9].map(d=>`<b>${d}</b>`).join('')}</span></span>`}
+ else if(a===b){s+=a===' '?'':`<span class="rc">${a}</span>`}
+ else{const pe=soft(clamp((l-i*stg)/(dur*.6)));if(a===' '&&!db){s+=`<span class="rc" style="opacity:${pe}">${b}</span>`;continue}
+  const w=a===' '?pe:b===' '?1-pe:1;s+=`<span class="rc" style="max-width:${w*0.7}em"><span style="display:block;transform:translateY(${-pe*1.2}em)"><b style="opacity:${1-pe}">${a===' '?'&nbsp;':a}</b><b style="opacity:${pe}">${b===' '?'&nbsp;':b}</b></span></span>`}}
+return `<span class="rl">${s}</span>`}
+// value timeline: [[time, value], ...] sorted; returns {a,b,l} (previous, current, seconds since change)
+function tl(l,steps){let a=steps[0][1],b=steps[0][1],tc=-99;for(const [tt,v] of steps){if(l>=tt){a=b;b=v;tc=tt}}return {a,b,l:l-tc}}
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const tick=(p,c='#1B1406',s=11,w=2.6)=>`<svg width="${s}" height="${s}" viewBox="0 0 16 16" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" style="position:relative"><path d="M3.5 8.5l3 3 6-7" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${1-p}" opacity="${p>0?1:0}"/></svg>`;
+// the tick moment, shared by habits and sets: dip, then the from-rest spring; fill pops; tick draws
+function tickState(l,tk,tu){ if(l<tk) return {sc:1,fo:0,fs:.6,tp:0,on:0};
+ const back=tu!==undefined&&l>=tu?soft((l-tu)/.45):0;
+ const sc=l<tk+.07?mix(1,.82,soft((l-tk)/.07)):.82+.18*spring((l-tk-.07)/.55);
+ return {sc:mix(sc,1,back),fo:soft((l-tk)/.16)*(1-back),fs:.6+.4*spring((l-tk)/.5),tp:soft((l-tk-.08)/.3)*(1-back),on:1-back}}
+const washX=(l,tk,d=.85)=>{const p=(l-tk)/d;if(p<0||p>1)return null;return {x:mix(-110,230,io(p)),o:p<.15?soft(p/.15):p>.6?1-soft((p-.6)/.4):1}};
+const layer=(o,y,html,extra='')=>`<div style="grid-area:1/1;opacity:${o};transform:translateY(${y}px);${extra}">${html}</div>`;
+const xfade=(a,b,l,d=.35)=>{const p=soft(l/d);return a===b?layer(1,0,b):`<div style="display:grid">${layer(1-soft(l/.2),-p*6,a)}${layer(p,(1-p)*6,b)}</div>`};
+
+const W={};
+// 1. Today panel: five habits ticked one by one, wash, +XP, sentence morphs, all-done shimmer, streak rolls
+const HAB=[['Morning mobility, 10 min','7:00 AM',20],['Strength session','5:30 PM',36],['Read 20 pages','9:30 PM',20],['Drink 2 L of water','',13],['Walk 8,000 steps','',13]];
+const TK=[.7,1.55,2.4,3.2,4.0];
+W.today=(t)=>{const P=8.4,{l,k}=st(t,P,1.9);const TU=7.3;
+ const done=TK.filter(x=>l>=x&&l<TU).length;const sent=n=>n>0?`${n} habit${n==1?'':'s'} left today, and your last workout was 2 days ago.`:'All 5 habits done today, and your last workout was 2 days ago.';
+ const ch=[...TK.map((x,i)=>[x,5-i-1]),[TU,5]];const c=tl(l,[[-99,5],...ch]);
+ const streak=tl(l,[[-99,11+Math.max(k,0)],[4.0,12+Math.max(k,0)]]);
+ let rows='';HAB.forEach(([n,tm,xp],i)=>{const s=tickState(l,TK[i],TU);const w=washX(l,TK[i]);const xpP=(l-TK[i])/1;
+  rows+=`<div class="row" style="position:relative;height:33px;border-top:1px solid var(--line);gap:10px">
+  ${w?`<div style="position:absolute;inset:0 -16px;overflow:hidden"><div class="wash" style="transform:translateX(${w.x}%);opacity:${w.o}"></div></div>`:''}
+  <span class="chk" style="transform:scale(${s.sc});border-color:rgba(255,255,255,${.16*(1-s.fo)})"><span class="fill" style="opacity:${s.fo};transform:scale(${s.fs})"></span>${tick(s.tp)}</span>
+  <span style="font-size:11.5px;color:${s.on>.5?'var(--t3)':'var(--t1)'};transition:none;position:relative">${n}</span><span class="sp"></span><span class="cap3" style="position:relative">${tm}</span>
+  ${xpP>0&&xpP<1?`<span style="position:absolute;right:62px;top:9px;font-size:10px;font-weight:600;color:var(--gold);opacity:${xpP<.12?soft(xpP/.12):xpP>.65?1-soft((xpP-.65)/.35):1};transform:translateY(${-22*expo(xpP)}px) scale(${.9+.1*spring(xpP*2)})">+${xp} XP</span>`:''}</div>`});
+ const cel=(l-4.55)/1.3;const celH=cel>0&&cel<1?`<div style="position:absolute;inset:0;overflow:hidden;pointer-events:none"><div style="position:absolute;top:0;bottom:0;left:0;width:70%;transform:translateX(${mix(-60,160,io(cel))}%);opacity:${cel<.2?soft(cel/.2):cel>.7?1-soft((cel-.7)/.3):1};background:linear-gradient(105deg,transparent 0%,rgba(237,185,42,.07) 35%,rgba(243,200,74,.16) 50%,rgba(237,185,42,.07) 65%,transparent 100%)"></div></div>`:'';
+ return `${celH}<div class="in" style="padding:16px 18px"><div class="row" style="margin-bottom:6px"><span class="cap">Today</span><span class="sp"></span><span style="font-size:10px;color:var(--ember)">${roll(String(streak.a),String(streak.b),streak.l)}-day streak</span><span class="cap" style="margin-left:12px;color:var(--t1)">Manage</span></div>
+ <div style="font-size:16px;line-height:1.3;font-weight:500;height:44px;margin-bottom:12px">${xfade(sent(c.a),sent(c.b),c.l)}</div>${rows}
+ <div class="row" style="gap:10px;margin-top:16px"><span class="btn g">Start workout</span><span class="btn s">Log run</span></div></div>`};
+
+// 2. Set rows: three sets ticked, gold tint, the last one a PR: sheen + "New PR" chip
+W.sets=(t)=>{const P=6.4,{l}=st(t,P,2.6);const TS=[.6,1.4,2.3],TU=5.4;
+ const sets=[[80,8],[80,8],[85,6]];let rows='';
+ sets.forEach(([kg,r],i)=>{const s=tickState(l,TS[i],TU);const w=washX(l,TS[i],.8);
+  rows+=`<div class="row" style="position:relative;height:30px;margin:3px 0;border-radius:8px;gap:8px;padding:0 6px;background:rgba(237,185,42,${.12*s.fo})">
+  ${w?`<div style="position:absolute;inset:0;overflow:hidden;border-radius:8px"><div class="wash" style="transform:translateX(${w.x}%);opacity:${w.o}"></div></div>`:''}
+  <span style="width:22px;height:22px;border-radius:6px;background:var(--bg3);display:grid;place-items:center;font-size:10px;font-weight:600;position:relative">${i+1}</span>
+  <span style="flex:1;height:22px;border-radius:6px;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:11px;opacity:${1-.45*s.fo};position:relative">${kg}</span>
+  <span style="flex:1;height:22px;border-radius:6px;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:11px;opacity:${1-.45*s.fo};position:relative">${r}</span>
+  <span style="position:relative;width:30px;height:24px;border-radius:7px;border:1px solid ${s.fo>.5?'var(--gold)':'var(--line2)'};background:var(--bg3);display:grid;place-items:center;transform:scale(${s.sc})"><span style="position:absolute;inset:-1px;border-radius:7px;background:var(--gold);opacity:${s.fo};transform:scale(${s.fs})"></span>${tick(s.tp,'#1B1406',12)}</span></div>`});
+ const sh=(l-2.35)/.9;const chipP=l-2.4;const chipO=chipP<0?0:l>TU?1-soft((l-TU)/.35):soft(chipP/.2);
+ return `${sh>0&&sh<1?`<div style="position:absolute;inset:0;overflow:hidden;z-index:2"><div style="position:absolute;inset:0;width:60%;background:linear-gradient(100deg,transparent,rgba(247,215,116,.32) 50%,transparent);transform:translateX(${mix(-100,260,io(sh))}%)"></div></div>`:''}
+ <div class="in"><div class="row"><span class="ttl">Bench Press (Barbell)</span><span class="sp"></span><span class="cap3">Rest 1:30</span></div>
+ <div class="row cap3" style="gap:8px;padding:8px 6px 2px"><span style="width:22px;text-align:center">Set</span><span style="flex:1;text-align:center">kg</span><span style="flex:1;text-align:center">Reps</span><span style="width:30px"></span></div>${rows}
+ <div style="position:absolute;right:58px;top:104px;opacity:${chipO};transform:scale(${chipP<0?.7:.7+.3*spring(chipP/.5)});padding:3px 9px;border-radius:99px;background:var(--ggold);box-shadow:var(--edge);color:var(--ink);font-size:10px;font-weight:600">New PR</div>
+ <div class="cap3" style="margin-top:10px">Best before: 82.5 kg x 6</div></div>`};
+
+// 3. Bottom nav: one pill glides between tabs on the from-rest spring
+const NAVL=['Home','Exercises','Start','History','Profile'];
+const NAVI=['<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>','<path d="M6.5 6.5h11M6.5 17.5h11M3 3v5M21 3v5M3 16v5M21 16v5M3 8h18M3 16h18"/>','','<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'];
+W.nav=(t)=>{const seq=[0,1,3,4,3,0];const x=tw(t,1.25,1.2,seq.map(i=>i*56+6),.5);const cur=seq[md(st2(t,1.25,1.2).k,seq.length)];
+ let it='';NAVL.forEach((n,i)=>{const d=Math.abs((x-6)/56-i);const on=clamp(1-d);
+  it+=i===2?`<div style="width:56px;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative"><span style="width:24px;height:24px;border-radius:50%;background:var(--ggold);box-shadow:var(--edge);display:grid;place-items:center"><svg width="10" height="10" viewBox="0 0 24 24" fill="#1B1406"><path d="M7 4.5v15l12.5-7.5z"/></svg></span><span style="font-size:9px;color:var(--t2)">${n}</span></div>`
+  :`<div style="width:56px;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;color:${on>.5?'var(--t1)':'var(--t3)'}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${NAVI[i]}</svg><span style="font-size:9px">${n}</span></div>`});
+ return `<div class="in" style="padding:10px 12px"><div style="position:relative;display:flex;height:50px;align-items:center"><div style="position:absolute;top:0;bottom:0;left:0;width:44px;border-radius:10px;background:var(--bg3);transform:translateX(${x}px)"></div>${it}</div></div>`};
+
+// 4. Segmented control: thumb glides, labels crossfade colour
+W.seg=(t)=>{const opts=['12 weeks','Month','Week'];const seq=[0,1,2,1];const p=tw(t,1.6,1.5,seq,.5);const w=86;
+ return `<div class="in" style="padding:14px 16px"><div class="cap" style="margin-bottom:8px">Habits</div><div style="position:relative;display:flex;padding:3px;border-radius:10px;background:var(--bg2);border:1px solid var(--line2)">
+ <div style="position:absolute;top:3px;bottom:3px;left:3px;width:${w}px;border-radius:7px;background:var(--bg3);transform:translateX(${p*w}px);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)"></div>
+ ${opts.map((o,i)=>`<div style="position:relative;width:${w}px;text-align:center;padding:6px 0;font-size:10.5px;font-weight:600;color:${Math.abs(p-i)<.5?'var(--t1)':'var(--t3)'};opacity:${1-.35*clamp(Math.abs(p-i))}">${o}</div>`).join('')}</div></div>`};
+
+// 5. Rank card: XP rolls, bar fills, Gold medallion flips to Platinum when the line is crossed
+W.rank=(t)=>{const P=9.6,{l}=st(t,P,2.0);const RS=8.6;
+ const steps=[[-99,9917],[.9,9937],[2.4,9957],[4.0,10037],[RS,9917]];const x=tl(l,steps);
+ const prog=v=>v>=10000?(v-10000)/20000:(v-3000)/7000;const pa=prog(x.a),pb=prog(x.b);const bar=mix(pa,pb,soft(x.l/.8));
+ const fl=l>=4.05&&l<RS?clamp(spring((l-4.05)/.8),0,1.12)*180:0;const fade=l>=RS?soft((l-RS)/.5):0;const plat=fl>90&&!fade;
+ const name=l>=4.1&&l<RS?'Platinum':'Gold';const nx=tl(l,[[-99,'Gold'],[4.1,'Platinum'],[RS,'Gold']]);
+ const toNext=v=>v>=10000?`${fmt(30000-v)} XP to Diamond`:`${fmt(10000-v)} XP to Platinum`;
+ const med=`<div style="position:relative;width:60px;height:60px;perspective:400px;flex:none"><div style="position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(${fl*(1-fade)}deg)">
+  <div class="med" style="background:var(--mgold)"><span style="font-size:23px">IV</span></div><div class="med" style="background:var(--mplat);transform:rotateY(180deg)"><span style="font-size:25px">V</span></div></div></div>`;
+ return `<div class="in" style="padding:16px"><div class="row" style="gap:12px">${med}<div><div class="disp" style="font-size:22px;height:26px">${xfade(nx.a,nx.b,nx.l)}</div>
+ <div style="font-size:12px;color:var(--t2);margin-top:2px">${roll(fmt(x.a),fmt(x.b),x.l)} XP</div></div></div>
+ <div class="cap3" style="margin:12px 0 12px">Alex, member since July 2026</div>
+ <div style="height:6px;border-radius:3px;background:var(--bg3);overflow:hidden"><div style="height:100%;width:100%;border-radius:3px;background:${plat?'linear-gradient(90deg,#8FB8C9,#EEF4F6)':'var(--ggold)'};transform-origin:left;transform:scaleX(${clamp(bar,0,1)})"></div></div>
+ <div class="row cap3" style="margin-top:8px"><span>+${roll(String(182+Math.max(0,steps.filter(s=>s[0]>0&&s[0]<=l&&s[0]<RS).length)*20),String(182+Math.max(0,steps.filter(s=>s[0]>0&&s[0]<=l&&s[0]<RS).length)*20),9)} XP this week</span><span class="sp"></span><span style="height:1.2em">${xfade(toNext(x.a),toNext(x.b),x.l)}</span></div>
+ <div class="cap3" style="margin-top:10px"><span style="color:var(--t1)">1.35x</span> XP on Morning mobility</div></div>`};
+
+// 6. Target ring: 3 of 4 workouts, then the fourth: ring fills on the from-rest spring, numeral rolls
+W.ring=(t)=>{const P=5.6,{l}=st(t,P,2.3);const r=30,c=2*Math.PI*r;const R0=4.7;
+ const a=l<.4?0:l<2.5?.75*spring((l-.4)/.9):l<R0?mix(.75,1,spring((l-2.5)/.9)):1;const fo=l>=R0?1-soft((l-R0)/.6):soft(l/.3);
+ const n=tl(l,[[-99,'3'],[2.5,'4'],[R0+.3,'3']]);
+ return `<div class="in row" style="gap:14px;padding:14px 16px"><div style="position:relative;width:72px;height:72px;flex:none"><svg width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="${r}" fill="none" stroke="var(--bg3)" stroke-width="6"/>
+ <circle cx="36" cy="36" r="${r}" fill="none" stroke="var(--gold)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-a)}" transform="rotate(-90 36 36)" opacity="${a>0?fo:0}"/></svg>
+ <div class="disp" style="position:absolute;inset:0;display:grid;place-items:center;font-size:20px"><span>${roll(n.a,n.b,n.l)}<span style="font-size:10px;color:var(--t3)">/4</span></span></div></div>
+ <div><div class="cap3">This week</div><div style="font-size:13px;margin-top:3px"><b style="font-weight:600">${roll(n.a,n.b,n.l)}</b> of 4 workouts</div><div class="cap3" style="margin-top:8px">Goal ${l>=2.6&&l<R0?'<span style="color:var(--gold)">met</span>':'4 a week'}</div></div></div>`};
+
+// 7. XP this week: odometer + weekly bars
+W.xpweek=(t)=>{const P=4.2,{k,l}=st(t,P,2.9);const base=182+20*Math.max(k,0);const v=tl(l,[[-99,base],[.4,base+20]]);
+ const days=[28,52,0,80,44,62,20];const today=6;
+ return `<div class="in"><div class="cap">XP this week</div><div class="disp" style="font-size:28px;margin-top:4px">+${roll(String(v.a),String(v.b),v.l)}</div>
+ <div class="row" style="gap:5px;align-items:flex-end;height:30px;margin-top:6px">${days.map((d,i)=>{const h=i===today?(l>P-.7?mix(40,14,soft((l-(P-.7))/.7)):mix(14,40,soft(clamp((l-.4)/.6)))):d/2.2+2;return `<span style="flex:1;height:30px;display:flex;align-items:flex-end"><span style="width:100%;height:${Math.max(2,h)}px;border-radius:2px;background:${i===today?'var(--gold)':'var(--bg3)'}"></span></span>`}).join('')}</div></div>`};
+
+// 8. Streak: monotonic day count rolls once a cycle
+W.streak=(t)=>{const P=3.4,{k,l}=st(t,P,3.1);const n=Math.max(k,0)+23;const v=tl(l,[[-99,n],[.5,n+1]]);const pop=v.l>0&&v.l<1?1+.08*Math.sin(Math.PI*clamp(v.l/.4))*(1-clamp(v.l/.4)):1;
+ return `<div class="in row" style="gap:12px"><svg width="26" height="30" viewBox="0 0 24 28" style="transform:scale(${pop});transform-origin:50% 90%"><path d="M12 1c1 5 7 8 7 15a7 7 0 01-14 0c0-4 2-6 3-8 .5 3 2 4 3 4-1-4 0-8 1-11z" fill="#F08A4B"/><path d="M12 13c.5 3 4 4 4 7a4 4 0 01-8 0c0-2 1-3 2-4 .3 1.3 1 2 1.5 2-.3-2 0-4 .5-5z" fill="#F7D774" opacity=".9"/></svg>
+ <div><div class="disp" style="font-size:26px;line-height:1.05">${roll(String(v.a),String(v.b),v.l)}<span style="font-size:12px;color:var(--t2);font-family:'Instrument Sans';font-stretch:100%;font-weight:500"> day streak</span></div><div class="cap3" style="margin-top:3px">Morning mobility, 10 min</div></div></div>`};
+
+// 9. Finish reward: +XP rolls up, bar fills
+W.finish=(t)=>{const P=5,{l}=st(t,P,3.3);const R0=4.1;const v=tl(l,[[-99,'0'],[.3,'80'],[R0+.4,'0']]);const fo=l>=R0?1-soft((l-R0)/.4):1;const b=l<.3?0:soft((l-.3)/1)*fo;
+ return `<div class="in" style="opacity:${l<R0?1:l<R0+.4?1-soft((l-R0)/.4):soft((l-R0-.4)/.3)}"><div class="row"><span class="cap">Workout complete</span><span class="sp"></span><span class="cap3">47:23</span></div>
+ <div class="row" style="gap:10px;margin-top:8px"><span class="disp" style="font-size:24px;color:var(--gold)">+${roll(v.a,v.b,v.l,.7)} XP</span><span class="sp"></span></div>
+ <div style="height:4px;border-radius:2px;background:var(--bg3);margin-top:6px;overflow:hidden"><div style="height:100%;width:100%;background:var(--ggold);transform-origin:left;transform:scaleX(${b*.82})"></div></div>
+ <div class="row" style="justify-content:space-between;margin-top:14px">${[['Duration','47:23','00:00'],['Sets','16','00'],['Volume','6.4','0.0']].map(([n,v,z],i)=>{const x=tl(l,[[-99,z],[.3+i*.08,v],[R0+.4,z]]);return `<div><div class="disp" style="font-size:18px">${roll(x.a,x.b,x.l,.7)}${i==2?'<span style="font-size:10px;color:var(--t3)"> t</span>':''}</div><div class="cap3">${n}</div></div>`}).join('')}</div></div>`};
+
+// 10. Pace sparkline: traces in, best-run dot pops
+const PACE=[322,316,318,309,312,305,311,300,306,298];
+W.pace=(t)=>{const P=6,{l}=st(t,P,2.0);const R0=5.0;const w=180,h=40,pad=4;const mn=Math.min(...PACE),mx=Math.max(...PACE);
+ const pts=PACE.map((p,i)=>[pad+i/(PACE.length-1)*(w-2*pad),pad+(p-mn)/(mx-mn)*(h-2*pad)]);const d='M'+pts.map(p=>p.join(',')).join('L');
+ const pr=soft((l-.3)/1.1);const fo=l>=R0?1-soft((l-R0)/.5):1;const best=PACE.indexOf(mn);const dp=l-(.3+1.1*best/(PACE.length-1)*.7);
+ return `<div class="in"><div class="row"><span class="ttl">Running</span><span class="sp"></span><span class="cap3">Last 10 runs</span></div>
+ <div style="font-size:12px;margin-top:8px"><b class="disp" style="font-size:20px">152.4</b> km over 29 runs</div><div class="cap3" style="margin-top:2px">5:09 /km average pace</div>
+ <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="margin-top:10px;overflow:visible"><path d="${d}" fill="none" stroke="var(--steel)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${1-pr}" opacity="${pr>0?fo:0}"/>
+ <circle cx="${pts[best][0]}" cy="${pts[best][1]}" r="3" fill="var(--gold)" opacity="${dp>0?soft(dp/.15)*fo:0}" style="transform-box:fill-box;transform-origin:center;transform:scale(${dp>0?.4+.6*spring(dp/.5):.4})"/></svg></div>`};
+
+// 11. Habit heatmap: cells fade in along the diagonal, then out the same way
+const lvl=(c,r)=>{const v=Math.sin(c*12.9898+r*78.233)*43758.5453;const f=v-Math.floor(v);return c<1&&r<3?0:f<.15?1:f<.35?2:f<.6?3:4};
+const LV=['rgba(255,255,255,.05)','rgba(237,185,42,.18)','rgba(237,185,42,.36)','rgba(237,185,42,.6)','#EDB92A'];
+W.heat=(t)=>{const P=7,{l}=st(t,P,2.4);const R0=5.4;let g='';
+ for(let r=0;r<7;r++){g+='<div class="row" style="gap:4px">';for(let c=0;c<12;c++){const d=(c+r)*.035;const pin=(l-.2-d)/.38;const pout=(l-R0-d*.6)/.3;
+  const o=soft(pin)*(1-soft(pout));const s=.6+.4*spring(pin);const today=c===11&&r===5;
+  g+=`<span style="width:12px;height:12px;border-radius:3px;background:${LV[lvl(c,r)]};opacity:${o};transform:scale(${s});${today?'box-shadow:0 0 0 1.5px var(--t1)':''}"></span>`}g+='</div>'}
+ return `<div class="in"><div class="row"><span class="ttl">Habits</span><span class="sp"></span><span class="cap3">12 weeks</span></div><div style="display:flex;flex-direction:column;gap:4px;margin-top:12px">${g}</div>
+ <div class="row cap3" style="gap:4px;margin-top:10px">None ${LV.map(c=>`<span style="width:9px;height:9px;border-radius:2px;background:${c}"></span>`).join('')} All done</div></div>`};
+
+// 12. Recent PRs: rows rise in 45ms apart, delta badges pop
+const PRS=[['Leg Press','210 kg','+20 kg'],['Romanian Deadlift','105 kg','+10 kg'],['Squat (Barbell)','107.5 kg','+5 kg'],['Deadlift (Barbell)','140 kg','+5 kg']];
+W.prs=(t)=>{const P=6.2,{l}=st(t,P,2.8);const R0=5.2;
+ return `<div class="in"><div class="row"><span class="ttl">Recent PRs</span><span class="sp"></span><span class="cap3">Last 30 days</span></div>${PRS.map(([n,v,dl],i)=>{const p=(l-.2-i*.045)/.34;const o=soft(p)*(l>=R0?1-soft((l-R0-i*.03)/.3):1);const bp=l-.5-i*.08;
+  return `<div class="row" style="height:26px;border-top:${i?'1px solid var(--line)':'0'};margin-top:${i?0:8}px;opacity:${o};transform:translateY(${(1-soft(p))*10}px);gap:6px"><span style="font-size:11px;white-space:nowrap">${n}</span><span class="sp"></span><span style="font-size:11px;font-weight:600;white-space:nowrap">${v}</span>
+  <span style="font-size:9.5px;font-weight:600;padding:2px 6px;white-space:nowrap;border-radius:99px;background:var(--goldsoft);color:var(--gold);transform:scale(${bp>0?.7+.3*spring(bp/.5):.7});opacity:${bp>0?soft(bp/.15):0}">${dl}</span></div>`}).join('')}</div>`};
+
+// 13. History stats: three odometers, left to right
+W.stats=(t)=>{const P=4.6,{k,l}=st(t,P,3.0);const kk=Math.max(k,0);const v=[[45+kk,46+kk],[3,4],[47+kk,48+kk]];const L2=['Workouts','Last 7 days','Trained'];
+ return `<div class="in row" style="justify-content:space-between;padding:16px 18px">${v.map(([a,b],i)=>{const x=tl(l,[[-99,a],[.4+i*.08,b]]);return `<div><div class="disp" style="font-size:26px">${roll(String(x.a),String(x.b),x.l)}${i==2?'<span style="font-size:13px;color:var(--t3)">h</span>':''}</div><div class="cap3">${L2[i]}</div></div>`}).join('')}</div>`};
+
+// 14. Muscle coverage: bars grow from the left one after another
+const MG=[['Chest',1],['Back',1],['Shoulders',1],['Arms',0],['Legs',1],['Core',2]];
+W.cover=(t)=>{const P=5.4,{l}=st(t,P,3.2);const R0=4.5;
+ return `<div class="in" style="padding:12px 16px"><div class="cap" style="margin-bottom:4px">Muscle coverage, last 7 days</div><div style="font-size:10.5px;color:var(--t1);margin-bottom:9px">Arms and core are due.</div><div class="row" style="gap:5px">${MG.map(([n,f],i)=>{const p=(l-.2-i*.045)/.52;const s=soft(p)*(l>=R0?1-soft((l-R0)/.4):1);
+  return `<div style="flex:1"><div style="height:6px;border-radius:3px;background:${f==1?'var(--ggold)':f==2?'transparent':'var(--bg3)'};${f==2?'box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);':''}transform-origin:left;transform:scaleX(${Math.max(.04,s)});opacity:${.4+.6*s}"></div><div style="font-size:8.5px;color:var(--t3);margin-top:4px">${n}</div></div>`}).join('')}</div></div>`};
+
+// 15. Volume trend: bars grow from the baseline 40ms apart, then morph to the next range
+const VOL=[[8,12,10,14,9,13,15,18],[11,9,13,12,16,14,17,21],[14,16,12,15,18,17,19,23]];
+W.vol=(t)=>{const P=3.6,o=2.2;const {k,l}=st2(t,P,o);const pre=t<o;const A=VOL[md(k-1,3)],B=VOL[md(k,3)];
+ const bars=A.map((a,i)=>{if(pre)return 0;if(k===1)return B[i]*spring(clamp((l-i*.04)/.6));return mix(a,B[i],soft(clamp((l-i*.04)/.6)))});
+ const lab=['13','20','27','3','10','17','24','1'];const rng=['8 weeks','8 weeks','8 weeks'];
+ return `<div class="in"><div class="row"><span class="ttl">Volume trend</span><span class="sp"></span><span class="cap3">t per week</span></div>
+ <div class="row" style="gap:7px;align-items:flex-end;height:130px;margin-top:14px">${bars.map((v,i)=>`<span style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:130px;gap:4px"><span style="height:${Math.max(0,v)*5}px;border-radius:3px 3px 0 0;background:${i===7?'var(--gold)':'#3A3D44'}"></span></span>`).join('')}</div>
+ <div class="row cap3" style="gap:7px;margin-top:6px">${lab.map(x=>`<span style="flex:1;text-align:center">${x}</span>`).join('')}</div></div>`};
+
+// 16. Body weight: odometer ticks down, sparkline traces
+const WT=[83.8,83.5,83.1,82.9,82.4,82.2,81.7,81.5,81.0,80.8,80.4,80.2];
+W.weight=(t)=>{const P=6,{k,l}=st(t,P,2.6);const R0=5.1;const w=170,h=34;const mn=Math.min(...WT),mx=Math.max(...WT);
+ const d='M'+WT.map((v,i)=>`${i/(WT.length-1)*w},${(1-(v-mn)/(mx-mn))*(h-4)+2}`).join('L');const pr=soft((l-.2)/1);const fo=l>=R0?1-soft((l-R0)/.5):1;const x=tl(l,[[-99,'80.4'],[.8,'80.2']]);
+ return `<div class="in"><div class="row"><span class="ttl">Body weight</span><span class="sp"></span><span class="cap3" style="color:var(--pos)">-3.6 kg since Aug</span></div>
+ <div class="disp" style="font-size:24px;margin-top:6px">${roll(x.a,x.b,x.l)}<span style="font-size:12px;color:var(--t3)"> kg</span></div>
+ <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="margin-top:8px;overflow:visible"><path d="${d}" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${1-pr}" opacity="${pr>0?fo:0}"/></svg></div>`};
+
+// 17. Week: day cells fill one after another with the tick pop
+const WD=['Mo','Tu','We','Th','Fr','Sa','Su'];
+W.week=(t)=>{const P=6.6,{l}=st(t,P,3.4);const R0=5.6;
+ return `<div class="in"><div class="row"><span class="ttl">This week</span><span class="sp"></span><span class="cap3">Habits</span></div><div class="row" style="gap:6px;margin-top:12px">${WD.map((d,i)=>{const s=tickState(l,.3+i*.42,R0+i*.03);
+  return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px"><span class="cap3">${d}</span><span style="position:relative;width:20px;height:20px;border-radius:6px;border:1.3px solid rgba(255,255,255,${.16*(1-s.fo)});display:grid;place-items:center;transform:scale(${s.sc})"><span class="fill" style="border-radius:6px;opacity:${s.fo};transform:scale(${s.fs})"></span>${tick(s.tp,'#1B1406',12)}</span></div>`}).join('')}</div></div>`};
+
+// 18. Runs list: a new run slides in on top, the list pushes down (soft, no overshoot)
+const RUNS=[['5.68','Thu 3 Dec, 5:09 /km'],['11.25','Sun 29 Nov, 5:41 /km'],['5.78','Tue 24 Nov, 5:11 /km'],['9.40','Sun 22 Nov, 5:46 /km'],['5.73','Tue 17 Nov, 5:21 /km'],['8.47','Sun 15 Nov, 5:33 /km'],['6.10','Tue 10 Nov, 5:18 /km']];
+W.runs=(t)=>{const P=3.2,{k,l}=st(t,P,2.5);const kk=Math.max(k,0);const p=t<2.5?0:soft(clamp((l-.2)/.55));const RH=38;
+ const list=[];for(let i=0;i<7;i++){const n=kk+1-i;const r=RUNS[md(n,RUNS.length)];list.push([r[0],i===0?'Today, '+r[1].split(', ')[1]:`${(i-1+ (p>.5?1:0))*2+2} days ago, ${r[1].split(', ')[1]}`])}
+ return `<div class="in"><div class="row"><span class="ttl">Runs</span><span class="sp"></span><span class="cap3">${29+kk+(p>.5?1:0)} runs</span></div><div style="position:relative;height:196px;margin-top:6px;overflow:hidden">
+ ${list.map((r,i)=>{const y=(i-1+p)*RH;const o=i===0?p:1;return `<div class="row" style="position:absolute;left:0;right:0;top:0;height:${RH}px;transform:translateY(${y+(i===0?(1-p)*8:0)}px);opacity:${o};border-top:1px solid var(--line)"><div><div style="font-size:12px"><b style="font-weight:600">${r[0]}</b> km</div><div class="cap3">${r[1]}</div></div><span class="sp"></span><span style="display:flex;gap:1.5px">${Array.from({length:10},(_,j)=>`<span style="width:3px;height:10px;border-radius:1px;background:${j<6?'var(--ember)':'var(--bg3)'}"></span>`).join('')}</span></div>`}).join('')}</div></div>`};
+
+// layout: 4 columns (x 18, 330, 560, 790; w 302, 220, 220, 216), each 732 tall
+const L=[
+['today',18,18,302,342,'h'],['sets',18,370,302,196,''],['nav',18,576,302,70,''],['seg',18,656,302,94,''],
+['rank',330,18,220,226,''],['ring',330,254,220,104,''],['xpweek',330,368,220,128,''],['streak',330,506,220,80,''],['finish',330,596,220,154,''],
+['pace',560,18,220,168,''],['heat',560,196,220,190,''],['prs',560,396,220,148,''],['stats',560,554,220,86,''],['cover',560,650,220,100,''],
+['vol',790,18,216,228,''],['weight',790,256,216,128,''],['week',790,394,216,96,''],['runs',790,500,216,250,'']];
+function draw(t){let h='';for(const [k,x,y,w,hh,cls] of L){const d=.12+(x/1024)*.55+(y/768)*.38;const p=clamp((t-d)/.75);const sc=.86+.14*spring(p);const op=expo(clamp((t-d)/.3));const ci=expo(clamp((t-d-.12)/.45));
+ h+=`<div class="t ${cls}" style="left:${x}px;top:${y}px;width:${w}px;height:${hh}px;opacity:${op};transform:scale(${sc})"><div class="in" style="padding:0;opacity:${ci};transform:translateY(${(1-ci)*6}px)">${W[k](t)}</div></div>`}
+document.getElementById('root').innerHTML=h}
+window.draw=draw;draw(+(location.hash.slice(1)||6));
+</script></body></html>
