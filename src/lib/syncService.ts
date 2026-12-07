@@ -1,6 +1,6 @@
 import { DEFAULT_EXERCISES } from '../data/defaultExercises'
 import { api } from './api'
-import type { WorkoutTemplate, WorkoutLog, UserProfile, WeightEntry, RunLog, Habit, HabitCompletion, HabitCompletionStatus } from '../types'
+import type { WorkoutTemplate, WorkoutLog, UserProfile, WeightEntry, RunLog, Habit, HabitCompletion, HabitCompletionStatus, Food, Recipe, NutritionLog } from '../types'
 
 type CustomExercise = { name: string; muscleGroup: string; equipment: string; trackingMode?: 'weight-reps' | 'time' }
 
@@ -70,6 +70,9 @@ export class SyncService {
     runLogs: RunLog[]
     habits: Habit[]
     habitCompletions: HabitCompletion[]
+    foods: Food[]
+    recipes: Recipe[]
+    nutritionLogs: NutritionLog[]
   }> {
     try {
       // The server already returns the client-side shapes (see GET /api/data).
@@ -85,6 +88,9 @@ export class SyncService {
         runLogs: this.getLocalRunLogs(),
         habits: this.getLocalHabits(),
         habitCompletions: this.getLocalHabitCompletions(),
+        foods: this.getLocalList<Food>('dreamshape_foods'),
+        recipes: this.getLocalList<Recipe>('dreamshape_recipes'),
+        nutritionLogs: this.getLocalList<NutritionLog>('dreamshape_nutrition_logs'),
       }
     }
   }
@@ -99,6 +105,8 @@ export class SyncService {
         role: profile.role ?? null,
         peakXp: profile.peakXp ?? 0,
         xpStartDate: profile.xpStartDate ?? null,
+        // Only sent when set: leaving it out tells the server to keep the stored goals.
+        ...(profile.nutritionGoals ? { nutritionGoals: profile.nutritionGoals } : {}),
       })
       localStorage.setItem('dreamshape_profile', JSON.stringify(profile))
     } catch (error) {
@@ -303,5 +311,36 @@ export class SyncService {
       return
     }
     await api('PUT', '/habit-completions', { habitId, date, status })
+  }
+
+  // ============================================
+  // NUTRITION: FOODS, MEALS, DAILY LOGS
+  // ============================================
+  async saveFood(food: Food): Promise<void> {
+    await api('PUT', `/foods/${food.id}`, food)
+  }
+
+  async deleteFood(foodId: string): Promise<void> {
+    await api('DELETE', `/foods/${foodId}`)
+  }
+
+  async saveRecipe(recipe: Recipe): Promise<void> {
+    await api('PUT', `/recipes/${recipe.id}`, recipe)
+  }
+
+  async deleteRecipe(recipeId: string): Promise<void> {
+    await api('DELETE', `/recipes/${recipeId}`)
+  }
+
+  async saveNutritionLog(log: NutritionLog): Promise<void> {
+    await api('PUT', `/nutrition-logs/${log.id}`, log)
+  }
+
+  async deleteNutritionLog(logId: string): Promise<void> {
+    await api('DELETE', `/nutrition-logs/${logId}`)
+  }
+
+  private getLocalList<T>(key: string): T[] {
+    try { return JSON.parse(localStorage.getItem(key) || '[]') } catch { return [] }
   }
 }

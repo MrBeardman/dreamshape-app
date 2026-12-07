@@ -34,7 +34,7 @@ Personal fitness PWA — workout tracking, nutrition logging, and daily habit tr
 
 ### Nutrition Tracking
 - Daily calorie and macro logging (breakfast / lunch / dinner / snacks)
-- Open Food Facts integration — search by name or scan a barcode
+- Nutrition tracking — your own foods (per 100 g/ml, with portions), meals as sets of ingredients, daily log vs. targets; also editable through the MCP connector
 - Custom food library with named portions (e.g. "1 slice = 30 g")
 - Dashboard widget showing today's calories and macro bars
 - Nutrition goals set in Profile
@@ -71,7 +71,6 @@ Personal fitness PWA — workout tracking, nutrition logging, and daily habit tr
 | Database | MySQL / MariaDB via Prisma (`@prisma/adapter-mariadb`) |
 | Charts | Recharts |
 | Drag & Drop | @dnd-kit |
-| Barcode | @zxing/browser |
 | Styling | Modular plain CSS |
 | Deployment | Hostinger Node.js app |
 
@@ -144,4 +143,4 @@ See `.env.example`. `DATABASE_URL`, `SESSION_SECRET`, `MCP_AUTH_TOKEN` and `MCP_
 
 ---
 
-**Author:** Jan Matyas — [dreamshape-app.vercel.app](https://dreamshape-app.vercel.app)
+**Author:** Jan Matyas — [deepskyblue-parrot-808935.hostingersite.com](https://deepskyblue-parrot-808935.hostingersite.com/)

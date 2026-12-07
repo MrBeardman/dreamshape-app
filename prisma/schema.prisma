@@ -44,6 +44,8 @@ model User {
   customExercises  CustomExercise[]
   nutritionLogs    NutritionLog[]
   customFoods      CustomFood[]
+  foods            Food[]
+  recipes          Recipe[]
   weightEntries    WeightEntry[]
   runLogs          RunLog[]
   trainingPlans    TrainingPlan[]
@@ -62,6 +64,8 @@ model Profile {
   peakXp      Decimal? @default(0) @map("peak_xp") @db.Decimal(18, 4)
   xpStartDate String?  @map("xp_start_date") @db.VarChar(32)
   role        String?  @db.VarChar(32)
+  // { calories, protein, carbs, fat, satFat, fiber }. Null means the app's built-in defaults.
+  nutritionGoals Json?   @map("nutrition_goals")
 
   user          User           @relation(fields: [id], references: [id], onDelete: Cascade)
   incomeEntries IncomeEntry[]
@@ -155,6 +159,47 @@ model CustomFood {
 
   @@index([userId])
   @@map("custom_foods")
+}
+
+// Saved foods and ingredients. All nutrients are per 100 g (per 100 ml when unit = 'ml').
+// custom_foods (above) is the old, unused predecessor of this table.
+model Food {
+  id             String   @id @db.VarChar(36)
+  userId         String   @map("user_id") @db.VarChar(36)
+  name           String   @db.VarChar(255)
+  brand          String?  @db.VarChar(255)
+  unit           String   @default("g") @db.VarChar(2)
+  caloriesPer100 Decimal  @default(0) @map("calories_per_100") @db.Decimal(12, 4)
+  proteinPer100  Decimal  @default(0) @map("protein_per_100") @db.Decimal(12, 4)
+  carbsPer100    Decimal  @default(0) @map("carbs_per_100") @db.Decimal(12, 4)
+  fatPer100      Decimal  @default(0) @map("fat_per_100") @db.Decimal(12, 4)
+  satFatPer100   Decimal  @default(0) @map("sat_fat_per_100") @db.Decimal(12, 4)
+  sugarPer100    Decimal  @default(0) @map("sugar_per_100") @db.Decimal(12, 4)
+  fiberPer100    Decimal  @default(0) @map("fiber_per_100") @db.Decimal(12, 4)
+  portions       Json?    // [{ name: '1 scoop', grams: 30 }]
+  createdAt      DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.DateTime(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("foods")
+}
+
+// A meal: a named set of foods with gram amounts, e.g. "Overnight oats".
+model Recipe {
+  id        String   @id @db.VarChar(36)
+  userId    String   @map("user_id") @db.VarChar(36)
+  name      String   @db.VarChar(255)
+  items     Json     // [{ foodId, grams }]
+  notes     String?  @db.Text
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.DateTime(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("recipes")
 }
 
 // income_* come from a shared Supabase project (finance tracking). DreamShape does not use

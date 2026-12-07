@@ -37,6 +37,46 @@ const profileBody = z.object({
   role: roleSchema.nullish(),
   peakXp: z.number().finite().min(0).max(1e12).nullish(),
   xpStartDate: dayStringSchema.nullish(),
+  nutritionGoals: z
+    .object({
+      calories: z.number().finite().min(0).max(100_000),
+      protein: z.number().finite().min(0).max(10_000),
+      carbs: z.number().finite().min(0).max(10_000),
+      fat: z.number().finite().min(0).max(10_000),
+      satFat: z.number().finite().min(0).max(10_000),
+      fiber: z.number().finite().min(0).max(10_000),
+    })
+    .nullish(),
+});
+
+const nutrient = z.number().finite().min(0).max(100_000);
+
+const foodBody = z.object({
+  id: idSchema,
+  name: z.string().trim().min(1).max(255),
+  brand: z.string().trim().max(255).nullish(),
+  unit: z.enum(["g", "ml"]),
+  caloriesPer100: nutrient,
+  proteinPer100: nutrient,
+  carbsPer100: nutrient,
+  fatPer100: nutrient,
+  satFatPer100: nutrient,
+  sugarPer100: nutrient,
+  fiberPer100: nutrient,
+  portions: z.array(z.object({ name: z.string().trim().min(1).max(100), grams: z.number().finite().positive().max(100_000) })).max(50).nullish(),
+});
+
+const recipeBody = z.object({
+  id: idSchema,
+  name: z.string().trim().min(1).max(255),
+  items: z.array(z.object({ foodId: idSchema, grams: z.number().finite().positive().max(100_000) })).max(200),
+  notes: z.string().max(10_000).nullish(),
+});
+
+const nutritionLogBody = z.object({
+  id: idSchema,
+  date: dayStringSchema,
+  entries: z.array(z.looseObject({ id: z.string().max(64), foodName: z.string().max(500) })).max(1000),
 });
 
 const templateBody = z.object({
@@ -119,7 +159,7 @@ function assertOwner(existing: { userId: string } | null, userId: string): void 
 // ─── load everything (initial sync) ──────────────────────────────────────────────────────────
 dataRouter.get("/data", async (_req, res) => {
   const userId = currentUserId(res);
-  const [profile, templates, workouts, exercises, weights, runs, habits, completions] = await Promise.all([
+  const [profile, templates, workouts, exercises, weights, runs, habits, completions, foods, recipes, nutritionLogs] = await Promise.all([
     prisma.profile.findUnique({ where: { id: userId } }),
     prisma.template.findMany({ where: { userId }, orderBy: { createdAt: "desc" } }),
     prisma.workout.findMany({ where: { userId }, orderBy: { date: "desc" } }),
@@ -128,6 +168,9 @@ dataRouter.get("/data", async (_req, res) => {
     prisma.runLog.findMany({ where: { userId }, orderBy: { date: "desc" } }),
     prisma.habit.findMany({ where: { userId }, orderBy: { sortOrder: "asc" } }),
     prisma.habitCompletion.findMany({ where: { userId } }),
+    prisma.food.findMany({ where: { userId }, orderBy: { name: "asc" } }),
+    prisma.recipe.findMany({ where: { userId }, orderBy: { name: "asc" } }),
+    prisma.nutritionLog.findMany({ where: { userId }, orderBy: { date: "desc" } }),
   ]);
 
   // Same shapes syncService used to build from Supabase rows (see src/types.ts).
@@ -139,6 +182,7 @@ dataRouter.get("/data", async (_req, res) => {
           role: profile.role ?? undefined,
           peakXp: profile.peakXp == null ? undefined : Number(profile.peakXp),
           xpStartDate: profile.xpStartDate ?? undefined,
+          nutritionGoals: profile.nutritionGoals ?? undefined,
         }
       : null,
     templates: templates.map((t) => ({ id: t.id, name: t.name, exercises: t.exercises, notes: t.notes })),
@@ -180,6 +224,23 @@ dataRouter.get("/data", async (_req, res) => {
       createdAt: (h.createdAt ?? new Date(0)).toISOString(),
     })),
     habitCompletions: completions.map((c) => ({ id: c.id, habitId: c.habitId, date: c.date, status: c.status })),
+    foods: foods.map((f) => ({
+      id: f.id,
+      name: f.name,
+      brand: f.brand ?? undefined,
+      unit: f.unit === "ml" ? "ml" : "g",
+      caloriesPer100: Number(f.caloriesPer100),
+      proteinPer100: Number(f.proteinPer100),
+      carbsPer100: Number(f.carbsPer100),
+      fatPer100: Number(f.fatPer100),
+      satFatPer100: Number(f.satFatPer100),
+      sugarPer100: Number(f.sugarPer100),
+      fiberPer100: Number(f.fiberPer100),
+      portions: f.portions ?? undefined,
+    })),
+    recipes: recipes.map((r) => ({ id: r.id, name: r.name, items: r.items, notes: r.notes ?? undefined })),
+    // One row per day is the rule; the client keeps the first row if older data has duplicates.
+    nutritionLogs: nutritionLogs.map((l) => ({ id: l.id, date: l.date, entries: l.entries })),
   });
 });
 
@@ -187,7 +248,14 @@ dataRouter.get("/data", async (_req, res) => {
 dataRouter.put("/profile", async (req, res) => {
   const userId = currentUserId(res);
   const b = parse(profileBody, req.body);
-  const data = { name: b.name, role: b.role ?? null, peakXp: b.peakXp ?? 0, xpStartDate: b.xpStartDate ?? null };
+  const data = {
+    name: b.name,
+    role: b.role ?? null,
+    peakXp: b.peakXp ?? 0,
+    xpStartDate: b.xpStartDate ?? null,
+    // Omitted means "leave as is", so older clients can't wipe the goals.
+    ...(b.nutritionGoals !== undefined ? { nutritionGoals: b.nutritionGoals === null ? Prisma.DbNull : json(b.nutritionGoals) } : {}),
+  };
   await prisma.profile.upsert({ where: { id: userId }, update: data, create: { id: userId, ...data } });
   res.json({ ok: true });
 });
@@ -378,5 +446,70 @@ dataRouter.put("/habit-completions", async (req, res) => {
     update: { status: b.status },
     create: { id: crypto.randomUUID(), userId, habitId: b.habitId, date: b.date, status: b.status },
   });
+  res.json({ ok: true });
+});
+
+// ─── nutrition: foods, meals (recipes), daily logs ───────────────────────────────────────────
+async function saveFood(userId: string, b: z.infer<typeof foodBody>): Promise<void> {
+  assertOwner(await prisma.food.findUnique({ where: { id: b.id }, select: { userId: true } }), userId);
+  const data = {
+    name: b.name,
+    brand: b.brand || null,
+    unit: b.unit,
+    caloriesPer100: b.caloriesPer100,
+    proteinPer100: b.proteinPer100,
+    carbsPer100: b.carbsPer100,
+    fatPer100: b.fatPer100,
+    satFatPer100: b.satFatPer100,
+    sugarPer100: b.sugarPer100,
+    fiberPer100: b.fiberPer100,
+    portions: b.portions && b.portions.length > 0 ? json(b.portions) : Prisma.DbNull,
+  };
+  await prisma.food.upsert({ where: { id: b.id }, update: data, create: { id: b.id, userId, ...data } });
+}
+
+dataRouter.put("/foods/:id", async (req, res) => {
+  const { id } = parse(idParam, req.params);
+  await saveFood(currentUserId(res), parse(foodBody, { ...req.body, id }));
+  res.json({ ok: true });
+});
+
+dataRouter.delete("/foods/:id", async (req, res) => {
+  const { id } = parse(idParam, req.params);
+  await prisma.food.deleteMany({ where: { id, userId: currentUserId(res) } });
+  res.json({ ok: true });
+});
+
+async function saveRecipe(userId: string, b: z.infer<typeof recipeBody>): Promise<void> {
+  assertOwner(await prisma.recipe.findUnique({ where: { id: b.id }, select: { userId: true } }), userId);
+  const data = { name: b.name, items: json(b.items), notes: b.notes || null };
+  await prisma.recipe.upsert({ where: { id: b.id }, update: data, create: { id: b.id, userId, ...data } });
+}
+
+dataRouter.put("/recipes/:id", async (req, res) => {
+  const { id } = parse(idParam, req.params);
+  await saveRecipe(currentUserId(res), parse(recipeBody, { ...req.body, id }));
+  res.json({ ok: true });
+});
+
+dataRouter.delete("/recipes/:id", async (req, res) => {
+  const { id } = parse(idParam, req.params);
+  await prisma.recipe.deleteMany({ where: { id, userId: currentUserId(res) } });
+  res.json({ ok: true });
+});
+
+dataRouter.put("/nutrition-logs/:id", async (req, res) => {
+  const userId = currentUserId(res);
+  const { id } = parse(idParam, req.params);
+  const b = parse(nutritionLogBody, { ...req.body, id });
+  assertOwner(await prisma.nutritionLog.findUnique({ where: { id }, select: { userId: true } }), userId);
+  const data = { date: b.date, entries: json(b.entries) };
+  await prisma.nutritionLog.upsert({ where: { id }, update: data, create: { id, userId, ...data } });
+  res.json({ ok: true });
+});
+
+dataRouter.delete("/nutrition-logs/:id", async (req, res) => {
+  const { id } = parse(idParam, req.params);
+  await prisma.nutritionLog.deleteMany({ where: { id, userId: currentUserId(res) } });
   res.json({ ok: true });
 });

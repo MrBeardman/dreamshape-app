@@ -17,9 +17,6 @@ export default defineConfig({
       '/.well-known': proxyOptions,
     },
   },
-  optimizeDeps: {
-    include: ['@zxing/browser', '@zxing/library'],
-  },
   build: {
     commonjsOptions: {
       include: [/node_modules/],
