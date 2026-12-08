@@ -47,6 +47,8 @@ model User {
   foods            Food[]
   recipes          Recipe[]
   weightEntries    WeightEntry[]
+  dailyActivity    DailyActivity[]
+  bodyMeasurements BodyMeasurement[]
   runLogs          RunLog[]
   trainingPlans    TrainingPlan[]
   habits           Habit[]
@@ -317,4 +319,37 @@ model HabitCompletion {
   @@unique([habitId, date])
   @@index([userId])
   @@map("habit_completions")
+}
+
+model DailyActivity {
+  id         String    @id @db.VarChar(36)
+  userId     String    @map("user_id") @db.VarChar(36)
+  date       String    @db.VarChar(32)
+  steps      Int       @default(0)
+  activeKcal Int?      @map("active_kcal")
+  createdAt  DateTime? @default(now()) @map("created_at") @db.DateTime(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@map("daily_activity")
+}
+
+model BodyMeasurement {
+  id         String    @id @db.VarChar(36)
+  userId     String    @map("user_id") @db.VarChar(36)
+  date       String    @db.VarChar(32)
+  source     String    @default("manual") @db.VarChar(16)
+  waistCm    Decimal?  @map("waist_cm") @db.Decimal(12, 4)
+  weightKg   Decimal?  @map("weight_kg") @db.Decimal(12, 4)
+  bodyFatPct Decimal?  @map("body_fat_pct") @db.Decimal(12, 4)
+  muscleKg   Decimal?  @map("muscle_kg") @db.Decimal(12, 4)
+  visceralFat Decimal? @map("visceral_fat") @db.Decimal(12, 4)
+  notes      String?   @db.Text
+  createdAt  DateTime? @default(now()) @map("created_at") @db.DateTime(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("body_measurements")
 }

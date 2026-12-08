@@ -113,6 +113,26 @@ const weightBody = z.object({
   weight: z.number().finite().min(0).max(100_000),
 });
 
+const activityBody = z.object({
+  id: idSchema,
+  date: z.string().min(1).max(32),
+  steps: z.number().int().min(0).max(200_000),
+  activeKcal: z.number().int().min(0).max(20_000).nullish(),
+});
+
+const optNum = (max: number) => z.number().finite().min(0).max(max).nullish();
+const bodyMeasurementBody = z.object({
+  id: idSchema,
+  date: z.string().min(1).max(32),
+  source: z.enum(["manual", "inbody"]).default("manual"),
+  waistCm: optNum(500),
+  weightKg: optNum(1000),
+  bodyFatPct: optNum(100),
+  muscleKg: optNum(300),
+  visceralFat: optNum(100),
+  notes: z.string().max(2000).nullish(),
+});
+
 const runBody = z.object({
   id: idSchema,
   date: dateTimeSchema,
@@ -159,7 +179,7 @@ function assertOwner(existing: { userId: string } | null, userId: string): void 
 // ─── load everything (initial sync) ──────────────────────────────────────────────────────────
 dataRouter.get("/data", async (_req, res) => {
   const userId = currentUserId(res);
-  const [profile, templates, workouts, exercises, weights, runs, habits, completions, foods, recipes, nutritionLogs] = await Promise.all([
+  const [profile, templates, workouts, exercises, weights, runs, habits, completions, foods, recipes, nutritionLogs, activity, measurements] = await Promise.all([
     prisma.profile.findUnique({ where: { id: userId } }),
     prisma.template.findMany({ where: { userId }, orderBy: { createdAt: "desc" } }),
     prisma.workout.findMany({ where: { userId }, orderBy: { date: "desc" } }),
@@ -171,6 +191,8 @@ dataRouter.get("/data", async (_req, res) => {
     prisma.food.findMany({ where: { userId }, orderBy: { name: "asc" } }),
     prisma.recipe.findMany({ where: { userId }, orderBy: { name: "asc" } }),
     prisma.nutritionLog.findMany({ where: { userId }, orderBy: { date: "desc" } }),
+    prisma.dailyActivity.findMany({ where: { userId }, orderBy: { date: "asc" } }),
+    prisma.bodyMeasurement.findMany({ where: { userId }, orderBy: { date: "asc" } }),
   ]);
 
   // Same shapes syncService used to build from Supabase rows (see src/types.ts).
@@ -241,6 +263,18 @@ dataRouter.get("/data", async (_req, res) => {
     recipes: recipes.map((r) => ({ id: r.id, name: r.name, items: r.items, notes: r.notes ?? undefined })),
     // One row per day is the rule; the client keeps the first row if older data has duplicates.
     nutritionLogs: nutritionLogs.map((l) => ({ id: l.id, date: l.date, entries: l.entries })),
+    dailyActivity: activity.map((a) => ({ id: a.id, date: a.date, steps: a.steps, activeKcal: a.activeKcal ?? undefined })),
+    bodyMeasurements: measurements.map((m) => ({
+      id: m.id,
+      date: m.date,
+      source: m.source === "inbody" ? "inbody" : "manual",
+      waistCm: m.waistCm == null ? undefined : Number(m.waistCm),
+      weightKg: m.weightKg == null ? undefined : Number(m.weightKg),
+      bodyFatPct: m.bodyFatPct == null ? undefined : Number(m.bodyFatPct),
+      muscleKg: m.muscleKg == null ? undefined : Number(m.muscleKg),
+      visceralFat: m.visceralFat == null ? undefined : Number(m.visceralFat),
+      notes: m.notes ?? undefined,
+    })),
   });
 });
 
@@ -351,6 +385,55 @@ dataRouter.put("/weight-entries/:id", async (req, res) => {
 dataRouter.delete("/weight-entries/:id", async (req, res) => {
   const { id } = parse(idParam, req.params);
   await prisma.weightEntry.deleteMany({ where: { id, userId: currentUserId(res) } });
+  res.json({ ok: true });
+});
+
+// ─── daily activity (steps) ──────────────────────────────────────────────────────────────────
+// One row per day: saving a date that already has a row replaces it, whichever id the client used.
+dataRouter.put("/daily-activity/:id", async (req, res) => {
+  const userId = currentUserId(res);
+  const { id } = parse(idParam, req.params);
+  const b = parse(activityBody, { ...req.body, id });
+  assertOwner(await prisma.dailyActivity.findUnique({ where: { id }, select: { userId: true } }), userId);
+  const data = { steps: b.steps, activeKcal: b.activeKcal ?? null };
+  const sameDay = await prisma.dailyActivity.findUnique({ where: { userId_date: { userId, date: b.date } }, select: { id: true } });
+  if (sameDay && sameDay.id !== id) {
+    await prisma.dailyActivity.update({ where: { id: sameDay.id }, data });
+  } else {
+    await prisma.dailyActivity.upsert({ where: { id }, update: { date: b.date, ...data }, create: { id, userId, date: b.date, ...data } });
+  }
+  res.json({ ok: true });
+});
+
+dataRouter.delete("/daily-activity/:id", async (req, res) => {
+  const { id } = parse(idParam, req.params);
+  await prisma.dailyActivity.deleteMany({ where: { id, userId: currentUserId(res) } });
+  res.json({ ok: true });
+});
+
+// ─── body measurements ───────────────────────────────────────────────────────────────────────
+dataRouter.put("/body-measurements/:id", async (req, res) => {
+  const userId = currentUserId(res);
+  const { id } = parse(idParam, req.params);
+  const b = parse(bodyMeasurementBody, { ...req.body, id });
+  assertOwner(await prisma.bodyMeasurement.findUnique({ where: { id }, select: { userId: true } }), userId);
+  const data = {
+    date: b.date,
+    source: b.source,
+    waistCm: b.waistCm ?? null,
+    weightKg: b.weightKg ?? null,
+    bodyFatPct: b.bodyFatPct ?? null,
+    muscleKg: b.muscleKg ?? null,
+    visceralFat: b.visceralFat ?? null,
+    notes: b.notes || null,
+  };
+  await prisma.bodyMeasurement.upsert({ where: { id }, update: data, create: { id, userId, ...data } });
+  res.json({ ok: true });
+});
+
+dataRouter.delete("/body-measurements/:id", async (req, res) => {
+  const { id } = parse(idParam, req.params);
+  await prisma.bodyMeasurement.deleteMany({ where: { id, userId: currentUserId(res) } });
   res.json({ ok: true });
 });
 

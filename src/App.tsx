@@ -10,7 +10,7 @@ import { SyncService } from './lib/syncService'
 import SyncIndicator from './components/SyncIndicator'
 import AuthView from './components/AuthView'
 import './App-redesign.css'
-import type { WorkoutTemplate, WorkoutLog, ActiveWorkout, Exercise, ExerciseLog, UserProfile, WeightEntry, RunLog, Habit, HabitCompletion, HabitCompletionStatus, AuthUser, Food, Recipe, NutritionLog, LogEntry, NutritionGoals } from './types'
+import type { WorkoutTemplate, WorkoutLog, ActiveWorkout, Exercise, ExerciseLog, UserProfile, WeightEntry, RunLog, Habit, HabitCompletion, HabitCompletionStatus, AuthUser, Food, Recipe, NutritionLog, LogEntry, NutritionGoals, DailyActivity, BodyMeasurement } from './types'
 import { nextHabitStatus, getHabitStatus, todayISO } from './lib/habits'
 import { DEFAULT_EXERCISES } from './data/defaultExercises'
 import WorkoutView from './components/WorkoutView'
@@ -59,6 +59,8 @@ const HABIT_COMPLETIONS_KEY = 'dreamshape_habit_completions'
 const FOODS_KEY = 'dreamshape_foods'
 const RECIPES_KEY = 'dreamshape_recipes'
 const NUTRITION_LOGS_KEY = 'dreamshape_nutrition_logs'
+const ACTIVITY_KEY = 'dreamshape_daily_activity'
+const BODY_KEY = 'dreamshape_body_measurements'
 
 function App() {
   const [templates, setTemplates] = useState<WorkoutTemplate[]>(() => {
@@ -102,6 +104,14 @@ function App() {
 
   const [nutritionLogs, setNutritionLogs] = useState<NutritionLog[]>(() => {
     try { return (JSON.parse(localStorage.getItem(NUTRITION_LOGS_KEY) || '[]') as unknown[]).map(normalizeLog) } catch { return [] }
+  })
+
+  const [dailyActivity, setDailyActivity] = useState<DailyActivity[]>(() => {
+    try { return JSON.parse(localStorage.getItem(ACTIVITY_KEY) || '[]') } catch { return [] }
+  })
+
+  const [bodyMeasurements, setBodyMeasurements] = useState<BodyMeasurement[]>(() => {
+    try { return JSON.parse(localStorage.getItem(BODY_KEY) || '[]') } catch { return [] }
   })
 
   const [user, setUser] = useState<AuthUser | null>(null)
@@ -177,6 +187,8 @@ function App() {
   useEffect(() => { localStorage.setItem(FOODS_KEY, JSON.stringify(foods)) }, [foods])
   useEffect(() => { localStorage.setItem(RECIPES_KEY, JSON.stringify(recipes)) }, [recipes])
   useEffect(() => { localStorage.setItem(NUTRITION_LOGS_KEY, JSON.stringify(nutritionLogs)) }, [nutritionLogs])
+  useEffect(() => { localStorage.setItem(ACTIVITY_KEY, JSON.stringify(dailyActivity)) }, [dailyActivity])
+  useEffect(() => { localStorage.setItem(BODY_KEY, JSON.stringify(bodyMeasurements)) }, [bodyMeasurements])
 
   useEffect(() => {
     if (activeWorkout) localStorage.setItem(ACTIVE_WORKOUT_KEY, JSON.stringify(activeWorkout))
@@ -244,6 +256,10 @@ function App() {
       setRecipes(data.recipes ?? [])
       const seenDays = new Set<string>()
       setNutritionLogs((data.nutritionLogs ?? []).map(normalizeLog).filter(l => !seenDays.has(l.date) && !!seenDays.add(l.date)))
+
+      // Older servers may not return these at all.
+      setDailyActivity(data.dailyActivity ?? [])
+      setBodyMeasurements(data.bodyMeasurements ?? [])
 
       setLastSyncTime(new Date())
     } catch (error) {
@@ -888,6 +904,30 @@ function App() {
     }
   }
 
+  // ============================================
+  // STEPS AND BODY MEASUREMENTS
+  // ============================================
+
+  const saveDailyActivity = (entry: DailyActivity) => {
+    setDailyActivity(prev => [...prev.filter(e => e.id !== entry.id && e.date !== entry.date), entry].sort((a, b) => a.date.localeCompare(b.date)))
+    syncNutrition('steps', () => syncService!.saveDailyActivity(entry))
+  }
+
+  const deleteDailyActivity = (id: string) => {
+    setDailyActivity(prev => prev.filter(e => e.id !== id))
+    syncNutrition('steps delete', () => syncService!.deleteDailyActivity(id))
+  }
+
+  const saveBodyMeasurement = (entry: BodyMeasurement) => {
+    setBodyMeasurements(prev => [...prev.filter(e => e.id !== entry.id), entry].sort((a, b) => a.date.localeCompare(b.date)))
+    syncNutrition('body measurement', () => syncService!.saveBodyMeasurement(entry))
+  }
+
+  const deleteBodyMeasurement = (id: string) => {
+    setBodyMeasurements(prev => prev.filter(e => e.id !== id))
+    syncNutrition('body measurement delete', () => syncService!.deleteBodyMeasurement(id))
+  }
+
   const saveNutritionGoals = (goals: NutritionGoals) => handleUpdateProfile({ ...userProfile, nutritionGoals: goals })
 
   // ============================================
@@ -1052,6 +1092,12 @@ function App() {
                       onDeleteWorkout={deleteWorkout}
                       onAddWeightEntry={addWeightEntry}
                       onDeleteWeightEntry={deleteWeightEntry}
+                      dailyActivity={dailyActivity}
+                      bodyMeasurements={bodyMeasurements}
+                      onSaveActivity={saveDailyActivity}
+                      onDeleteActivity={deleteDailyActivity}
+                      onSaveMeasurement={saveBodyMeasurement}
+                      onDeleteMeasurement={deleteBodyMeasurement}
                       onDeleteRun={deleteRunLog}
                     />
                     </PageView>

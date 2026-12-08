@@ -3,6 +3,7 @@ import { z } from "zod";
 import { randomUUID } from "node:crypto";
 import { prisma, Prisma } from "../db.js";
 import { registerNutritionTools } from "./nutritionTools.js";
+import { registerBodyTools } from "./bodyTools.js";
 import { completionRow, customExerciseRow, habitRow, profileRow, runRow, templateRow, weightRow, workoutRow } from "./rows.js";
 
 // Tool names, descriptions, input schemas and output shapes are unchanged from the Supabase
@@ -84,6 +85,7 @@ async function getUserId(): Promise<string> {
 
 export function registerMcpTools(server: McpServer) {
   registerNutritionTools(server);
+  registerBodyTools(server);
 
   // ─── Profile ──────────────────────────────────────────────────────────────
   server.registerTool(

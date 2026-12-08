@@ -1,8 +1,10 @@
 import { useState, type CSSProperties } from 'react'
 import CountUp from './ui/CountUp'
 import SwapFade from './ui/SwapFade'
-import type { WorkoutLog, WeightEntry, RunLog } from '../types'
+import type { WorkoutLog, WeightEntry, RunLog, DailyActivity, BodyMeasurement } from '../types'
 import WeightTrackerSheet from './WeightTrackerSheet'
+import StepsSheet from './StepsSheet'
+import MeasurementsSheet from './MeasurementsSheet'
 import RunsView from './RunsView'
 import WorkoutCalendarView from './WorkoutCalendarView'
 import Button from './ui/Button'
@@ -21,6 +23,12 @@ interface WorkoutsViewProps {
   onDeleteWorkout: (id: string) => void
   onAddWeightEntry: (entry: WeightEntry) => void
   onDeleteWeightEntry: (id: string) => void
+  dailyActivity: DailyActivity[]
+  bodyMeasurements: BodyMeasurement[]
+  onSaveActivity: (entry: DailyActivity) => void
+  onDeleteActivity: (id: string) => void
+  onSaveMeasurement: (entry: BodyMeasurement) => void
+  onDeleteMeasurement: (id: string) => void
   onDeleteRun: (id: string) => void
 }
 
@@ -38,14 +46,25 @@ export default function WorkoutsView({
   onDeleteWorkout,
   onAddWeightEntry,
   onDeleteWeightEntry,
+  dailyActivity,
+  bodyMeasurements,
+  onSaveActivity,
+  onDeleteActivity,
+  onSaveMeasurement,
+  onDeleteMeasurement,
   onDeleteRun,
 }: WorkoutsViewProps) {
   const [tab, setTab] = useState<'workouts' | 'runs'>('workouts')
   const [showWeightTracker, setShowWeightTracker] = useState(false)
+  const [showSteps, setShowSteps] = useState(false)
+  const [showMeasurements, setShowMeasurements] = useState(false)
   const { confirm: showConfirm, confirmDialogProps } = useConfirm()
 
   const sortedWeight = [...weightEntries].sort((a, b) => a.date.localeCompare(b.date))
   const latestWeight = sortedWeight[sortedWeight.length - 1]
+  const latestSteps = [...dailyActivity].sort((a, b) => a.date.localeCompare(b.date)).pop()
+  const latestMeasurement = [...bodyMeasurements].sort((a, b) => a.date.localeCompare(b.date)).pop()
+  const latestWaist = [...bodyMeasurements].sort((a, b) => a.date.localeCompare(b.date)).reverse().find(m => m.waistCm != null)?.waistCm
 
   const recent = [...workoutLogs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6)
 
@@ -66,6 +85,12 @@ export default function WorkoutsView({
           onDelete={onDeleteWeightEntry}
           onClose={() => setShowWeightTracker(false)}
         />
+      )}
+      {showSteps && (
+        <StepsSheet key="steps" entries={dailyActivity} onSave={onSaveActivity} onDelete={onDeleteActivity} onClose={() => setShowSteps(false)} />
+      )}
+      {showMeasurements && (
+        <MeasurementsSheet key="measurements" entries={bodyMeasurements} onSave={onSaveMeasurement} onDelete={onDeleteMeasurement} onClose={() => setShowMeasurements(false)} />
       )}
       </AnimatePresence>
 
@@ -168,6 +193,46 @@ export default function WorkoutsView({
                     </>
                   ) : (
                     <span className="weight-tracker-card-empty">Log your weight</span>
+                  )}
+                </div>
+                <ChevronRight className="ds-list-chevron" aria-hidden />
+              </button>
+            </section>
+
+            <section aria-labelledby="history-steps-title">
+              <h3 className="history-section-title" id="history-steps-title">Steps</h3>
+              <button className="weight-tracker-card" onClick={() => setShowSteps(true)}>
+                <div className="weight-tracker-card-left">
+                  {latestSteps ? (
+                    <>
+                      <span className="weight-tracker-card-value">{latestSteps.steps.toLocaleString('en-GB')} steps</span>
+                      <span className="weight-tracker-card-sub">
+                        {new Date(latestSteps.date + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                        {dailyActivity.length > 1 && `, ${dailyActivity.length} days logged`}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="weight-tracker-card-empty">Log your steps</span>
+                  )}
+                </div>
+                <ChevronRight className="ds-list-chevron" aria-hidden />
+              </button>
+            </section>
+
+            <section aria-labelledby="history-body-title">
+              <h3 className="history-section-title" id="history-body-title">Body measurements</h3>
+              <button className="weight-tracker-card" onClick={() => setShowMeasurements(true)}>
+                <div className="weight-tracker-card-left">
+                  {latestMeasurement ? (
+                    <>
+                      <span className="weight-tracker-card-value">{latestWaist != null ? `${latestWaist} cm waist` : latestMeasurement.bodyFatPct != null ? `${latestMeasurement.bodyFatPct}% body fat` : 'Latest scan'}</span>
+                      <span className="weight-tracker-card-sub">
+                        {new Date(latestMeasurement.date + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                        {bodyMeasurements.length > 1 && `, ${bodyMeasurements.length} entries`}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="weight-tracker-card-empty">Add waist or InBody scan</span>
                   )}
                 </div>
                 <ChevronRight className="ds-list-chevron" aria-hidden />
