@@ -110,6 +110,25 @@ export interface WeightEntry {
   weight: number // kg
 }
 
+export interface DailyActivity {
+  id: string
+  date: string        // YYYY-MM-DD, one entry per day
+  steps: number
+  activeKcal?: number // optional, copied from Apple Health
+}
+
+export interface BodyMeasurement {
+  id: string
+  date: string        // YYYY-MM-DD
+  source: 'manual' | 'inbody'
+  waistCm?: number
+  weightKg?: number
+  bodyFatPct?: number
+  muscleKg?: number   // skeletal muscle mass
+  visceralFat?: number
+  notes?: string
+}
+
 // The signed-in account, as returned by /api/auth/*.
 export interface AuthUser {
   id: string

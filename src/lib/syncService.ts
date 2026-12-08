@@ -1,6 +1,6 @@
 import { DEFAULT_EXERCISES } from '../data/defaultExercises'
 import { api } from './api'
-import type { WorkoutTemplate, WorkoutLog, UserProfile, WeightEntry, RunLog, Habit, HabitCompletion, HabitCompletionStatus, Food, Recipe, NutritionLog } from '../types'
+import type { WorkoutTemplate, WorkoutLog, UserProfile, WeightEntry, RunLog, Habit, HabitCompletion, HabitCompletionStatus, Food, Recipe, NutritionLog, DailyActivity, BodyMeasurement } from '../types'
 
 type CustomExercise = { name: string; muscleGroup: string; equipment: string; trackingMode?: 'weight-reps' | 'time' }
 
@@ -73,6 +73,8 @@ export class SyncService {
     foods: Food[]
     recipes: Recipe[]
     nutritionLogs: NutritionLog[]
+    dailyActivity?: DailyActivity[]
+    bodyMeasurements?: BodyMeasurement[]
   }> {
     try {
       // The server already returns the client-side shapes (see GET /api/data).
@@ -91,6 +93,8 @@ export class SyncService {
         foods: this.getLocalList<Food>('dreamshape_foods'),
         recipes: this.getLocalList<Recipe>('dreamshape_recipes'),
         nutritionLogs: this.getLocalList<NutritionLog>('dreamshape_nutrition_logs'),
+        dailyActivity: this.getLocalList<DailyActivity>('dreamshape_daily_activity'),
+        bodyMeasurements: this.getLocalList<BodyMeasurement>('dreamshape_body_measurements'),
       }
     }
   }
@@ -338,6 +342,22 @@ export class SyncService {
 
   async deleteNutritionLog(logId: string): Promise<void> {
     await api('DELETE', `/nutrition-logs/${logId}`)
+  }
+
+  async saveDailyActivity(entry: DailyActivity): Promise<void> {
+    await api('PUT', `/daily-activity/${entry.id}`, entry)
+  }
+
+  async deleteDailyActivity(id: string): Promise<void> {
+    await api('DELETE', `/daily-activity/${id}`)
+  }
+
+  async saveBodyMeasurement(entry: BodyMeasurement): Promise<void> {
+    await api('PUT', `/body-measurements/${entry.id}`, entry)
+  }
+
+  async deleteBodyMeasurement(id: string): Promise<void> {
+    await api('DELETE', `/body-measurements/${id}`)
   }
 
   private getLocalList<T>(key: string): T[] {

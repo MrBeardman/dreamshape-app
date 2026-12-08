@@ -105,6 +105,8 @@ Recipe            { id, name, items: [{ foodId, grams }], notes? }
 LogEntry          { id, foodId, foodName, brand?, grams, slot, calories, protein, carbs, fat, satFat,
                     sugar, fiber, recipeName? }
 NutritionLog      { id, date (YYYY-MM-DD), entries: LogEntry[] }
+DailyActivity     { id, date (YYYY-MM-DD, one per day), steps, activeKcal? }
+BodyMeasurement   { id, date, source: 'manual'|'inbody', waistCm?, weightKg?, bodyFatPct?, muscleKg?, visceralFat?, notes? }
 Habit             { id, name, createdAt }
 HabitCompletion   { habitId, date (YYYY-MM-DD) }
 DailyTask         { id, text, date (YYYY-MM-DD), completed, createdAt }
@@ -121,6 +123,8 @@ DailyTask         { id, text, date (YYYY-MM-DD), completed, createdAt }
 | `exerciseDatabase` | `{name,muscleGroup,equipment}[]` | `dreamshape_exercises` |
 | `userProfile` | `UserProfile` | `dreamshape_profile` |
 | `nutritionLogs` | `NutritionLog[]` | `dreamshape_nutrition_logs` |
+| `dailyActivity` | `DailyActivity[]` | `dreamshape_daily_activity` |
+| `bodyMeasurements` | `BodyMeasurement[]` | `dreamshape_body_measurements` |
 | `customFoods` | `FoodItem[]` | `dreamshape_custom_foods` |
 | `habits` | `Habit[]` | `dreamshape_habits` |
 | `habitCompletions` | `HabitCompletion[]` | `dreamshape_habit_completions` |
@@ -351,3 +355,8 @@ Server only, see `.env.example`: `DATABASE_URL`, `SESSION_SECRET`, `MCP_AUTH_TOK
 | `routes/auth.ts` | `/api/auth/login`, `/signup`, `/logout`, `/session` |
 | `routes/data.ts` | sync API used by `syncService.ts` (zod-validated, user from the session) |
 | `mcp/` | `/api/mcp` (Streamable HTTP), `/api/oauth/*`, `/.well-known/*` |
+
+
+## Steps and body measurements
+Opened from cards at the bottom of the History tab (`WorkoutsView`), next to Body weight: `StepsSheet` (one steps row per day, optional active kcal) and `MeasurementsSheet` (waist, or an InBody scan with weight, body fat %, skeletal muscle, visceral fat).
+Server: tables `daily_activity` (unique per user and date) and `body_measurements` (migration `2_activity_body`), routes `PUT/DELETE /api/daily-activity/:id` and `/api/body-measurements/:id`, both returned by `GET /api/data`. MCP tools in `server/mcp/bodyTools.ts`: `list_daily_activity`, `log_daily_activity`, `delete_daily_activity`, `list_body_measurements`, `log_body_measurement`, `delete_body_measurement`.
