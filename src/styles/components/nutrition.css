@@ -35,7 +35,7 @@
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-lg);
 }
-.nut-kcal { display: flex; flex-direction: column; gap: 2px; margin-bottom: var(--space-4); }
+.nut-kcal { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); margin-bottom: var(--space-5); }
 .nut-kcal-value {
   font-size: var(--text-display);
   line-height: 1;
@@ -44,16 +44,30 @@
   color: var(--text-1);
   font-variant-numeric: tabular-nums;
 }
-.nut-kcal-goal { font-size: var(--text-caption); color: var(--text-2); }
+.nut-kcal-goal { font-size: var(--text-caption); color: var(--text-2); margin-top: 4px; }
+.nut-kcal-left { font-size: var(--text-caption); color: var(--text-2); font-variant-numeric: tabular-nums; }
 
-.nut-bars { display: flex; flex-direction: column; gap: var(--space-3); }
-.nut-bar { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: var(--space-3); font-size: var(--text-caption); }
-.nut-bar-label { color: var(--text-2); }
-.nut-bar-track { height: 4px; border-radius: 2px; background: var(--bg-3); overflow: hidden; }
-.nut-bar-fill { height: 100%; border-radius: 2px; background: var(--gold); transition: width var(--duration-fast) var(--ease-out); }
-.nut-bar-fill.over { background: var(--negative); }
-.nut-bar-value { color: var(--text-3); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.nut-bar-value .ds-list-value { color: var(--text-1); }
+/* Rings. The colour is the verdict: dim gold is far from the goal, gold is getting there,
+   green is on target (or past a minimum), red is over a target or a limit. */
+.nut-ring { position: relative; flex: none; --ring-color: var(--gold); }
+.nut-ring svg { display: block; }
+.nut-ring-track { stroke: var(--bg-3); }
+.nut-ring-fill {
+  stroke: var(--ring-color);
+  transition: stroke-dashoffset var(--duration-spring) var(--ease-out), stroke var(--duration-base) var(--ease-out);
+}
+.nut-ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.nut-ring--low  { --ring-color: var(--gold-deep); }
+.nut-ring--mid  { --ring-color: var(--gold); }
+.nut-ring--good { --ring-color: var(--positive); }
+.nut-ring--over { --ring-color: var(--negative); }
+@media (prefers-reduced-motion: reduce) { .nut-ring-fill { transition: none; } }
+
+.nut-macros { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-2); }
+.nut-macro { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.nut-macro-value { font-size: var(--text-body); font-weight: var(--font-semibold); color: var(--text-1); font-variant-numeric: tabular-nums; }
+.nut-macro-label { margin-top: 6px; font-size: var(--text-caption); color: var(--text-1); white-space: nowrap; }
+.nut-macro-goal { font-size: 11px; color: var(--text-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .nut-slot { margin-bottom: var(--space-6); }
 .nut-slot-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2); }

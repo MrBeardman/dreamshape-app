@@ -11,6 +11,7 @@ import { List, ListRow } from './ui/List'
 import AddEntrySheet from './nutrition/AddEntrySheet'
 import FoodsPanel from './nutrition/FoodsPanel'
 import MealsPanel from './nutrition/MealsPanel'
+import MacroRing, { type RingKind } from './nutrition/MacroRing'
 
 interface Props {
   foods: Food[]
@@ -76,16 +77,14 @@ function GoalsSheet({ goals, onSave, onClose }: { goals: NutritionGoals; onSave:
   )
 }
 
-function MacroBar({ label, value, goal, limit }: { label: string; value: number; goal: number; limit?: boolean }) {
-  const pct = goal ? Math.min((value / goal) * 100, 100) : 0
-  const over = !!limit && value > goal
+function MacroRingItem({ label, value, goal, kind }: { label: string; value: number; goal: number; kind: RingKind }) {
   return (
-    <div className="nut-bar">
-      <span className="nut-bar-label">{label}</span>
-      <div className="nut-bar-track" role="presentation">
-        <div className={`nut-bar-fill${over ? ' over' : ''}`} style={{ width: `${pct}%` }} />
-      </div>
-      <span className="nut-bar-value"><span className="ds-list-value">{Math.round(value)}</span> / {goal} g</span>
+    <div className="nut-macro">
+      <MacroRing value={value} goal={goal} kind={kind} size={58} stroke={6} label={label} unit="g">
+        <span className="nut-macro-value">{Math.round(value)}</span>
+      </MacroRing>
+      <span className="nut-macro-label">{label}</span>
+      <span className="nut-macro-goal">{kind === 'max' ? 'max ' : 'of '}{goal} g</span>
     </div>
   )
 }
@@ -137,15 +136,18 @@ export default function NutritionView({
 
           <section className="nut-summary" aria-label="Daily totals">
             <div className="nut-kcal">
-              <span className="nut-kcal-value">{totals.calories}</span>
-              <span className="nut-kcal-goal">of {goals.calories} kcal{remaining >= 0 ? `, ${remaining} left` : `, ${-remaining} over`}</span>
+              <MacroRing value={totals.calories} goal={goals.calories} kind="target" size={156} stroke={12} label="Calories" unit="kcal">
+                <span className="nut-kcal-value">{Math.round(totals.calories)}</span>
+                <span className="nut-kcal-goal">of {goals.calories} kcal</span>
+              </MacroRing>
+              <span className="nut-kcal-left">{remaining >= 0 ? `${remaining} kcal left` : `${-remaining} kcal over`}</span>
             </div>
-            <div className="nut-bars">
-              <MacroBar label="Protein" value={totals.protein} goal={goals.protein} />
-              <MacroBar label="Carbs" value={totals.carbs} goal={goals.carbs} />
-              <MacroBar label="Fat" value={totals.fat} goal={goals.fat} />
-              <MacroBar label="Sat. fat" value={totals.satFat} goal={goals.satFat} limit />
-              <MacroBar label="Fiber" value={totals.fiber} goal={goals.fiber} />
+            <div className="nut-macros">
+              <MacroRingItem label="Protein" value={totals.protein} goal={goals.protein} kind="min" />
+              <MacroRingItem label="Carbs" value={totals.carbs} goal={goals.carbs} kind="target" />
+              <MacroRingItem label="Fat" value={totals.fat} goal={goals.fat} kind="target" />
+              <MacroRingItem label="Sat. fat" value={totals.satFat} goal={goals.satFat} kind="max" />
+              <MacroRingItem label="Fiber" value={totals.fiber} goal={goals.fiber} kind="min" />
             </div>
           </section>
 
