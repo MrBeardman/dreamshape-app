@@ -7,8 +7,9 @@
 # One-time setup: hPanel > Account > API > create a token, then add it to this repo under
 # Settings > Secrets and variables > Actions as HOSTINGER_API_TOKEN.
 #
-# Hostinger runs the build (the stored build script is build:host: build, then prisma migrate
-# deploy), so a failing migration fails the deploy and the live version keeps running.
+# Hostinger runs the build with build:host (build, then prisma migrate deploy), passed explicitly
+# because an archive build ignores the stored settings. A failing migration fails the deploy and
+# the live version keeps running.
 name: Deploy to Hostinger
 
 on:
@@ -54,5 +55,6 @@ jobs:
             --yes --no-input --format json \
             --type nodejs --app-type express \
             --entry-file dist-server/index.js \
+            --build-script build:host \
             --node-version 22 --package-manager npm | tee deploy.json
           if grep -q '"error"' deploy.json; then exit 1; fi
